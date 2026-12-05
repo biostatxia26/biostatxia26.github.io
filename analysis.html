@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioStat XIA – Analysis</title>
+<meta name="description" content="BioStat XIA — Biostatistics eXplanatory and Instructional Aide. Choose, run, interpret and write up the right statistics for your research design.">
+<meta name="theme-color" content="#12263A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:#F5F7F8}
+body{margin:0}
+a{color:#0F766E}a:hover{color:#115E59}
+.card{background:#FFFFFF;border:1px solid #D5DDE3;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13px;color:#4B5B6B;display:flex;flex-direction:column;gap:4px}
+.inp{font:inherit;font-size:14px;color:#12263A;border:1px solid #D5DDE3;border-radius:8px;padding:10px;min-height:44px;box-sizing:border-box;background:#FFFFFF;width:100%;min-width:0}
+.h{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2}
+.cap{font-size:12px;font-weight:700;color:#0F766E;letter-spacing:.04em}
+.tip{background:#FFF7ED;border-radius:10px;padding:10px 12px;font-size:13px;color:#7C2D12;line-height:1.45}
+.ok{background:#E6F2F1;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#134E4A}
+.big{background:#0F766E;color:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl"><div style="width: 100%; max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; box-sizing: border-box; background: #F5F7F8; font-family: Inter, sans-serif; color: #12263A; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #12263A; color: #FFFFFF; padding: 16px 0 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px; gap: 8px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">BioStat <span style="color: #5EEAD4">XIA</span></span>
+      <span style="font-size: 11px; background: #B45309; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; font-weight: 600">{{ badge }}</span>
+    </div>
+    <span style="font-size: 12px; color: #CBD5E1; padding: 0 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stat job: {{ sessionTitle }}</span>
+    <div style="display: flex; gap: 6px; overflow-x: auto; padding: 0 20px">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6">
+        <button onClick="{{ c.go }}" style="{{ c.style }}">{{ c.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+    <sc-if value="{{ isSetup }}" hint-placeholder-val="{{ true }}">
+      <h1 class="h">{{ setupTitle }}</h1>
+      <div class="ok"><b>{{ testName }}</b><br>{{ testWhy }}</div>
+      <sc-for list="{{ setupRows }}" as="f" hint-placeholder-count="4">
+        <label class="lbl">{{ f.label }}<input class="inp" value="{{ f.v }}" onChange="{{ f.on }}"></label>
+      </sc-for>
+      <sc-if value="{{ setupTipOn }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ setupTip }}</div></sc-if>
+    </sc-if>
+    <sc-if value="{{ isHyp }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">State your hypotheses</h1>
+      <div class="card">
+        <span class="cap" style="color: #33506A">NULL HYPOTHESIS (H₀)</span>
+        <span style="font-size: 14px; line-height: 1.5; white-space: pre-line">{{ h0 }}</span>
+      </div>
+      <sc-if value="{{ hasH1Opts }}" hint-placeholder-val="{{ false }}">
+        <span class="lbl">Alternative hypothesis (H₁): pick one</span>
+        <sc-for list="{{ h1Opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><b style="font-size: 15px">{{ o.label }}</b><br><span style="font-size: 12px">{{ o.sub }}</span></button></sc-for>
+      </sc-if>
+      <div class="ok"><b>H₁:</b> {{ h1 }}</div>
+    </sc-if>
+    <sc-if value="{{ isSS }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">How many participants?</h1>
+      <sc-for list="{{ ssGroups }}" as="g" hint-placeholder-count="3">
+        <span class="lbl">{{ g.label }}</span>
+        <div style="display: flex; gap: 6px"><sc-for list="{{ g.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      </sc-for>
+      <sc-for list="{{ ssFields }}" as="f" hint-placeholder-count="1">
+        <label class="lbl">{{ f.label }}<input class="inp" inputmode="decimal" value="{{ f.v }}" onChange="{{ f.on }}"></label>
+      </sc-for>
+      <sc-if value="{{ ssHasBig }}" hint-placeholder-val="{{ true }}">
+        <div class="big">
+          <span style="font-size: 13px; color: #CCFBF1">{{ ssCap }}</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">{{ ssBig }}</span>
+          <span style="font-size: 13px; line-height: 1.4">{{ ssNote }}</span>
+        </div>
+      </sc-if>
+      <div class="tip">{{ ssTip }}</div>
+    </sc-if>
+    <sc-if value="{{ isTest }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; color: #4B5B6B">Use this</span>
+      <div style="background: #FFFFFF; border: 2px solid #0F766E; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+        <h1 class="h" style="font-size: 23px">{{ testName }}</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #334155">{{ testWhy }}</p>
+      </div>
+      <div class="card">
+        <b style="font-size: 14px">Assumption checklist</b>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="2">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 13px; line-height: 1.35; flex: 1">{{ c.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ c.how }}</span></span>
+            <div style="display: flex; background: #EEF2F5; border-radius: 999px; padding: 2px">
+              <button onClick="{{ c.pass }}" style="{{ c.passStyle }}">Pass</button>
+              <button onClick="{{ c.fail }}" style="{{ c.failStyle }}">Fail</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ showSwitch }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; line-height: 1.45; color: #7C2D12">{{ switchMsg }}</span>
+          <button onClick="{{ doSwitch }}" style="min-height: 44px; border-radius: 10px; border: 0; background: #B45309; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Go to {{ recName }} →</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showNote }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ noteText }}</div></sc-if>
+      <div class="card">
+        <b style="font-size: 14px">How to run it</b>
+        <span style="font-size: 12px; color: #4B5B6B">Opens a web search in your phone’s browser.</span>
+        <sc-for list="{{ searchLinks }}" as="l" hint-placeholder-count="3">
+          <a href="{{ l.href }}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D5DDE3; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600">{{ l.label }}<span aria-hidden="true">↗</span></a>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isRes }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">Enter your results</h1>
+      <span style="font-size: 13px; color: #4B5B6B; line-height: 1.45">{{ resHelp }}</span>
+      <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="2">
+        <div class="card">
+          <span class="cap">{{ sec.cap }}</span>
+          <sc-if value="{{ sec.hasCols }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 6px; font-size: 11px; font-weight: 600; color: #33506A"><span style="width: 88px; flex-shrink: 0"></span><sc-for list="{{ sec.cols }}" as="h" hint-placeholder-count="3"><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis">{{ h }}</span></sc-for></div>
+          </sc-if>
+          <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; gap: 6px; align-items: center"><span style="width: 88px; flex-shrink: 0; font-size: 12px; line-height: 1.3">{{ r.label }}</span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="2"><input class="inp" inputmode="{{ x.mode }}" aria-label="{{ x.a }}" value="{{ x.v }}" onChange="{{ x.on }}" style="padding: 8px; min-height: 44px; flex: 1"></sc-for></div>
+          </sc-for>
+          <sc-if value="{{ sec.hasHelp }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #4B5B6B">{{ sec.help }}</span></sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{ computedOn }}" hint-placeholder-val="{{ false }}"><div class="ok" style="font-size: 13px">{{ computed }}</div></sc-if>
+      <sc-if value="{{ warnOn }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ warn }}</div></sc-if>
+    </sc-if>
+    <sc-if value="{{ isWrite }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">What your results mean</h1>
+      <div class="ok"><b>In plain words:</b> {{ plain }}</div>
+      <sc-for list="{{ tables }}" as="t" hint-placeholder-count="1">
+        <div class="card">
+          <span style="font-size: 12px; line-height: 1.4"><b>{{ t.num }}</b><br><i>{{ t.title }}</i></span>
+          <div style="font-size: 12px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+            <div style="display: flex; border-top: 2px solid #12263A; border-bottom: 1px solid #12263A; font-weight: 600"><sc-for list="{{ t.tHead }}" as="h" hint-placeholder-count="4"><span style="{{ h.st }}">{{ h.t }}</span></sc-for></div>
+            <sc-for list="{{ t.tRows }}" as="r" hint-placeholder-count="3"><div style="{{ r.st }}"><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="4"><span style="{{ x.st }}">{{ x.t }}</span></sc-for></div></sc-for>
+          </div>
+          <span style="font-size: 11px; line-height: 1.45; color: #4B5B6B"><i>Note.</i> {{ t.note }}</span>
+        </div>
+      </sc-for>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <b style="font-size: 14px">Write-up</b>
+        <div style="display: flex; background: #E2E8F0; border-radius: 999px; padding: 2px"><sc-for list="{{ fmtOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      </div>
+      <div class="card" style="font-size: 13px; line-height: 1.55; color: #1E293B; white-space: pre-line; user-select: text">{{ writeup }}</div>
+      <textarea readOnly="{{ true }}" ref="{{ taRef }}" aria-hidden="true" tabIndex="-1" value="{{ writeup }}" onChange="{{ noop }}" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0"></textarea>
+      <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: #7C2D12">
+        <b style="font-size: 14px">Limitations to mention</b>
+        <sc-for list="{{ limits }}" as="l" hint-placeholder-count="5"><span>• <b>{{ l.b }}</b> {{ l.t }}</span></sc-for>
+      </div>
+      <button onClick="{{ copy }}" style="min-height: 48px; background: #FFFFFF; color: #0F766E; border: 2px solid #0F766E; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">{{ copyLabel }}</button>
+      <sc-if value="{{ copyManual }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #7C2D12">Copying was blocked here. Press and hold the write-up text above, select it, then choose Copy.</span></sc-if>
+    </sc-if>
+  </div>
+  <div style="padding: 12px 20px 20px; display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ saveSession }}" style="{{ saveStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"></path><path d="M8 3v6h8V3"></path><path d="M8 21v-7h8v7"></path></svg>{{ saveLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ showDesigns }}" hint-placeholder-val="{{ true }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" style="display: flex; align-items: center; min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">← Designs</a>
+    </sc-if>
+    <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ back }}" style="min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">Back</button>
+    </sc-if>
+    <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ next }}" style="flex: 1; min-height: 52px; background: #0F766E; color: #FFFFFF; border: 0; border-radius: 12px; font: inherit; font-weight: 600; font-size: 16px">{{ nextLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" aria-label="Home" style="display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 14px; background: #12263A; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>Home</a>
+      <a href="Main.dc.html" onClick="{{ goNew }}" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; background: #0F766E; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">New analysis</a>
+    </sc-if>
+  </div>
+</div></template>
+<noscript>BioStat XIA needs JavaScript turned on.</noscript>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  copyText(text) {
+    text = String(text);
+    const ok = () => this.setState({ copied: 'ok' });
+    const fallback = () => {
+      try { const t = this.ta; t.focus(); t.select(); t.setSelectionRange(0, t.value.length); this.setState({ copied: document.execCommand('copy') ? 'ok' : 'manual' }); }
+      catch (e) { this.setState({ copied: 'manual' }); }
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback(); } catch (e) { fallback(); }
+  }
+  docHtml(r) {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const td = 'style="padding:4pt 6pt;border-bottom:1px solid #999"';
+    const head = (r.tHead || []).map((h) => '<th ' + td + ' align="left">' + esc(h.t) + '</th>').join('');
+    const rows = (r.tRows || []).map((row) => '<tr>' + row.cells.map((c) => '<td ' + td + '>' + esc(c.t) + '</td>').join('') + '</tr>').join('');
+    const lim = (r.limits || []).map((l) => '<li><b>' + esc(l.b) + '</b> ' + esc(l.t) + '</li>').join('');
+    return '<html><head><meta charset="utf-8"><title>' + esc(r.sessionTitle) + '</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:12pt">'
+      + '<h1 style="font-size:16pt">' + esc(r.sessionTitle) + '</h1><p style="color:#555">' + esc(this.designLabel) + (r.histTest || r.testName ? ' · ' + esc(r.histTest || r.testName) : '') + ' · ' + new Date().toLocaleDateString('en-PH') + '</p>'
+      + '<p><b>Table 1</b><br><i>' + esc(r.tTitle) + '</i></p><table style="border-collapse:collapse;border-top:2px solid #000;border-bottom:2px solid #000">' + '<tr>' + head + '</tr>' + rows + '</table>'
+      + '<p style="font-size:10pt"><i>Note.</i> ' + esc(r.tNote) + '</p>'
+      + '<h2 style="font-size:13pt">Write-up</h2>' + String(r.writeup).split('\n\n').map((p) => '<p>' + esc(p) + '</p>').join('')
+      + '<h2 style="font-size:13pt">In plain words</h2><p>' + esc(r.plain) + '</p>'
+      + '<h2 style="font-size:13pt">Limitations</h2><ul>' + lim + '</ul></body></html>';
+  }
+  exportDoc(e) {
+    try {
+      const r = this.renderVals();
+      const blob = new Blob(['\ufeff' + this.docHtml(r)], { type: 'application/msword' });
+      e.currentTarget.href = URL.createObjectURL(blob);
+    } catch (err) { if (e && e.preventDefault) e.preventDefault(); }
+  }
+  componentDidMount() {
+    try {
+      const upd = {};
+      const ss = JSON.parse(localStorage.getItem('xia_session') || 'null');
+      if (ss) upd.session = ss;
+      const pr = JSON.parse(localStorage.getItem('xia_preset') || 'null');
+      if (pr && pr.flow === this.flowName) {
+        Object.assign(upd, pr.state || {});
+        if (pr.state && pr.state.v) upd.v = { ...this.state.v, ...pr.state.v };
+        localStorage.removeItem('xia_preset');
+      }
+      if (Object.keys(upd).length) this.setState(upd);
+    } catch (e) {}
+  }
+  saveHist() {
+    try {
+      const r = this.renderVals(), ss = this.state.session || {};
+      const data = { ...this.state };
+      ['session', 'copied', 'saved'].forEach((k) => delete data[k]);
+      data.step = this.firstStep || 0;
+      const entry = { id: ss.id || Date.now(), title: ss.title || 'Untitled analysis', design: this.designLabel, test: r.histTest || r.testName || '', date: new Date().toISOString(), plain: r.plain, writeup: r.writeup, flow: this.flowName, data };
+      const h = JSON.parse(localStorage.getItem('xia_history') || '[]').filter((x) => x.id !== entry.id);
+      h.unshift(entry);
+      localStorage.setItem('xia_history', JSON.stringify(h.slice(0, 20)));
+    } catch (e) {}
+    this.setState({ saved: true });
+  }
+  constructor(p) {
+    super(p);
+    this.flowName = 'Analysis'; this.designLabel = 'Analysis';
+    this.state = { step: 0, test: 'anova', nm: {}, v: {}, ck: {}, ssf: {}, h1: 'ne', alpha: '.05', power: '.80', drop: '10',
+      f: '0.25', w: '0.3', f2: '0.15', rho: '0.5', d: '0.5', rexp: '0.3', hr: '2.0', prec: '5', fmt: 'thesis', copied: false };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const opt = (on) => 'flex: 1; min-height: 44px; border-radius: 10px; font: inherit; font-size: 12px; padding: 4px 6px; text-align: center; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A; font-weight: 600;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const big = (on) => 'text-align: left; width: 100%; border-radius: 12px; padding: 10px 14px; font: inherit; min-height: 44px; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const pill = (on) => 'min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; ' + (on ? 'background: #12263A; color: #FFFFFF;' : 'background: transparent; color: #12263A;');
+    const mk = (list, key, sty) => list.map((o) => ({ ...o, style: (sty || opt)(s[key] === o.id), pick: () => set({ [key]: o.id }) }));
+    const txt = (k) => (e) => set({ [k]: e.target.value });
+    const V = s.v;
+    const setV = (k) => (e) => { const val = e.target.value; this.setState((st) => ({ v: { ...st.v, [k]: val } })); };
+    const num = (k) => parseFloat(V[k]);
+    const p3 = (x) => (isNaN(x) ? '= ?' : (x < 0.001 ? '< .001' : '= ' + x.toFixed(3).replace(/^0/, '')));
+    const pPh = (x) => (isNaN(x) ? 'of ?' : (x < 0.001 ? 'less than .001' : 'of ' + x.toFixed(3).replace(/^0/, '')));
+    const pCell = (x) => (isNaN(x) ? '?' : (x < 0.001 ? '<.001' : x.toFixed(3).replace(/^0/, '')));
+    const r2 = (x) => (isNaN(x) ? '?' : (Math.round(x * 100) / 100).toFixed(2));
+    const r1 = (x) => (isNaN(x) ? '?' : (Math.round(x * 10) / 10).toFixed(1));
+    const lc = (x) => (x ? x.charAt(0).toLowerCase() + x.slice(1) : '');
+    const cs = 'min-height: 36px; min-width: 52px; padding: 0 10px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; ';
+    const passOn = cs + 'background: #0F766E; color: #FFFFFF;', failOn = cs + 'background: #B45309; color: #FFFFFF;', offS = cs + 'background: transparent; color: #12263A; font-weight: 400;';
+    const mkChecks = (list) => list.map((c) => ({ ...c, passStyle: s[c.k] ? passOn : offS, failStyle: s[c.k] ? offS : failOn, pass: () => set({ [c.k]: true }), fail: () => set({ [c.k]: false }) }));
+    const search = (name) => ['jamovi', 'SPSS', 'Excel'].map((sw) => ({ label: 'How to do it in ' + sw, href: 'https://www.google.com/search?q=' + encodeURIComponent('how to do ' + name + ' in ' + sw) }));
+    const alphaNum = s.alpha === '.01' ? 0.01 : 0.05;
+    const zA = (two) => (two ? (alphaNum === 0.05 ? 1.96 : 2.576) : (alphaNum === 0.05 ? 1.645 : 2.326));
+    const zB = s.power === '.90' ? 1.2816 : 0.8416;
+    const erf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+    const fmtOpts = mk([{ id: 'thesis', label: 'Thesis' }, { id: 'apa', label: 'APA' }], 'fmt', pill);
+    const alphaOpts = mk([{ id: '.05', label: 'α = .05' }, { id: '.01', label: 'α = .01' }], 'alpha');
+    const powerOpts = mk([{ id: '.80', label: '80%' }, { id: '.90', label: '90%' }], 'power');
+    const dropOpts = mk([{ id: '0', label: 'None' }, { id: '10', label: '10%' }, { id: '20', label: '20%' }], 'drop');
+    const addDrop = (n) => Math.ceil(n / (1 - parseInt(s.drop, 10) / 100));
+    const tbl = (head, rows) => {
+      const st = (i) => 'padding: 6px 3px; ' + (i === 0 ? 'flex: 1.7; text-align: left;' : 'flex: 1; text-align: right;');
+      return {
+        tHead: head.map((t, i) => ({ t, st: st(i) })),
+        tRows: rows.map((cells, ri) => ({ st: 'display: flex;' + (ri === rows.length - 1 ? ' border-bottom: 2px solid #12263A;' : ''), cells: cells.map((t, i) => ({ t: String(t), st: st(i) })) }))
+      };
+    };
+    const nav = (STEPS) => {
+      this._last = STEPS.length - 1;
+      const flag = (v) => () => { try { localStorage.setItem('xia_goto', v); } catch (e) {} };
+      const r = {
+        stepNo: s.step + 1,
+        sessionTitle: (s.session && s.session.title) || 'Untitled analysis',
+        chips: STEPS.map((n, i) => ({ label: (i + 1) + '. ' + n, go: () => set({ step: i, copied: false, saved: false }), style: 'flex-shrink: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 12px; border: 0; ' + (i === s.step ? 'background: #5EEAD4; color: #12263A; font-weight: 700;' : 'background: #1E3A52; color: #CBD5E1;') })),
+        showDesigns: s.step === 0, isLast: s.step === STEPS.length - 1, notLast: s.step < STEPS.length - 1,
+        goDesign: flag('design'), goNew: flag('title'),
+        saveSession: () => this.saveHist(),
+        saveLabel: s.saved ? 'Saved to History · tap to update' : 'Save session',
+        saveStyle: 'flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 700; ' + (s.saved ? 'background: #E6F2F1; color: #134E4A; border: 2px solid #0F766E;' : 'background: #B45309; color: #FFFFFF; border: 0;'),
+        canBack: s.step > 0,
+        back: () => set({ step: Math.max(0, s.step - 1), copied: false, saved: false }),
+        next: () => set({ step: s.step < STEPS.length - 1 ? s.step + 1 : 0, copied: false, saved: false }),
+        nextLabel: s.step < STEPS.length - 1 ? 'Next: ' + STEPS[s.step + 1] : 'Start a new analysis'
+      };
+      STEPS.forEach((_, i) => { r['s' + i] = s.step === i; });
+      return r;
+    };
+    const finish = (writeup) => ({ fmtOpts, writeup, wuRows: Math.max(4, Math.ceil(String(writeup).length / 44) + 1), taRef: (el) => { this.ta = el; }, noop: () => {},
+      copy: () => this.copyText(writeup), copyLabel: s.copied === 'ok' ? 'Copied ✓' : 'Copy text', copyManual: s.copied === 'manual',
+      docName: (((s.session && s.session.title) || 'BioStat XIA analysis').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'analysis') + '.doc',
+      exportDoc: (e) => this.exportDoc(e) });
+    // ---------- distributions ----------
+    const gammaln = (x) => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let ser = 1.000000000190015; for (let j = 0; j < 6; j++) ser += c[j] / ++y; return -t + Math.log(2.5066282746310005 * ser / x); };
+    const betacf = (a, b, x) => { let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d; for (let m = 1; m <= 200; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c; aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; } return h; };
+    const ibeta = (x, a, b) => { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; };
+    const gammp = (a, x) => { if (x <= 0) return 0; if (x < a + 1) { let ap = a, sum = 1 / a, del = sum; for (let n = 0; n < 300; n++) { ap += 1; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 3e-12) break; } return sum * Math.exp(-x + a * Math.log(x) - gammaln(a)); } let b = x + 1 - a, c = 1e30, d = 1 / b, h = d; for (let i = 1; i < 300; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-30) d = 1e-30; c = b + an / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; } return 1 - Math.exp(-x + a * Math.log(x) - gammaln(a)) * h; };
+    const pT2 = (t, df) => ibeta(df / (df + t * t), df / 2, 0.5);
+    const pF = (F, d1, d2) => (F <= 0 ? 1 : ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2));
+    const pChi = (x, df) => 1 - gammp(df / 2, x / 2);
+    const pZ2 = (z) => 1 - erf(Math.abs(z) / Math.SQRT2);
+    const tCrit = (df) => { let lo = 0, hi = 50; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (pT2(m, df) > 0.05) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const wilson = (x, n, z = 1.96) => { const p = x / n, den = 1 + z * z / n, c = p + z * z / (2 * n), m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return [(c - m) / den, (c + m) / den]; };
+    const lgf = (n) => gammaln(n + 1);
+    const pct1 = (x) => (isNaN(x) ? '?' : (Math.round(x * 1000) / 10).toFixed(1));
+    const r3 = (x) => (isNaN(x) ? '?' : (Math.round(x * 1000) / 1000).toFixed(3).replace(/^(-?)0\./, '$1.'));
+    const list = (a) => (a.length <= 1 ? (a[0] || '') : a.length === 2 ? a[0] + ' and ' + a[1] : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]);
+    const LAMBDA = { '.05': { '.80': [7.85, 9.64, 10.91, 11.94, 12.83, 13.62, 14.35, 15.02, 15.65, 16.24], '.90': [10.51, 12.65, 14.17, 15.41, 16.47, 17.42, 18.28, 19.08, 19.83, 20.53] },
+                     '.01': { '.80': [11.68, 13.89, 15.46, 16.75, 17.87, 18.88, 19.79, 20.64, 21.43, 22.18], '.90': [14.88, 17.43, 19.25, 20.74, 22.03, 23.19, 24.24, 25.22, 26.13, 26.99] } };
+    const lam = (df1) => LAMBDA[s.alpha === '.01' ? '.01' : '.05'][s.power === '.90' ? '.90' : '.80'][Math.min(Math.max(df1, 1), 10) - 1];
+    // ---------- shared phrasing ----------
+    const aT = s.alpha;
+    const decide = (p) => 'which is ' + (p < alphaNum ? 'lower' : 'higher') + ' than the ' + aT + ' level of significance; hence, the null hypothesis is ' + (p < alphaNum ? 'rejected' : 'not rejected');
+    const etaSize = (e) => (e < 0.01 ? 'negligible' : e < 0.06 ? 'small' : e < 0.14 ? 'medium' : 'large');
+    const dSize = (d) => { d = Math.abs(d); return d < 0.2 ? 'negligible' : d < 0.5 ? 'small' : d < 0.8 ? 'medium' : 'large'; };
+    const rSize = (r) => { r = Math.abs(r); return r < 0.1 ? 'negligible' : r < 0.3 ? 'weak' : r < 0.5 ? 'moderate' : r < 0.7 ? 'strong' : 'very strong'; };
+    const tail = (p, ok) => (s.h1 === 'ne' ? p : (ok ? p / 2 : 1 - p / 2));
+    const pairsOf = (G) => { const out = []; for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) out.push([i, j]); return out.slice(0, 10); };
+    const notCause = { b: 'Difference, not cause.', t: 'Unless groups were randomly assigned, other factors could explain the differences.' };
+    const gen = { b: 'Generalize with care.', t: 'Results apply only to the population you sampled.' };
+    const pImp = { b: 'p-value ≠ importance.', t: 'Judge practical meaning from the effect size, not p alone.' };
+    const H1NE = [{ id: 'ne', label: 'Non-directional', sub: 'Two-tailed' }];
+
+    const FAMS = {
+      // ===== 3+ groups =====
+      anova: {
+        design: 'Comparative · 3+ groups', setupTitle: 'Groups and outcome',
+        setup: [['grp', 'Grouping variable', 'Socioeconomic status'], ['groups', 'Groups (separate with commas)', 'Low, Middle, High'], ['out', 'Outcome', 'Systolic blood pressure'], ['unit', 'Unit', 'mmHg']],
+        hyp: (c) => ({ h0: 'There is no significant difference in the ' + c.cen + ' ' + c.out + ' among the ' + c.lcN('grp') + ' groups (' + list(c.G) + ').', opts: H1NE, h1: () => 'At least one ' + c.lcN('grp') + ' group differs significantly in ' + c.cen + ' ' + c.out + '.' }),
+        ss: 'anova', checks: [{ k: 'norm', label: 'Normal in each group', how: 'Shapiro-Wilk p > .05', to: 'kruskal' }, { k: 'eqv', label: 'Equal variances', how: 'Levene’s test p > .05', to: 'welchanova' }],
+        members: {
+          anova: { name: 'One-way ANOVA + Tukey post hoc', why: 'Compares the means of 3 or more groups at once, then Tukey’s test shows which pairs differ.' },
+          welchanova: { name: 'Welch’s ANOVA + Games-Howell', why: 'Compares 3+ group means when the groups have unequal spread (variances).' },
+          kruskal: { name: 'Kruskal-Wallis H + Dunn post hoc', why: 'Compares 3+ groups using ranks, so it does not need normal data.' }
+        }
+      },
+      twoway: {
+        design: 'Comparative · two factors', setupTitle: 'Two factors and outcome',
+        setup: [['fa', 'Factor A', 'Sex'], ['la', 'Levels of A (commas)', 'Male, Female'], ['fb', 'Factor B', 'Smoking status'], ['lb', 'Levels of B (commas)', 'Non-smoker, Smoker'], ['out', 'Outcome', 'Systolic blood pressure'], ['unit', 'Unit', 'mmHg']],
+        hyp: (c) => ({ h0: 'H₀₁: There is no significant main effect of ' + c.lcN('fa') + ' on ' + c.out + '.\nH₀₂: There is no significant main effect of ' + c.lcN('fb') + ' on ' + c.out + '.\nH₀₃: There is no significant interaction between ' + c.lcN('fa') + ' and ' + c.lcN('fb') + '.', opts: H1NE, h1: () => 'At least one main effect or the interaction is significant.' }),
+        ss: 'twoway', checks: [{ k: 'normres', label: 'Residuals roughly normal', how: 'Q-Q plot or Shapiro-Wilk of residuals', note: 'Non-normal residuals: consider transforming the outcome (e.g., log) and note it as a limitation.' }, { k: 'eqv', label: 'Equal variances across cells', how: 'Levene’s test p > .05', note: 'Unequal variances: interpret p-values near α with caution, or use robust (HC3) standard errors.' }],
+        members: { twoway: { name: 'Two-way ANOVA', why: 'Tests the separate effects of two factors on one outcome, and whether they interact.' } }
+      },
+      rm: {
+        design: 'Experimental · 3+ time points', setupTitle: 'Time points and outcome',
+        setup: [['intv', 'Intervention', 'Health education program'], ['times', 'Time points (commas)', 'Baseline, Week 4, Week 8'], ['out', 'Outcome', 'Knowledge score'], ['unit', 'Unit', 'points']],
+        hyp: (c) => ({ h0: 'There is no significant difference in the ' + c.cen + ' ' + c.out + ' across ' + list(c.T) + '.', opts: H1NE, h1: () => 'The ' + c.cen + ' ' + c.out + ' differs significantly across at least two time points.' }),
+        ss: 'rm', checks: [{ k: 'norm', label: 'Normal at each time point', how: 'Shapiro-Wilk p > .05', to: 'friedman' }, { k: 'sph', label: 'Sphericity', how: 'Mauchly’s test p > .05', note: 'Sphericity violated: enter the Greenhouse-Geisser corrected df and p from your output. The write-up will say so.' }],
+        members: {
+          rmanova: { name: 'Repeated measures ANOVA + Bonferroni', why: 'Compares the same participants’ means across 3 or more time points.' },
+          friedman: { name: 'Friedman test + Wilcoxon (Bonferroni)', why: 'Compares the same participants across 3+ time points using ranks; no normality needed.' }
+        }
+      },
+      chirc: {
+        design: 'Categories × categories', setupTitle: 'Two categorical variables',
+        setup: [['rv', 'Row variable', 'Age group'], ['rl', 'Row categories (commas, max 4)', '18–39, 40–59, 60+'], ['cv', 'Column variable', 'Blood pressure status'], ['cl', 'Column categories (commas, max 4)', 'Normal, Elevated, Hypertensive']],
+        hyp: (c) => ({ h0: 'There is no significant association between ' + c.lcN('rv') + ' and ' + c.lcN('cv') + '.', opts: H1NE, h1: () => 'There is a significant association between ' + c.lcN('rv') + ' and ' + c.lcN('cv') + '.' }),
+        ss: 'chi', checks: [{ k: 'exp5', label: 'Expected counts large enough', how: 'No more than 20% of cells below 5, none below 1', to: 'fisherrc' }],
+        members: {
+          chirc: { name: 'Chi-square test + Cramér’s V', why: 'Tests whether two categorical variables are associated, and how strongly.' },
+          fisherrc: { name: 'Fisher-Freeman-Halton exact test', why: 'Exact version of the chi-square test for tables with small expected counts.' }
+        }
+      },
+      // ===== compare to a standard =====
+      onet: {
+        design: 'Descriptive · vs a standard', setupTitle: 'Your sample and the standard',
+        setup: [['pop', 'Sample', 'Grade 10 students'], ['out', 'Outcome', 'Daily sodium intake'], ['unit', 'Unit', 'mg'], ['std', 'Standard value', '2000'], ['stdname', 'Source of the standard', 'WHO recommended maximum']],
+        hyp: (c) => ({ h0: 'The ' + c.cen + ' ' + c.out + ' of ' + c.lcN('pop') + ' is not significantly different from ' + c.N('std') + c.u + ' (' + c.N('stdname') + ').', opts: [{ id: 'ne', label: '≠ ' + c.N('std'), sub: 'Two-tailed' }, { id: 'gt', label: '> ' + c.N('std'), sub: 'One-tailed · above the standard' }, { id: 'lt', label: '< ' + c.N('std'), sub: 'One-tailed · below the standard' }],
+          h1: (id) => 'The ' + c.cen + ' ' + c.out + ' of ' + c.lcN('pop') + ' is significantly ' + ({ ne: 'different from', gt: 'higher than', lt: 'lower than' })[id] + ' ' + c.N('std') + c.u + '.' }),
+        ss: 'onet', checks: [{ k: 'norm', label: 'Roughly normal', how: 'Shapiro-Wilk p > .05', to: 'onewil' }],
+        members: {
+          onet: { name: 'One-sample t-test', why: 'Compares your sample’s mean with a fixed standard value.' },
+          onewil: { name: 'One-sample Wilcoxon signed-rank test', why: 'Compares your sample’s median with a standard value without assuming normality.' }
+        }
+      },
+      oneprop: {
+        design: 'Descriptive · vs a standard', setupTitle: 'Your sample and the standard',
+        setup: [['pop', 'Sample', 'Adults in Barangay San Isidro'], ['oc', 'Characteristic', 'Hypertension'], ['std', 'Standard proportion (%)', '25'], ['stdname', 'Source of the standard', 'national prevalence']],
+        hyp: (c) => ({ h0: 'The proportion of ' + c.lcN('pop') + ' with ' + c.lcN('oc') + ' is not significantly different from ' + c.N('std') + '% (' + c.N('stdname') + ').', opts: [{ id: 'ne', label: '≠ ' + c.N('std') + '%', sub: 'Two-tailed' }, { id: 'gt', label: '> ' + c.N('std') + '%', sub: 'One-tailed' }, { id: 'lt', label: '< ' + c.N('std') + '%', sub: 'One-tailed' }],
+          h1: (id) => 'The proportion of ' + c.lcN('pop') + ' with ' + c.lcN('oc') + ' is significantly ' + ({ ne: 'different from', gt: 'higher than', lt: 'lower than' })[id] + ' ' + c.N('std') + '%.' }),
+        ss: 'oneprop', checks: [{ k: 'np10', label: 'Large enough sample', how: 'n × p₀ ≥ 10 and n × (1 − p₀) ≥ 10', to: 'binom' }],
+        members: {
+          oneprop: { name: 'One-proportion z-test', why: 'Compares your sample’s percentage with a known standard (e.g., national prevalence).' },
+          binom: { name: 'Exact binomial test', why: 'Exact version for small samples or very small/large proportions.' }
+        }
+      },
+      twoprop: {
+        design: 'Comparative · 2 proportions', setupTitle: 'Groups and characteristic',
+        setup: [['grp', 'Grouping variable', 'Sex'], ['g1', 'Group 1', 'Female'], ['g2', 'Group 2', 'Male'], ['oc', 'Characteristic', 'Overweight']],
+        hyp: (c) => ({ h0: 'There is no significant difference in the proportion of ' + c.lcN('oc') + ' between ' + c.lcN('g1') + ' and ' + c.lcN('g2') + '.', opts: [{ id: 'ne', label: c.N('g1') + ' ≠ ' + c.N('g2'), sub: 'Two-tailed' }, { id: 'gt', label: c.N('g1') + ' > ' + c.N('g2'), sub: 'One-tailed' }, { id: 'lt', label: c.N('g1') + ' < ' + c.N('g2'), sub: 'One-tailed' }],
+          h1: (id) => id === 'ne' ? 'There is a significant difference in the proportion of ' + c.lcN('oc') + ' between ' + c.lcN('g1') + ' and ' + c.lcN('g2') + '.' : 'The proportion of ' + c.lcN('oc') + ' is significantly ' + (id === 'gt' ? 'higher' : 'lower') + ' among ' + c.lcN('g1') + ' than ' + c.lcN('g2') + '.' }),
+        ss: 'twoprop', checks: [{ k: 'exp5', label: 'Expected counts ≥ 5', how: 'In all four cells', note: 'Small counts: use Fisher’s exact test instead (Home → Choose stat → Fisher’s exact test).' }],
+        members: { twoprop: { name: 'Two-proportion z-test', why: 'Compares the percentage with a characteristic in two independent groups.' } }
+      },
+      // ===== relationships =====
+      reg: {
+        design: 'Correlational · prediction', setupTitle: 'Outcome and predictors',
+        setup: [['y', 'Outcome (dependent variable)', 'Systolic blood pressure'], ['unit', 'Unit of outcome', 'mmHg'], ['preds', 'Predictors (commas, max 5)', 'Age, BMI, Sodium intake']],
+        hyp: (c) => ({ h0: c.P.length > 1 ? list(c.P) + ' do not significantly predict ' + c.lcN('y') + '.' : c.P[0] + ' does not significantly predict ' + c.lcN('y') + '.', opts: H1NE, h1: () => (c.P.length > 1 ? 'At least one of ' + list(c.P) : c.P[0]) + ' significantly predicts ' + c.lcN('y') + '.' }),
+        ss: 'reg', checks: [{ k: 'lin', label: 'Linear relationships', how: 'Scatter plots / residual plot', note: 'Non-linear: consider transforming a predictor or adding a squared term.' }, { k: 'normres', label: 'Residuals roughly normal', how: 'Q-Q plot of residuals', note: 'Non-normal residuals: p-values may be off in small samples; consider transforming the outcome.' }, { k: 'homo', label: 'Constant spread (homoscedasticity)', how: 'Residuals vs fitted plot', note: 'Uneven spread: report robust (HC3) standard errors.' }, { k: 'multicol', label: 'No multicollinearity', how: 'VIF < 10 for every predictor', note: 'High VIF: drop or combine predictors that overlap.' }, { k: 'indep', label: 'Independent errors', how: 'Durbin-Watson between 1.5 and 2.5', note: 'Correlated errors: data may be clustered or over time; note as a limitation.' }],
+        members: { linreg: { name: 'Linear regression (simple / multiple)', why: 'Shows how much the outcome changes for each one-unit change in each predictor, holding the others constant.' } }
+      },
+      pbis: {
+        design: 'Correlational', setupTitle: 'Your two variables',
+        setup: [['x', 'Yes/no variable (coded 0/1)', 'Smoking (1 = smoker)'], ['y', 'Continuous variable', 'Systolic blood pressure']],
+        hyp: (c) => ({ h0: 'There is no significant relationship between ' + c.lcN('x') + ' and ' + c.lcN('y') + '.', opts: [{ id: 'ne', label: 'r ≠ 0', sub: 'Two-tailed' }, { id: 'gt', label: 'r > 0 · positive', sub: 'One-tailed' }, { id: 'lt', label: 'r < 0 · negative', sub: 'One-tailed' }], h1: (id) => 'There is a significant ' + ({ ne: '', gt: 'positive ', lt: 'negative ' })[id] + 'relationship between ' + c.lcN('x') + ' and ' + c.lcN('y') + '.' }),
+        ss: 'corr', checks: [{ k: 'norm', label: 'Continuous variable normal in each group', how: 'Shapiro-Wilk p > .05', note: 'Not normal: use the Mann-Whitney U test (Comparative flow) instead.' }],
+        members: { pbis: { name: 'Point-biserial correlation', why: 'Measures the relationship between a yes/no variable and a continuous one.' } }
+      },
+      kendall: {
+        design: 'Correlational', setupTitle: 'Your two variables',
+        setup: [['x', 'Variable X (ranked)', 'Pain score'], ['y', 'Variable Y (ranked)', 'Anxiety level']],
+        hyp: (c) => ({ h0: 'There is no significant relationship between ' + c.lcN('x') + ' and ' + c.lcN('y') + '.', opts: [{ id: 'ne', label: 'τ ≠ 0', sub: 'Two-tailed' }, { id: 'gt', label: 'τ > 0 · positive', sub: 'One-tailed' }, { id: 'lt', label: 'τ < 0 · negative', sub: 'One-tailed' }], h1: (id) => 'There is a significant ' + ({ ne: '', gt: 'positive ', lt: 'negative ' })[id] + 'relationship between ' + c.lcN('x') + ' and ' + c.lcN('y') + '.' }),
+        ss: 'corr', checks: [{ k: 'mono', label: 'Steady upward or downward trend', how: 'Scatter plot is monotonic', note: 'Up-and-down pattern: no rank correlation will capture it; describe it instead.' }],
+        members: { kendall: { name: 'Kendall’s tau-b', why: 'Rank correlation that handles small samples and many tied ranks better than Spearman.' } }
+      },
+      // ===== epidemiologic, adjusted =====
+      logreg: {
+        design: 'Epidemiologic · adjusted', setupTitle: 'Outcome and predictors',
+        setup: [['oc', 'Outcome (yes/no)', 'Hypertension'], ['preds', 'Predictors (commas, max 5)', 'Age 40+, Smoking, Obesity']],
+        hyp: (c) => ({ h0: list(c.P) + ' are not significantly associated with the odds of ' + c.lcN('oc') + '.', opts: H1NE, h1: () => 'At least one of ' + list(c.P) + ' is significantly associated with the odds of ' + c.lcN('oc') + '.' }),
+        ss: 'epv', checks: [{ k: 'epv', label: '≥ 10 events per predictor', how: 'Fewer events than people', note: 'Too few events per predictor: reduce the number of predictors.' }, { k: 'multicol', label: 'No multicollinearity', how: 'VIF < 10', note: 'High VIF: drop or combine overlapping predictors.' }, { k: 'fit', label: 'Good model fit', how: 'Hosmer-Lemeshow p > .05', note: 'Poor fit: consider other predictors or interactions; mention it as a limitation.' }],
+        members: { logreg: { name: 'Binary logistic regression', why: 'Gives adjusted odds ratios: the effect of each factor on a yes/no outcome, controlling for the others.' } }
+      },
+      mh: {
+        design: 'Epidemiologic · adjusted', setupTitle: 'Exposure, outcome and confounder',
+        setup: [['ex', 'Exposure', 'Smoking'], ['oc', 'Outcome', 'Hypertension'], ['conf', 'Confounder', 'Age group'], ['strata', 'Strata (commas)', 'Below 40, 40 and above']],
+        hyp: (c) => ({ h0: 'There is no significant association between ' + c.lcN('ex') + ' and ' + c.lcN('oc') + ' after adjusting for ' + c.lcN('conf') + '.', opts: H1NE, h1: () => 'There is a significant association between ' + c.lcN('ex') + ' and ' + c.lcN('oc') + ' after adjusting for ' + c.lcN('conf') + '.' }),
+        ss: 'twoprop', checks: [{ k: 'homog', label: 'Similar OR across strata', how: 'Breslow-Day test p > .05', note: 'ORs differ by stratum (effect modification): report the stratum-specific ORs instead of one adjusted OR.' }],
+        members: { mh: { name: 'Mantel-Haenszel odds ratio', why: 'Combines 2 × 2 tables across strata of a confounder into one adjusted odds ratio.' } }
+      },
+      pois: {
+        design: 'Epidemiologic · counts & rates', setupTitle: 'Count outcome and predictors',
+        setup: [['oc', 'Count outcome', 'Number of clinic visits'], ['per', 'Counted per', 'per year'], ['preds', 'Predictors (commas, max 5)', 'Age 60+, Diabetes']],
+        hyp: (c) => ({ h0: list(c.P) + ' are not significantly associated with the rate of ' + c.lcN('oc') + '.', opts: H1NE, h1: () => 'At least one of ' + list(c.P) + ' is significantly associated with the rate of ' + c.lcN('oc') + '.' }),
+        ss: 'guide', ssTip: 'Count models: aim for at least 10 participants with the outcome per predictor, and confirm with G*Power (Poisson regression).',
+        checks: [{ k: 'overd', label: 'No overdispersion', how: 'Deviance ÷ df close to 1', to: 'negbin' }],
+        members: {
+          poisson: { name: 'Poisson regression', why: 'Models counts or rates; gives incidence rate ratios (IRR) for each predictor.' },
+          negbin: { name: 'Negative binomial regression', why: 'Like Poisson regression, but allows counts that vary more than expected (overdispersion).' }
+        }
+      },
+      surv: {
+        design: 'Epidemiologic · time to event', setupTitle: 'Event, time and groups',
+        setup: [['event', 'Event', 'Treatment failure'], ['timeu', 'Time unit', 'months'], ['grp', 'Grouping variable', 'Treatment regimen'], ['groups', 'Groups (commas, max 4)', 'Regimen A, Regimen B']],
+        hyp: (c) => ({ h0: 'There is no significant difference in time to ' + c.lcN('event') + ' among ' + list(c.G) + '.', opts: H1NE, h1: () => 'Time to ' + c.lcN('event') + ' differs significantly among ' + list(c.G) + '.' }),
+        ss: 'surv', checks: [{ k: 'censor', label: 'Censoring unrelated to outcome', how: 'Dropouts are not sicker or healthier', note: 'Informative censoring can bias the curves; describe who was lost to follow-up.' }, { k: 'cross', label: 'Survival curves do not cross', how: 'Look at the Kaplan-Meier plot', note: 'Crossing curves: the log-rank test loses power; also report survival at fixed times.' }],
+        members: { km: { name: 'Kaplan-Meier + log-rank test', why: 'Estimates survival (time without the event) for each group and tests whether the curves differ.' } }
+      },
+      cox: {
+        design: 'Epidemiologic · time to event', setupTitle: 'Event, time and predictors',
+        setup: [['event', 'Event', 'Treatment failure'], ['timeu', 'Time unit', 'months'], ['preds', 'Predictors (commas, max 5)', 'Regimen B (vs A), Age, Diabetes']],
+        hyp: (c) => ({ h0: list(c.P) + ' are not significantly associated with the hazard of ' + c.lcN('event') + '.', opts: H1NE, h1: () => 'At least one of ' + list(c.P) + ' is significantly associated with the hazard of ' + c.lcN('event') + '.' }),
+        ss: 'surv', checks: [{ k: 'ph', label: 'Proportional hazards', how: 'Schoenfeld residuals global test p > .05', note: 'Hazards not proportional: stratify by that variable or add a time interaction.' }],
+        members: { cox: { name: 'Cox proportional hazards regression', why: 'Gives adjusted hazard ratios for time-to-event outcomes.' } }
+      },
+      // ===== diagnostic / instrument =====
+      sens: {
+        design: 'Diagnostic accuracy', setupTitle: 'Index test and reference',
+        setup: [['idx', 'Index test (the one evaluated)', 'Rapid diagnostic test'], ['ref', 'Reference standard', 'Blood culture'], ['cond', 'Condition', 'Typhoid fever']],
+        hyp: null, hypTip: 'Accuracy studies estimate sensitivity and specificity with confidence intervals; no hypothesis test is needed.',
+        ss: 'buderer', checks: [{ k: 'verif', label: 'Everyone got the reference standard', how: 'Not only test-positives', note: 'Partial verification inflates sensitivity: note verification bias as a limitation.' }, { k: 'blind', label: 'Results read blindly', how: 'Each reader unaware of the other result', note: 'Unblinded reading can exaggerate agreement: note it as a limitation.' }],
+        members: { sens: { name: 'Sensitivity, specificity, PPV, NPV', why: 'How well the index test finds people with (sensitivity) and without (specificity) the condition.' } }
+      },
+      roc: {
+        design: 'Diagnostic accuracy', setupTitle: 'Score and condition',
+        setup: [['idx', 'Test or score', 'Waist circumference'], ['unit', 'Unit', 'cm'], ['cond', 'Condition', 'Metabolic syndrome']],
+        hyp: (c) => ({ h0: c.N('idx') + ' cannot discriminate people with and without ' + c.lcN('cond') + ' (AUC = 0.5).', opts: H1NE, h1: () => c.N('idx') + ' significantly discriminates people with and without ' + c.lcN('cond') + ' (AUC > 0.5).' }),
+        ss: 'guide', ssTip: 'ROC studies: aim for at least 50 people with the condition and 50 without; confirm with a ROC sample size calculator.',
+        checks: [{ k: 'verif', label: 'Valid reference standard for all', how: 'Same reference used for everyone', note: 'Weak or partial reference standard: note it as a limitation.' }],
+        members: { roc: { name: 'ROC curve, AUC and best cut-off', why: 'Shows how well a score separates people with and without the condition, and the best cut-off (Youden index).' } }
+      },
+      kappa: {
+        design: 'Agreement', setupTitle: 'Raters and what they rate',
+        setup: [['r1', 'Rater / test 1', 'Nurse A'], ['r2', 'Rater / test 2', 'Nurse B'], ['what', 'What is rated (yes/no)', 'Presence of pressure ulcer']],
+        hyp: (c) => ({ h0: 'Agreement between ' + c.N('r1') + ' and ' + c.N('r2') + ' is no better than chance (κ = 0).', opts: H1NE, h1: () => 'Agreement between ' + c.N('r1') + ' and ' + c.N('r2') + ' is significantly better than chance.' }),
+        ss: 'guide', ssTip: 'Agreement studies: at least 50 subjects is a common minimum; more if the condition is rare.',
+        checks: [{ k: 'tworaters', label: 'Exactly two raters', how: 'The same two raters for all subjects', to: 'fleiss' }, { k: 'nominal', label: 'Categories have no order', how: 'Yes/no or unordered groups', to: 'wkappa' }],
+        members: {
+          kappa: { name: 'Cohen’s kappa', why: 'Agreement between two raters beyond what chance alone would give.' },
+          fleiss: { name: 'Fleiss’ kappa', why: 'Agreement among three or more raters.' },
+          wkappa: { name: 'Weighted kappa', why: 'Agreement for ordered categories, giving partial credit for near-misses.' }
+        }
+      },
+      alpha: {
+        design: 'Instrument reliability', setupTitle: 'Your questionnaire',
+        setup: [['inst', 'Questionnaire / scale', 'Medication Adherence Questionnaire'], ['pop', 'Pilot respondents', 'Pilot respondents']],
+        hyp: null, hypTip: 'Reliability is estimated, not tested: no hypothesis is needed.',
+        ss: 'guide', ssTip: 'Pilot test: at least 30 respondents similar to your target population.',
+        checks: [{ k: 'unidim', label: 'Items measure one construct', how: 'One scale or subscale at a time', note: 'Several subscales: compute alpha separately for each subscale.' }, { k: 'reversed', label: 'Negative items reverse-coded', how: 'All items scored in the same direction', note: 'Recode negatively worded items before computing alpha.' }],
+        members: { alpha: { name: 'Cronbach’s alpha', why: 'Internal consistency: how well the items of a scale hang together.' } }
+      },
+      icc: {
+        design: 'Measurement reliability', setupTitle: 'Measurement and raters',
+        setup: [['what', 'Measurement', 'Blood pressure reading'], ['raters', 'Raters / occasions', '3 nurses'], ['unit', 'Unit', 'mmHg']],
+        hyp: null, hypTip: 'ICC is reported with its 95% CI; no hypothesis is needed.',
+        ss: 'guide', ssTip: 'Reliability studies: at least 30 subjects rated by each rater is a common minimum.',
+        checks: [{ k: 'model', label: 'Model chosen', how: 'Two-way random, absolute agreement (usual choice)', note: 'State the ICC model, type and definition you used in your write-up.' }],
+        members: { icc: { name: 'Intraclass correlation (ICC)', why: 'Reliability of numeric measurements across raters or repeated occasions.' } }
+      }
+    };
+    // ---------- default numbers per test ----------
+    const DEF = {
+      anova: { n0: '40', m0: '132.5', s0: '11.2', n1: '40', m1: '126.1', s1: '10.4', n2: '40', m2: '121.8', s2: '9.9', 'p0-1': '0.021', 'p0-2': '0.0001', 'p1-2': '0.162' },
+      welchanova: { n0: '40', m0: '132.5', s0: '15.8', n1: '40', m1: '126.1', s1: '10.4', n2: '40', m2: '121.8', s2: '6.1', 'p0-1': '0.112', 'p0-2': '0.0003', 'p1-2': '0.021' },
+      kruskal: { n0: '40', m0: '131', s0: '15', n1: '40', m1: '125', s1: '13', n2: '40', m2: '121', s2: '12', H: '14.62', df: '2', p: '0.0007', e2: '0.12', 'p0-1': '0.048', 'p0-2': '0.0004', 'p1-2': '0.31' },
+      twoway: { Fa: '6.21', dfa: '1', pa: '0.014', ea: '0.04', Fb: '18.40', dfb: '1', pb: '0.0001', eb: '0.11', Fab: '1.12', dfab: '1', pab: '0.292', eab: '0.01', dfe: '156' },
+      rmanova: { n: '30', m0: '12.4', s0: '2.8', m1: '15.9', s1: '2.6', m2: '17.2', s2: '2.4', F: '64.3', df1: '2', df2: '58', p: '0.0001', eta: '0.69', 'p0-1': '0.0001', 'p0-2': '0.0001', 'p1-2': '0.004' },
+      friedman: { n: '30', m0: '12', s0: '4', m1: '16', s1: '3', m2: '17', s2: '3', chi: '41.2', df: '2', p: '0.0001', W: '0.69', 'p0-1': '0.0001', 'p0-2': '0.0001', 'p1-2': '0.012' },
+      chirc: { c00: '40', c01: '20', c02: '10', c10: '30', c11: '25', c12: '25', c20: '15', c21: '20', c22: '45' },
+      fisherrc: { c00: '6', c01: '2', c02: '1', c10: '3', c11: '4', c12: '2', c20: '1', c21: '3', c22: '7', p: '0.031' },
+      onet: { n: '45', m: '2310', sd: '540' },
+      onewil: { n: '45', md: '2250', iqr: '700', W: '742', z: '2.41', p: '0.016', r: '0.36' },
+      oneprop: { n: '300', x: '96' },
+      binom: { n: '40', x: '16' },
+      twoprop: { x1: '58', n1: '150', x2: '39', n2: '150' },
+      linreg: { R2: '0.29', aR2: '0.27', F: '19.90', df1: '3', df2: '146', p: '0.0001', b0: '0.42', se0: '0.09', be0: '0.31', p0: '0.0001', b1: '1.15', se1: '0.28', be1: '0.27', p1: '0.0001', b2: '0.002', se2: '0.001', be2: '0.12', p2: '0.048' },
+      pbis: { n: '150', r: '0.29', p: '0.0003' },
+      kendall: { n: '40', tau: '0.38', p: '0.001' },
+      logreg: { chi: '28.4', df: '3', p: '0.0001', r2: '0.21', hl: '0.48', acc: '72.3', b0: '0.88', or0: '2.40', lo0: '1.40', hi0: '4.10', p0: '0.001', b1: '0.64', or1: '1.90', lo1: '1.10', hi1: '3.30', p1: '0.021', b2: '0.34', or2: '1.40', lo2: '0.80', hi2: '2.50', p2: '0.240' },
+      mh: { crude: '2.10', mhor: '1.75', lo: '1.08', hi: '2.84', chi: '5.12', p: '0.024', bd: '0.41', s0: '1.62', s1: '1.91' },
+      poisson: { irr0: '1.45', lo0: '1.21', hi0: '1.74', p0: '0.0001', irr1: '1.62', lo1: '1.33', hi1: '1.97', p1: '0.0001', disp: '1.08', chi: '42.6', df: '2', pm: '0.0001' },
+      negbin: { irr0: '1.41', lo0: '1.10', hi0: '1.81', p0: '0.007', irr1: '1.58', lo1: '1.20', hi1: '2.08', p1: '0.001', disp: '1.02', chi: '18.3', df: '2', pm: '0.0001' },
+      km: { n0: '60', e0: '18', md0: 'Not reached', n1: '60', e1: '31', md1: '14.2', chi: '6.84', df: '1', p: '0.009' },
+      cox: { hr0: '1.92', lo0: '1.08', hi0: '3.41', p0: '0.026', hr1: '1.03', lo1: '1.00', hi1: '1.06', p1: '0.048', hr2: '1.48', lo2: '0.82', hi2: '2.67', p2: '0.193', chi: '11.6', df: '3', pm: '0.009' },
+      sens: { tp: '86', fp: '12', fn: '14', tn: '188' },
+      roc: { auc: '0.82', lo: '0.76', hi: '0.88', p: '0.0001', cut: '90', se: '78', sp: '74', npos: '96', nneg: '204' },
+      kappa: { a: '38', b: '6', c: '4', d: '52' },
+      fleiss: { n: '60', k: '3', kap: '0.68', z: '9.40', p: '0.0001' },
+      wkappa: { n: '60', kap: '0.74', lo: '0.62', hi: '0.86', p: '0.0001' },
+      alpha: { n: '35', k: '12', a: '0.84', itr: '0.21', aid: '0.86' },
+      icc: { n: '30', icc: '0.91', lo: '0.84', hi: '0.95', F: '31.2', df1: '29', df2: '58', p: '0.0001' }
+    };
+    const id = s.test;
+    const key = (k) => id + '.' + k;
+    const VV = (k) => { const x = (s.v || {})[key(k)]; return x != null ? x : ((DEF[id] || {})[k] != null ? DEF[id][k] : ''); };
+    const NN = (k) => parseFloat(VV(k));
+    const setK = (k) => (e) => { const val = e.target.value; this.setState((st) => ({ v: { ...(st.v || {}), [key(k)]: val } })); };
+    const cellOf = (k, a, mode) => ({ v: VV(k), on: setK(k), a, mode: mode || 'decimal' });
+    const sec = (cap, cols, rows, help) => ({ cap, cols, hasCols: cols.length > 0, help: help || '', hasHelp: !!help, rows: rows.map(([label, ks, mode]) => ({ label, cells: ks.map((k) => cellOf(k, label + ' ' + k, mode)) })) });
+    const T = (title, head, rows, note) => ({ title, note, ...tbl(head, rows) });
+    const pairRows = (names, P) => P.map(([i, j]) => [names[i] + ' vs ' + names[j], ['p' + i + '-' + j]]);
+
+    // ---------- run the selected test ----------
+    const run = (c) => {
+      const out = c.out, u = c.u;
+      const R = { sections: [], computed: '', warn: '', tables: [], plain: '', thesis: '', apa: '', limits: [] };
+      if (['anova', 'welchanova', 'kruskal'].includes(id)) {
+        const G = c.G, k = G.length, isK = id === 'kruskal', isW = id === 'welchanova';
+        const P = pairsOf(G);
+        R.sections.push(sec('GROUP STATISTICS', isK ? ['n', 'Median', 'IQR'] : ['n', 'Mean', 'SD'], G.map((g, i) => [g, ['n' + i, 'm' + i, 's' + i]])));
+        const ns = G.map((_, i) => NN('n' + i)), ms = G.map((_, i) => NN('m' + i)), ss = G.map((_, i) => NN('s' + i));
+        let F, d1, d2, p, eff, effTxt;
+        if (isK) {
+          R.sections.push(sec('KRUSKAL-WALLIS OUTPUT', [], [['H statistic', ['H']], ['df', ['df']], ['p-value', ['p']], ['Effect size ε²', ['e2']]]));
+          F = NN('H'); d1 = NN('df'); p = NN('p'); eff = NN('e2'); effTxt = 'ε² = ' + r2(eff);
+        } else if (isW) {
+          const w = ns.map((n, i) => n / (ss[i] * ss[i])), W = w.reduce((a, b) => a + b, 0), Mw = w.reduce((a, x, i) => a + x * ms[i], 0) / W;
+          const A = w.reduce((a, x, i) => a + x * Math.pow(ms[i] - Mw, 2), 0) / (k - 1);
+          const tmp = w.reduce((a, x, i) => a + Math.pow(1 - x / W, 2) / (ns[i] - 1), 0);
+          F = A / (1 + 2 * (k - 2) / (k * k - 1) * tmp); d1 = k - 1; d2 = (k * k - 1) / (3 * tmp); p = pF(F, d1, d2);
+          const N = ns.reduce((a, b) => a + b, 0); eff = Math.max(0, (d1 * (F - 1)) / (d1 * (F - 1) + N)); effTxt = 'est. ω² = ' + r2(eff);
+          R.computed = 'Computed from your summary: Welch’s F(' + d1 + ', ' + r1(d2) + ') = ' + r2(F) + ', p ' + p3(p) + '. Check that it matches your software.';
+        } else {
+          const N = ns.reduce((a, b) => a + b, 0), GM = ns.reduce((a, n, i) => a + n * ms[i], 0) / N;
+          const SSB = ns.reduce((a, n, i) => a + n * Math.pow(ms[i] - GM, 2), 0), SSW = ns.reduce((a, n, i) => a + (n - 1) * ss[i] * ss[i], 0);
+          d1 = k - 1; d2 = N - k; F = (SSB / d1) / (SSW / d2); p = pF(F, d1, d2); eff = SSB / (SSB + SSW); effTxt = 'η² = ' + r2(eff);
+          R.computed = 'Computed from your summary: F(' + d1 + ', ' + d2 + ') = ' + r2(F) + ', p ' + p3(p) + ', η² = ' + r2(eff) + '. Check that it matches your software.';
+        }
+        const ph = isK ? 'Dunn’s test (Bonferroni-adjusted)' : isW ? 'Games-Howell test' : 'Tukey’s HSD';
+        R.sections.push(sec('POST HOC · ADJUSTED p-VALUES', [], pairRows(G, P), 'From ' + ph + ' in your output.'));
+        const sig = p < alphaNum;
+        const order = G.map((g, i) => [g, ms[i], ns[i], ss[i]]).sort((a, b) => b[1] - a[1]);
+        const sigPairs = P.filter(([i, j]) => NN('p' + i + '-' + j) < alphaNum).map(([i, j]) => G[i] + ' vs ' + G[j]);
+        const nsPairs = P.filter(([i, j]) => !(NN('p' + i + '-' + j) < alphaNum)).map(([i, j]) => G[i] + ' vs ' + G[j]);
+        const M = isK ? 'Mdn' : 'M', S = isK ? 'IQR' : 'SD';
+        R.tables.push(T('Comparison of ' + c.N('out') + (c.N('unit') ? ' (' + c.N('unit') + ')' : '') + ' Among ' + c.N('grp') + ' Groups', ['Group', 'n', isK ? 'Median' : 'Mean', S], G.map((g, i) => [g, VV('n' + i), VV('m' + i), VV('s' + i)]),
+          (isK ? 'Kruskal-Wallis H(' + VV('df') + ') = ' + VV('H') : (isW ? 'Welch’s F(' + d1 + ', ' + r1(d2) + ')' : 'F(' + d1 + ', ' + d2 + ')') + ' = ' + r2(F)) + ', p ' + p3(p) + ', ' + effTxt + '.'));
+        R.tables.push(T('Post Hoc Comparisons (' + ph + ')', ['Pair', isK ? 'Median diff.' : 'Mean diff.', 'Adj. p', 'Result'], P.map(([i, j]) => [G[i] + ' – ' + G[j], r1(ms[i] - ms[j]), pCell(NN('p' + i + '-' + j)), NN('p' + i + '-' + j) < alphaNum ? 'Significant' : 'Not sig.']), 'Adjusted for multiple comparisons. α = ' + aT + '.'));
+        const size = isK ? (eff < 0.01 ? 'negligible' : eff < 0.08 ? 'small' : eff < 0.26 ? 'medium' : 'large') : etaSize(eff);
+        R.plain = 'The ' + c.cen + ' ' + out + ' was highest among ' + order[0][0] + ' (' + order[0][1] + u + ') and lowest among ' + order[k - 1][0] + ' (' + order[k - 1][1] + u + '). ' + (sig ? 'The groups differ significantly (p ' + p3(p) + ', ' + size + ' effect). ' + (sigPairs.length ? 'The significant pairs: ' + list(sigPairs) + '.' : 'No single pair differed after adjustment.') : 'The differences are not statistically significant (p ' + p3(p) + ').');
+        const testWord = isK ? 'The Kruskal-Wallis test yielded H(' + VV('df') + ') = ' + VV('H') : (isW ? 'Welch’s ANOVA yielded F(' + d1 + ', ' + r1(d2) + ') = ' + r2(F) : 'The one-way ANOVA yielded F(' + d1 + ', ' + d2 + ') = ' + r2(F));
+        R.thesis = 'Table 1 shows that the ' + c.cen + ' ' + out + ' was highest among ' + order[0][0] + ' (' + M + ' = ' + order[0][1] + ', ' + S + ' = ' + order[0][3] + ') and lowest among ' + order[k - 1][0] + ' (' + M + ' = ' + order[k - 1][1] + ', ' + S + ' = ' + order[k - 1][3] + '). ' + testWord + ' with a p-value ' + pPh(p) + ', ' + decide(p) + '. '
+          + (sig ? 'This means that the ' + c.cen + ' ' + out + ' differs significantly among the ' + c.lcN('grp') + ' groups (' + effTxt + ', ' + size + ' effect).\n\n' + ph + ' (Table 2) showed significant differences for ' + (sigPairs.length ? list(sigPairs) : 'none of the pairs') + (nsPairs.length ? ', while ' + list(nsPairs) + ' did not differ significantly' : '') + '.' : 'This means that the ' + c.cen + ' ' + out + ' does not differ significantly among the ' + c.lcN('grp') + ' groups.');
+        R.apa = (isK ? 'A Kruskal-Wallis test showed ' : isW ? 'Welch’s ANOVA showed ' : 'A one-way ANOVA showed ') + (sig ? 'a significant' : 'no significant') + ' difference in ' + out + ' among ' + c.lcN('grp') + ' groups, ' + (isK ? 'H(' + VV('df') + ') = ' + VV('H') : 'F(' + d1 + ', ' + (isW ? r1(d2) : d2) + ') = ' + r2(F)) + ', p ' + p3(p) + ', ' + effTxt + '.' + (sig ? ' ' + ph + ' showed that ' + (sigPairs.length ? list(sigPairs) + ' differed significantly' : 'no pair differed after adjustment') + '.' : '');
+        R.limits = [notCause, { b: 'Many comparisons.', t: 'Post hoc p-values are adjusted; unadjusted pairwise tests would inflate false positives.' }, isK ? { b: 'Ranks, not amounts.', t: 'It tells which groups tend to be higher, not by how much on average.' } : { b: 'Unequal group sizes.', t: 'Very unequal n makes the test sensitive to unequal variances.' }, pImp, gen];
+        R.sigP = p;
+      }
+      if (id === 'twoway') {
+        const A = c.lcN('fa'), B = c.lcN('fb');
+        R.sections.push(sec('ANOVA TABLE', ['F', 'df', 'p', 'partial η²'], [[c.N('fa'), ['Fa', 'dfa', 'pa', 'ea']], [c.N('fb'), ['Fb', 'dfb', 'pb', 'eb']], [c.N('fa') + ' × ' + c.N('fb'), ['Fab', 'dfab', 'pab', 'eab']]]));
+        R.sections.push(sec('ERROR TERM', [], [['df (error)', ['dfe']]]));
+        const eff = [['A', A, 'Fa', 'dfa', 'pa', 'ea'], ['B', B, 'Fb', 'dfb', 'pb', 'eb'], ['AB', A + ' × ' + B + ' interaction', 'Fab', 'dfab', 'pab', 'eab']];
+        R.tables.push(T('Two-Way ANOVA of ' + c.N('out') + ' by ' + c.N('fa') + ' and ' + c.N('fb'), ['Source', 'F', 'df', 'p', 'Partial η²'], eff.map((e) => [e[0] === 'AB' ? c.N('fa') + ' × ' + c.N('fb') : (e[0] === 'A' ? c.N('fa') : c.N('fb')), VV(e[2]), VV(e[3]) + ', ' + VV('dfe'), pCell(NN(e[4])), VV(e[5])]), 'Error df = ' + VV('dfe') + '. α = ' + aT + '.'));
+        const line = (e) => (NN(e[4]) < alphaNum ? 'a significant ' : 'no significant ') + (e[0] === 'AB' ? '' : 'main effect of ') + e[1] + ', F(' + VV(e[3]) + ', ' + VV('dfe') + ') = ' + VV(e[2]) + ', p ' + p3(NN(e[4])) + ', partial η² = ' + VV(e[5]);
+        const inter = NN('pab') < alphaNum;
+        R.plain = c.N('fa') + (NN('pa') < alphaNum ? ' has' : ' does not have') + ' a significant effect on ' + out + '; ' + B + (NN('pb') < alphaNum ? ' has' : ' does not have') + ' a significant effect. ' + (inter ? 'They interact: the effect of ' + A + ' depends on ' + B + '.' : 'They do not interact: each factor’s effect is about the same at every level of the other.');
+        R.thesis = 'Table 1 shows that there was ' + line(eff[0]) + '. There was also ' + line(eff[1]) + '. Finally, there was ' + line(eff[2]) + '. ' + (inter ? 'Since the interaction is significant, the effect of ' + A + ' on ' + out + ' depends on ' + B + '; simple effects should be examined.' : 'Since the interaction is not significant, the main effects can be interpreted on their own.');
+        R.apa = 'A two-way ANOVA showed ' + line(eff[0]) + '; ' + line(eff[1]) + '; and ' + line(eff[2]) + '.';
+        R.limits = [notCause, { b: 'Interaction first.', t: 'If the interaction is significant, main effects alone can mislead.' }, { b: 'Cell sizes.', t: 'Small or unequal cells reduce power and make results less stable.' }, pImp, gen];
+        R.sigP = Math.min(NN('pa'), NN('pb'), NN('pab'));
+      }
+      if (id === 'rmanova' || id === 'friedman') {
+        const TP = c.T, isF = id === 'friedman', P = pairsOf(TP), M = isF ? 'Mdn' : 'M', S = isF ? 'IQR' : 'SD';
+        R.sections.push(sec('PARTICIPANTS', [], [['n', ['n']]]));
+        R.sections.push(sec('SCORES AT EACH TIME', isF ? ['Median', 'IQR'] : ['Mean', 'SD'], TP.map((t, i) => [t, ['m' + i, 's' + i]])));
+        R.sections.push(sec(isF ? 'FRIEDMAN OUTPUT' : 'ANOVA OUTPUT' + (s.ck.sph === false ? ' (GREENHOUSE-GEISSER)' : ''), [], isF ? [['χ²', ['chi']], ['df', ['df']], ['p-value', ['p']], ['Kendall’s W', ['W']]] : [['F', ['F']], ['df (time)', ['df1']], ['df (error)', ['df2']], ['p-value', ['p']], ['partial η²', ['eta']]]));
+        R.sections.push(sec('PAIRWISE · ADJUSTED p-VALUES', [], pairRows(TP, P), 'Bonferroni-adjusted p-values from your output.'));
+        const p = NN('p'), sig = p < alphaNum, ms = TP.map((_, i) => NN('m' + i));
+        const sigPairs = P.filter(([i, j]) => NN('p' + i + '-' + j) < alphaNum).map(([i, j]) => TP[i] + ' vs ' + TP[j]);
+        const stat = isF ? 'χ²(' + VV('df') + ') = ' + VV('chi') : 'F(' + VV('df1') + ', ' + VV('df2') + ') = ' + VV('F');
+        const effT = isF ? 'Kendall’s W = ' + VV('W') : 'partial η² = ' + VV('eta');
+        R.tables.push(T(c.N('out') + (c.N('unit') ? ' (' + c.N('unit') + ')' : '') + ' Across Time Points', ['Time point', M, S], TP.map((t, i) => [t, VV('m' + i), VV('s' + i)]), 'n = ' + VV('n') + '. ' + (isF ? 'Friedman ' : (s.ck.sph === false ? 'Greenhouse-Geisser corrected ' : '')) + stat + ', p ' + p3(p) + ', ' + effT + '.'));
+        R.tables.push(T('Pairwise Comparisons (Bonferroni)', ['Pair', 'Difference', 'Adj. p', 'Result'], P.map(([i, j]) => [TP[i] + ' – ' + TP[j], r1(ms[j] - ms[i]), pCell(NN('p' + i + '-' + j)), NN('p' + i + '-' + j) < alphaNum ? 'Significant' : 'Not sig.']), 'α = ' + aT + '.'));
+        R.plain = 'The ' + c.cen + ' ' + out + ' went from ' + VV('m0') + u + ' at ' + TP[0] + ' to ' + VV('m' + (TP.length - 1)) + u + ' at ' + TP[TP.length - 1] + '. ' + (sig ? 'The change over time is significant (p ' + p3(p) + ').' + (sigPairs.length ? ' Significant differences: ' + list(sigPairs) + '.' : '') : 'The change over time is not significant (p ' + p3(p) + ').');
+        R.thesis = 'Table 1 shows the ' + c.cen + ' ' + out + ' of the participants at ' + list(TP.map((t, i) => t + ' (' + M + ' = ' + VV('m' + i) + ', ' + S + ' = ' + VV('s' + i) + ')')) + '. The ' + (isF ? 'Friedman test' : 'repeated measures ANOVA' + (s.ck.sph === false ? ' with Greenhouse-Geisser correction' : '')) + ' yielded ' + stat + ' with a p-value ' + pPh(p) + ', ' + decide(p) + '. ' + (sig ? 'This means that the ' + c.cen + ' ' + out + ' changed significantly over time (' + effT + ').\n\nPairwise comparisons (Table 2) showed significant differences for ' + (sigPairs.length ? list(sigPairs) : 'none of the time points') + '.' : 'This means that the ' + out + ' did not change significantly over time.');
+        R.apa = (isF ? 'A Friedman test' : 'A repeated measures ANOVA') + ' showed ' + (sig ? 'a significant' : 'no significant') + ' change in ' + out + ' over time, ' + stat + ', p ' + p3(p) + ', ' + effT + '.' + (sig && sigPairs.length ? ' Bonferroni-adjusted comparisons showed differences for ' + list(sigPairs) + '.' : '');
+        R.limits = [{ b: 'No control group?', t: 'Without one, change could come from time, maturity or outside events, not the ' + c.lcN('intv') + '.' }, { b: 'Testing effect.', t: 'Repeated testing can raise scores by itself.' }, { b: 'Dropouts.', t: 'Only participants measured at every time point are analyzed.' }, pImp, gen];
+        R.sigP = p;
+      }
+      if (id === 'chirc' || id === 'fisherrc') {
+        const RL = c.lst('rl').slice(0, 4), CL = c.lst('cl').slice(0, 4), isF = id === 'fisherrc';
+        R.sections.push(sec('COUNTS', CL, RL.map((r, i) => [r, CL.map((_, j) => 'c' + i + j)])));
+        if (isF) R.sections.push(sec('EXACT TEST OUTPUT', [], [['Exact p-value', ['p']]]));
+        const O = RL.map((_, i) => CL.map((_, j) => NN('c' + i + j) || 0));
+        const rs = O.map((r) => r.reduce((a, b) => a + b, 0)), cs = CL.map((_, j) => O.reduce((a, r) => a + r[j], 0)), N = rs.reduce((a, b) => a + b, 0);
+        let chi = 0, low = 0, minE = Infinity;
+        O.forEach((r, i) => r.forEach((o, j) => { const e = rs[i] * cs[j] / N; minE = Math.min(minE, e); if (e < 5) low++; chi += e > 0 ? Math.pow(o - e, 2) / e : 0; }));
+        const df = (RL.length - 1) * (CL.length - 1), V = Math.sqrt(chi / (N * (Math.min(RL.length, CL.length) - 1)));
+        const p = isF ? NN('p') : pChi(chi, df), sig = p < alphaNum, dfs = Math.min(RL.length, CL.length) - 1;
+        const vSize = V < 0.1 / Math.sqrt(dfs) ? 'negligible' : V < 0.3 / Math.sqrt(dfs) ? 'weak' : V < 0.5 / Math.sqrt(dfs) ? 'moderate' : 'strong';
+        R.computed = 'Computed: χ²(' + df + ') = ' + r2(chi) + ', p ' + p3(pChi(chi, df)) + ', Cramér’s V = ' + r2(V) + ' (' + vSize + '). Smallest expected count = ' + r1(minE) + '.';
+        if (low / (RL.length * CL.length) > 0.2 || minE < 1) R.warn = (Math.round(low / (RL.length * CL.length) * 100)) + '% of cells have expected counts below 5. Set the check on the Test step to Fail to switch to the exact test.';
+        R.tables.push(T(c.N('cv') + ' by ' + c.N('rv'), [c.N('rv')].concat(CL).concat(['Total']), RL.map((r, i) => [r].concat(O[i].map((o) => o + ' (' + pct1(o / rs[i]) + '%)')).concat([rs[i]])).concat([['Total'].concat(cs).concat([N])]), 'Row percentages in parentheses. ' + (isF ? 'Fisher-Freeman-Halton exact p ' + p3(p) : 'χ²(' + df + ', N = ' + N + ') = ' + r2(chi) + ', p ' + p3(p)) + '; Cramér’s V = ' + r2(V) + '.'));
+        let hi = [0, 0, -1]; O.forEach((r, i) => r.forEach((o, j) => { const sh = o / rs[i] - cs[j] / N; if (sh > hi[2]) hi = [i, j, sh]; }));
+        R.plain = (sig ? 'There is a ' + vSize + ', significant association between ' + c.lcN('rv') + ' and ' + c.lcN('cv') + ' (p ' + p3(p) + '). For example, ' + lc(CL[hi[1]]) + ' was most over-represented among ' + RL[hi[0]] + ' (' + pct1(O[hi[0]][hi[1]] / rs[hi[0]]) + '% vs ' + pct1(cs[hi[1]] / N) + '% overall).' : 'There is no significant association between ' + c.lcN('rv') + ' and ' + c.lcN('cv') + ' (p ' + p3(p) + ').');
+        R.thesis = 'Table 1 shows the distribution of ' + c.lcN('cv') + ' by ' + c.lcN('rv') + '. ' + (isF ? 'The Fisher-Freeman-Halton exact test yielded a p-value ' + pPh(p) : 'The chi-square test of independence yielded χ²(' + df + ') = ' + r2(chi) + ' with a p-value ' + pPh(p)) + ', ' + decide(p) + '. ' + (sig ? 'This means that there is a significant association between ' + c.lcN('rv') + ' and ' + c.lcN('cv') + ', with a ' + vSize + ' strength of association (Cramér’s V = ' + r2(V) + '). ' + lc(CL[hi[1]]).replace(/^./, (x) => x.toUpperCase()) + ' was most common among ' + RL[hi[0]] + ' (' + pct1(O[hi[0]][hi[1]] / rs[hi[0]]) + '%).' : 'This means that ' + c.lcN('cv') + ' is not significantly associated with ' + c.lcN('rv') + '.');
+        R.apa = (isF ? 'A Fisher-Freeman-Halton exact test' : 'A chi-square test of independence') + ' showed ' + (sig ? 'a significant' : 'no significant') + ' association between ' + c.lcN('rv') + ' and ' + c.lcN('cv') + ', ' + (isF ? 'p ' + p3(p) : 'χ²(' + df + ', N = ' + N + ') = ' + r2(chi) + ', p ' + p3(p)) + ', Cramér’s V = ' + r2(V) + '.';
+        R.limits = [{ b: 'Association ≠ causation.', t: 'A link between the variables does not show that one causes the other.' }, { b: 'Where is the difference?', t: 'A significant test does not say which cells differ; look at the percentages or adjusted residuals.' }, { b: 'Category choices.', t: 'How categories are grouped (e.g., age cut-offs) can change the result.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'onet' || id === 'onewil') {
+        const std = parseFloat(c.N('std')), isW = id === 'onewil';
+        let p, stat, effT, val, extra = '';
+        if (isW) {
+          R.sections.push(sec('SAMPLE', [], [['n', ['n']], ['Median', ['md']], ['IQR', ['iqr']]]));
+          R.sections.push(sec('WILCOXON OUTPUT', [], [['W statistic', ['W']], ['z', ['z']], ['p-value (two-tailed)', ['p']], ['Effect size r', ['r']]]));
+          val = NN('md'); p = tail(NN('p'), (s.h1 === 'gt' && val > std) || (s.h1 === 'lt' && val < std)); stat = 'W = ' + VV('W') + ', z = ' + VV('z'); effT = 'r = ' + VV('r');
+        } else {
+          R.sections.push(sec('SAMPLE', [], [['n', ['n']], ['Mean', ['m']], ['SD', ['sd']]]));
+          const n = NN('n'), m = NN('m'), sd = NN('sd'), se = sd / Math.sqrt(n), t = (m - std) / se, df = n - 1, tc = tCrit(df), d = (m - std) / sd;
+          val = m; p = tail(pT2(t, df), (s.h1 === 'gt' && t > 0) || (s.h1 === 'lt' && t < 0)); stat = 't(' + df + ') = ' + r2(t); effT = 'd = ' + r2(d);
+          extra = '; 95% CI of the mean [' + r1(m - tc * se) + ', ' + r1(m + tc * se) + ']';
+          R.computed = 'Computed: ' + stat + ', p ' + p3(p) + (s.h1 === 'ne' ? '' : ' (one-tailed)') + ', Cohen’s ' + effT + extra + '.';
+        }
+        const sig = p < alphaNum, dir = val >= std ? 'higher' : 'lower';
+        R.tables.push(T(c.N('out') + ' of ' + c.N('pop') + ' Compared With ' + std + u, ['Statistic', 'Value'], isW ? [['n', VV('n')], ['Median', VV('md')], ['IQR', VV('iqr')], ['Standard', std], ['W, z', VV('W') + ', ' + VV('z')], ['p', pCell(p)]] : [['n', VV('n')], ['Mean', VV('m')], ['SD', VV('sd')], ['Standard', std], ['t', stat], ['p', pCell(p)]], 'Standard: ' + c.N('stdname') + '. ' + effT + extra + '. α = ' + aT + (s.h1 === 'ne' ? ' (two-tailed).' : ' (one-tailed).')));
+        R.plain = 'The ' + c.cen + ' ' + out + ' of ' + c.lcN('pop') + ' (' + val + u + ') is ' + r1(Math.abs(val - std)) + u + ' ' + dir + ' than the ' + c.N('stdname') + ' of ' + std + u + '. ' + (sig ? 'This difference is statistically significant (p ' + p3(p) + ').' : 'This difference is not statistically significant (p ' + p3(p) + ').');
+        R.thesis = 'Table 1 shows that the ' + c.cen + ' ' + out + ' of the ' + c.lcN('pop') + ' was ' + val + u + (isW ? ' (IQR = ' + VV('iqr') + ')' : ' (SD = ' + VV('sd') + ')') + ', which is ' + dir + ' than the ' + c.N('stdname') + ' of ' + std + u + '. The ' + (isW ? 'one-sample Wilcoxon signed-rank test' : 'one-sample t-test') + ' yielded ' + stat + ' with a p-value ' + pPh(p) + ', ' + decide(p) + '. This means that the ' + c.cen + ' ' + out + ' of the ' + c.lcN('pop') + ' is ' + (sig ? 'significantly ' + dir + ' than' : 'not significantly different from') + ' the standard.';
+        R.apa = 'A ' + (isW ? 'one-sample Wilcoxon signed-rank test' : 'one-sample t-test') + ' showed that ' + out + ' (' + (isW ? 'Mdn = ' + val : 'M = ' + val + ', SD = ' + VV('sd')) + ') was ' + (sig ? 'significantly ' + dir + ' than' : 'not significantly different from') + ' ' + std + u + ', ' + stat + ', p ' + p3(p) + ', ' + effT + '.';
+        R.limits = [{ b: 'Quality of the standard.', t: 'The comparison is only as good as the standard’s source and year.' }, { b: 'Measurement differences.', t: 'Your measuring method may differ from the one used to set the standard.' }, pImp, gen];
+        R.sigP = p;
+      }
+      if (id === 'oneprop' || id === 'binom') {
+        R.sections.push(sec('SAMPLE', [], [['n (total)', ['n']], ['With ' + c.lcN('oc'), ['x']]]));
+        const n = NN('n'), x = NN('x'), ph = x / n, p0 = parseFloat(c.N('std')) / 100, [lo, hi] = wilson(x, n);
+        let p, stat;
+        if (id === 'binom') {
+          const lp = (k) => lgf(n) - lgf(k) - lgf(n - k) + k * Math.log(p0) + (n - k) * Math.log(1 - p0);
+          if (s.h1 === 'gt') { p = 0; for (let k = x; k <= n; k++) p += Math.exp(lp(k)); }
+          else if (s.h1 === 'lt') { p = 0; for (let k = 0; k <= x; k++) p += Math.exp(lp(k)); }
+          else { const po = lp(x); p = 0; for (let k = 0; k <= n; k++) { const q = lp(k); if (q <= po + 1e-7) p += Math.exp(q); } }
+          p = Math.min(1, p); stat = 'exact binomial';
+        } else {
+          const z = (ph - p0) / Math.sqrt(p0 * (1 - p0) / n);
+          p = s.h1 === 'ne' ? pZ2(z) : (s.h1 === 'gt' ? 0.5 * (1 - erf(z / Math.SQRT2)) : 0.5 * (1 + erf(z / Math.SQRT2)));
+          stat = 'z = ' + r2(z);
+        }
+        const sig = p < alphaNum, dir = ph >= p0 ? 'higher' : 'lower';
+        R.computed = 'Computed: ' + pct1(ph) + '% (95% CI ' + pct1(lo) + '–' + pct1(hi) + '%), ' + stat + ', p ' + p3(p) + '.';
+        R.tables.push(T('Proportion of ' + c.N('pop') + ' With ' + c.N('oc') + ' Compared With ' + c.N('std') + '%', ['n', 'f', '%', '95% CI', 'p'], [[n, x, pct1(ph), pct1(lo) + '–' + pct1(hi), pCell(p)]], 'Standard: ' + c.N('std') + '% (' + c.N('stdname') + '). ' + (id === 'binom' ? 'Exact binomial test.' : 'One-proportion ' + stat + '.') + ' α = ' + aT + '.'));
+        R.plain = pct1(ph) + '% of ' + c.lcN('pop') + ' had ' + c.lcN('oc') + ', ' + dir + ' than the ' + c.N('stdname') + ' of ' + c.N('std') + '%. ' + (sig ? 'The difference is statistically significant (p ' + p3(p) + ').' : 'The difference is not statistically significant (p ' + p3(p) + ').');
+        R.thesis = 'Table 1 shows that ' + x + ' of the ' + n + ' ' + c.lcN('pop') + ' (' + pct1(ph) + '%; 95% CI: ' + pct1(lo) + '% to ' + pct1(hi) + '%) had ' + c.lcN('oc') + ', compared with the ' + c.N('stdname') + ' of ' + c.N('std') + '%. The ' + (id === 'binom' ? 'exact binomial test' : 'one-proportion z-test (' + stat + ')') + ' yielded a p-value ' + pPh(p) + ', ' + decide(p) + '. This means that the proportion is ' + (sig ? 'significantly ' + dir + ' than' : 'not significantly different from') + ' the standard.';
+        R.apa = 'The proportion of ' + c.lcN('pop') + ' with ' + c.lcN('oc') + ' (' + pct1(ph) + '%, 95% CI [' + pct1(lo) + ', ' + pct1(hi) + ']) was ' + (sig ? 'significantly ' + dir + ' than' : 'not significantly different from') + ' ' + c.N('std') + '%, ' + (id === 'binom' ? 'exact binomial p ' : stat + ', p ') + p3(p) + '.';
+        R.limits = [{ b: 'Comparable definitions.', t: 'Your definition of ' + c.lcN('oc') + ' must match the one used for the standard.' }, { b: 'Sampling.', t: 'A non-random sample may not reflect the whole population.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'twoprop') {
+        R.sections.push(sec('COUNTS', ['With ' + c.lcN('oc'), 'Total n'], [[c.N('g1'), ['x1', 'n1']], [c.N('g2'), ['x2', 'n2']]]));
+        const x1 = NN('x1'), n1 = NN('n1'), x2 = NN('x2'), n2 = NN('n2'), p1 = x1 / n1, p2 = x2 / n2, pp = (x1 + x2) / (n1 + n2);
+        const z = (p1 - p2) / Math.sqrt(pp * (1 - pp) * (1 / n1 + 1 / n2)), se = Math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2);
+        const p = s.h1 === 'ne' ? pZ2(z) : (s.h1 === 'gt' ? 0.5 * (1 - erf(z / Math.SQRT2)) : 0.5 * (1 + erf(z / Math.SQRT2)));
+        const sig = p < alphaNum, dir = p1 >= p2 ? 'higher' : 'lower', dd = p1 - p2;
+        R.computed = 'Computed: ' + pct1(p1) + '% vs ' + pct1(p2) + '%, difference ' + pct1(dd) + ' points (95% CI ' + pct1(dd - 1.96 * se) + ' to ' + pct1(dd + 1.96 * se) + '), z = ' + r2(z) + ', p ' + p3(p) + '.';
+        R.tables.push(T('Proportion of ' + c.N('oc') + ' by ' + c.N('grp'), ['Group', 'n', 'f', '%'], [[c.N('g1'), n1, x1, pct1(p1)], [c.N('g2'), n2, x2, pct1(p2)]], 'Difference = ' + pct1(dd) + ' percentage points, 95% CI [' + pct1(dd - 1.96 * se) + ', ' + pct1(dd + 1.96 * se) + ']; z = ' + r2(z) + ', p ' + p3(p) + '.'));
+        R.plain = pct1(p1) + '% of ' + c.lcN('g1') + ' had ' + c.lcN('oc') + ' compared with ' + pct1(p2) + '% of ' + c.lcN('g2') + ' (' + pct1(Math.abs(dd)) + ' points ' + dir + '). ' + (sig ? 'The difference is statistically significant (p ' + p3(p) + ').' : 'The difference is not statistically significant (p ' + p3(p) + ').');
+        R.thesis = 'Table 1 shows that ' + pct1(p1) + '% of ' + c.lcN('g1') + ' (f = ' + x1 + ') had ' + c.lcN('oc') + ', compared with ' + pct1(p2) + '% of ' + c.lcN('g2') + ' (f = ' + x2 + '). The two-proportion z-test yielded z = ' + r2(z) + ' with a p-value ' + pPh(p) + ', ' + decide(p) + '. This means that the proportion of ' + c.lcN('oc') + ' is ' + (sig ? 'significantly ' + dir + ' among ' + c.lcN('g1') + ' than among ' + c.lcN('g2') : 'not significantly different between ' + c.lcN('g1') + ' and ' + c.lcN('g2')) + '.';
+        R.apa = 'The proportion of ' + c.lcN('oc') + ' was ' + pct1(p1) + '% among ' + c.lcN('g1') + ' and ' + pct1(p2) + '% among ' + c.lcN('g2') + ', a ' + (sig ? 'significant' : 'non-significant') + ' difference of ' + pct1(dd) + ' points, 95% CI [' + pct1(dd - 1.96 * se) + ', ' + pct1(dd + 1.96 * se) + '], z = ' + r2(z) + ', p ' + p3(p) + '.';
+        R.limits = [notCause, { b: 'Confounding.', t: 'Groups may differ in age or other factors; this is an unadjusted comparison.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'linreg') {
+        const P = c.P;
+        R.sections.push(sec('MODEL SUMMARY', [], [['R²', ['R2']], ['Adjusted R²', ['aR2']], ['F', ['F']], ['df (model)', ['df1']], ['df (residual)', ['df2']], ['p-value', ['p']]]));
+        R.sections.push(sec('COEFFICIENTS', ['B', 'SE', 'β', 'p'], P.map((x, i) => [x, ['b' + i, 'se' + i, 'be' + i, 'p' + i]])));
+        const p = NN('p'), sig = p < alphaNum;
+        const sp = P.map((x, i) => [x, i]).filter(([, i]) => NN('p' + i) < alphaNum), nsp = P.filter((_, i) => !(NN('p' + i) < alphaNum));
+        const strongest = P.map((x, i) => [x, Math.abs(NN('be' + i))]).sort((a, b) => b[1] - a[1])[0];
+        R.tables.push(T('Regression of ' + c.N('y') + ' on ' + list(P), ['Predictor', 'B', 'SE', 'β', 'p'], P.map((x, i) => [x, VV('b' + i), VV('se' + i), VV('be' + i), pCell(NN('p' + i))]), 'R² = ' + VV('R2') + ', adjusted R² = ' + VV('aR2') + '; F(' + VV('df1') + ', ' + VV('df2') + ') = ' + VV('F') + ', p ' + p3(p) + '.'));
+        const eff = (x, i) => 'each one-unit increase in ' + lc(x) + ' was associated with a ' + Math.abs(NN('b' + i)) + c.u + ' ' + (NN('b' + i) >= 0 ? 'increase' : 'decrease') + ' in ' + c.lcN('y');
+        R.plain = (sig ? 'Together, the predictors explain ' + Math.round(NN('R2') * 100) + '% of the differences in ' + c.lcN('y') + '. ' + (sp.length ? 'Significant predictors: ' + list(sp.map((x) => x[0])) + '; the strongest is ' + lc(strongest[0]) + '.' : 'No single predictor is significant on its own.') : 'The predictors do not significantly predict ' + c.lcN('y') + ' (p ' + p3(p) + ').');
+        R.thesis = 'Table 1 shows that the regression model ' + (sig ? 'significantly' : 'did not significantly') + ' predict' + (sig ? 'ed' : '') + ' ' + c.lcN('y') + ', F(' + VV('df1') + ', ' + VV('df2') + ') = ' + VV('F') + ', with a p-value ' + pPh(p) + ', ' + decide(p) + '. ' + (sig ? 'The predictors explained ' + Math.round(NN('R2') * 100) + '% of the variance in ' + c.lcN('y') + ' (adjusted R² = ' + VV('aR2') + '). ' + (sp.length ? 'Holding the other variables constant, ' + list(sp.map(([x, i]) => eff(x, i) + ' (β = ' + VV('be' + i) + ', p ' + p3(NN('p' + i)) + ')')) + '.' : '') + (nsp.length ? ' ' + list(nsp) + (nsp.length > 1 ? ' were' : ' was') + ' not significant.' : '') : '');
+        R.apa = 'A ' + (P.length > 1 ? 'multiple' : 'simple') + ' linear regression ' + (sig ? 'was significant' : 'was not significant') + ', F(' + VV('df1') + ', ' + VV('df2') + ') = ' + VV('F') + ', p ' + p3(p) + ', R² = ' + VV('R2') + '.' + (sp.length ? ' ' + list(sp.map(([x, i]) => x + ' (B = ' + VV('b' + i) + ', β = ' + VV('be' + i) + ', p ' + p3(NN('p' + i)) + ')')) + (sp.length > 1 ? ' were significant predictors.' : ' was a significant predictor.') : '');
+        R.limits = [{ b: 'Prediction ≠ causation.', t: 'Coefficients show associations, not causes.' }, { b: 'Within the data range.', t: 'Predictions outside the observed values of the predictors are unreliable.' }, { b: 'Omitted variables.', t: 'Important predictors left out can bias the coefficients.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'pbis' || id === 'kendall') {
+        const isK = id === 'kendall', sym = isK ? 'τb' : 'rpb', rv = NN(isK ? 'tau' : 'r');
+        R.sections.push(sec('OUTPUT', [], [['n', ['n']], [isK ? 'Kendall’s τb' : 'Point-biserial r', [isK ? 'tau' : 'r']], ['p-value (two-tailed)', ['p']]]));
+        const p = tail(NN('p'), (s.h1 === 'gt' && rv > 0) || (s.h1 === 'lt' && rv < 0)), sig = p < alphaNum, sz = rSize(rv), sign = rv >= 0 ? 'positive' : 'negative';
+        R.tables.push(T('Relationship Between ' + c.N('x') + ' and ' + c.N('y'), ['Variables', 'n', sym, 'p', 'Strength'], [[c.N('x') + ' & ' + c.N('y'), VV('n'), VV(isK ? 'tau' : 'r'), pCell(p), sz + ' ' + sign]], (isK ? 'Kendall’s tau-b.' : 'Point-biserial correlation.') + ' α = ' + aT + (s.h1 === 'ne' ? ' (two-tailed).' : ' (one-tailed).')));
+        R.plain = 'The relationship between ' + c.lcN('x') + ' and ' + c.lcN('y') + ' is ' + sz + ' and ' + sign + ' (' + sym + ' = ' + VV(isK ? 'tau' : 'r') + '), ' + (sig ? 'and statistically significant (p ' + p3(p) + ').' : 'but not statistically significant (p ' + p3(p) + ').') + (isK ? '' : ' A positive value means the group coded 1 tends to have higher ' + c.lcN('y') + '.');
+        R.thesis = 'Table 1 shows that the computed ' + (isK ? 'Kendall’s tau-b' : 'point-biserial correlation') + ' between ' + c.lcN('x') + ' and ' + c.lcN('y') + ' is ' + VV(isK ? 'tau' : 'r') + ', indicating a ' + sz + ' ' + sign + ' relationship. The p-value (' + pCell(p) + ') is ' + decide(p).replace(/^which is /, '') + '. This means that there is ' + (sig ? 'a significant ' + sign : 'no significant') + ' relationship between ' + c.lcN('x') + ' and ' + c.lcN('y') + '.';
+        R.apa = (isK ? 'Kendall’s tau-b' : 'A point-biserial correlation') + ' showed ' + (sig ? 'a significant ' : 'a non-significant ') + sz + ' ' + sign + ' relationship between ' + c.lcN('x') + ' and ' + c.lcN('y') + ', ' + (isK ? 'τb' : 'rpb') + ' = ' + VV(isK ? 'tau' : 'r') + ', p ' + p3(p) + ', n = ' + VV('n') + '.';
+        R.limits = [{ b: 'Correlation ≠ causation.', t: 'A link does not show that one variable causes the other.' }, { b: 'Third variables.', t: 'Another factor could affect both.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'logreg') {
+        const P = c.P;
+        R.sections.push(sec('MODEL', [], [['Model χ²', ['chi']], ['df', ['df']], ['p-value', ['p']], ['Nagelkerke R²', ['r2']], ['Hosmer-Lemeshow p', ['hl']], ['% correctly classified', ['acc']]]));
+        R.sections.push(sec('ADJUSTED ODDS RATIOS', ['B', 'AOR', 'CI low', 'CI high', 'p'], P.map((x, i) => [x, ['b' + i, 'or' + i, 'lo' + i, 'hi' + i, 'p' + i]])));
+        const p = NN('p'), sig = p < alphaNum, sp = P.map((x, i) => [x, i]).filter(([, i]) => NN('p' + i) < alphaNum);
+        R.tables.push(T('Factors Associated With ' + c.N('oc') + ' (Binary Logistic Regression)', ['Predictor', 'B', 'AOR', '95% CI', 'p'], P.map((x, i) => [x, VV('b' + i), VV('or' + i), VV('lo' + i) + '–' + VV('hi' + i), pCell(NN('p' + i))]), 'Model χ²(' + VV('df') + ') = ' + VV('chi') + ', p ' + p3(p) + '; Nagelkerke R² = ' + VV('r2') + '; Hosmer-Lemeshow p = ' + VV('hl') + '; ' + VV('acc') + '% correctly classified. AOR = adjusted odds ratio.'));
+        const orTxt = (x, i) => { const o = NN('or' + i); return lc(x) + (o >= 1 ? ' had ' + VV('or' + i) + ' times the odds' : ' had ' + Math.round((1 - o) * 100) + '% lower odds') + ' of ' + c.lcN('oc') + ' (AOR = ' + VV('or' + i) + ', 95% CI ' + VV('lo' + i) + '–' + VV('hi' + i) + ')'; };
+        R.plain = sp.length ? 'After controlling for the other factors, ' + list(sp.map(([x, i]) => orTxt(x, i))) + '.' : 'No factor was significantly associated with ' + c.lcN('oc') + ' after adjustment.';
+        R.thesis = 'Table 1 shows that the logistic regression model was ' + (sig ? 'statistically significant' : 'not statistically significant') + ', χ²(' + VV('df') + ') = ' + VV('chi') + ', with a p-value ' + pPh(p) + ', ' + decide(p) + '. The model explained ' + Math.round(NN('r2') * 100) + '% (Nagelkerke R²) of the variance in ' + c.lcN('oc') + ' and correctly classified ' + VV('acc') + '% of cases' + (NN('hl') > 0.05 ? ', with good fit (Hosmer-Lemeshow p = ' + VV('hl') + ')' : '') + '. ' + (sp.length ? 'Holding the other variables constant, ' + list(sp.map(([x, i]) => orTxt(x, i))) + '.' : 'None of the predictors was significant after adjustment.');
+        R.apa = 'A binary logistic regression ' + (sig ? 'was significant' : 'was not significant') + ', χ²(' + VV('df') + ') = ' + VV('chi') + ', p ' + p3(p) + ', Nagelkerke R² = ' + VV('r2') + '.' + (sp.length ? ' ' + list(sp.map(([x, i]) => x + ' (AOR = ' + VV('or' + i) + ', 95% CI [' + VV('lo' + i) + ', ' + VV('hi' + i) + '], p ' + p3(NN('p' + i)) + ')')) + (sp.length > 1 ? ' were' : ' was') + ' significantly associated with ' + c.lcN('oc') + '.' : '');
+        R.limits = [{ b: 'Odds, not risk.', t: 'AORs overstate risk ratios when the outcome is common (above about 10%).' }, { b: 'Residual confounding.', t: 'Factors not measured cannot be adjusted for.' }, { b: 'Association ≠ causation.', t: 'Adjusted associations still do not prove cause.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'mh') {
+        const S = c.lst('strata');
+        R.sections.push(sec('STRATUM-SPECIFIC ODDS RATIOS', [], S.map((x, i) => [x, ['s' + i]])));
+        R.sections.push(sec('MANTEL-HAENSZEL OUTPUT', [], [['Crude OR', ['crude']], ['MH adjusted OR', ['mhor']], ['95% CI low', ['lo']], ['95% CI high', ['hi']], ['MH χ²', ['chi']], ['p-value', ['p']], ['Breslow-Day p', ['bd']]]));
+        const p = NN('p'), sig = p < alphaNum, ch = Math.abs(NN('crude') - NN('mhor')) / NN('mhor') * 100;
+        R.computed = 'Crude vs adjusted OR differ by ' + Math.round(ch) + '%: ' + (ch > 10 ? c.lcN('conf') + ' is a confounder (change > 10%).' : 'little confounding by ' + c.lcN('conf') + ' (change ≤ 10%).');
+        R.tables.push(T('Association Between ' + c.N('ex') + ' and ' + c.N('oc') + ', Adjusted for ' + c.N('conf'), ['Estimate', 'OR', '95% CI'], S.map((x, i) => [c.N('conf') + ': ' + x, VV('s' + i), '']).concat([['Crude', VV('crude'), ''], ['Mantel-Haenszel adjusted', VV('mhor'), VV('lo') + '–' + VV('hi')]]), 'MH χ² = ' + VV('chi') + ', p ' + p3(p) + '; Breslow-Day test of homogeneity p = ' + VV('bd') + '.'));
+        R.plain = 'After adjusting for ' + c.lcN('conf') + ', ' + c.lcN('ex') + ' is linked to ' + VV('mhor') + ' times the odds of ' + c.lcN('oc') + ' (crude OR ' + VV('crude') + '). ' + (sig ? 'This adjusted association is significant.' : 'This adjusted association is not significant.');
+        R.thesis = 'Table 1 shows that the crude odds ratio for the association between ' + c.lcN('ex') + ' and ' + c.lcN('oc') + ' was ' + VV('crude') + '. After stratifying by ' + c.lcN('conf') + ', the Mantel-Haenszel adjusted odds ratio was ' + VV('mhor') + ' (95% CI: ' + VV('lo') + ' to ' + VV('hi') + '). The Mantel-Haenszel test yielded χ² = ' + VV('chi') + ' with a p-value ' + pPh(p) + ', ' + decide(p) + '. ' + (NN('bd') > 0.05 ? 'The Breslow-Day test (p = ' + VV('bd') + ') showed similar odds ratios across strata, supporting a single adjusted estimate. ' : '') + 'This means that ' + (sig ? c.lcN('ex') + ' is significantly associated with ' + c.lcN('oc') + ' even after accounting for ' + c.lcN('conf') : 'the association is not significant after accounting for ' + c.lcN('conf')) + '.';
+        R.apa = 'After stratifying by ' + c.lcN('conf') + ', the Mantel-Haenszel OR for ' + c.lcN('ex') + ' and ' + c.lcN('oc') + ' was ' + VV('mhor') + ', 95% CI [' + VV('lo') + ', ' + VV('hi') + '], χ²MH = ' + VV('chi') + ', p ' + p3(p) + ' (crude OR = ' + VV('crude') + '; Breslow-Day p = ' + VV('bd') + ').';
+        R.limits = [{ b: 'One confounder at a time.', t: 'For several confounders, use logistic regression.' }, { b: 'Residual confounding.', t: 'Broad strata (e.g., two age groups) may not fully remove confounding.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'poisson' || id === 'negbin') {
+        const P = c.P, isN = id === 'negbin';
+        R.sections.push(sec('INCIDENCE RATE RATIOS', ['IRR', 'CI low', 'CI high', 'p'], P.map((x, i) => [x, ['irr' + i, 'lo' + i, 'hi' + i, 'p' + i]])));
+        R.sections.push(sec('MODEL', [], [['Deviance ÷ df', ['disp']], ['LR χ²', ['chi']], ['df', ['df']], ['p-value', ['pm']]]));
+        const p = NN('pm'), sig = p < alphaNum, sp = P.map((x, i) => [x, i]).filter(([, i]) => NN('p' + i) < alphaNum);
+        if (!isN && NN('disp') > 1.5) R.warn = 'Deviance ÷ df = ' + VV('disp') + ' (above 1.5) suggests overdispersion. Set the check to Fail to switch to negative binomial regression.';
+        R.tables.push(T('Factors Associated With ' + c.N('oc') + ' ' + c.N('per') + ' (' + (isN ? 'Negative Binomial' : 'Poisson') + ' Regression)', ['Predictor', 'IRR', '95% CI', 'p'], P.map((x, i) => [x, VV('irr' + i), VV('lo' + i) + '–' + VV('hi' + i), pCell(NN('p' + i))]), 'LR χ²(' + VV('df') + ') = ' + VV('chi') + ', p ' + p3(p) + '; deviance/df = ' + VV('disp') + '. IRR = incidence rate ratio.'));
+        const irr = (x, i) => lc(x) + ' had ' + (NN('irr' + i) >= 1 ? VV('irr' + i) + ' times the rate' : Math.round((1 - NN('irr' + i)) * 100) + '% lower rate') + ' of ' + c.lcN('oc') + ' (IRR = ' + VV('irr' + i) + ', 95% CI ' + VV('lo' + i) + '–' + VV('hi' + i) + ')';
+        R.plain = sp.length ? 'Holding the other factors constant, ' + list(sp.map(([x, i]) => irr(x, i))) + '.' : 'No factor was significantly associated with the rate of ' + c.lcN('oc') + '.';
+        R.thesis = 'Table 1 shows the results of the ' + (isN ? 'negative binomial' : 'Poisson') + ' regression on ' + c.lcN('oc') + ' ' + c.N('per') + '. The model was ' + (sig ? 'significant' : 'not significant') + ', LR χ²(' + VV('df') + ') = ' + VV('chi') + ', with a p-value ' + pPh(p) + ', ' + decide(p) + '. ' + (sp.length ? 'Holding the other variables constant, ' + list(sp.map(([x, i]) => irr(x, i))) + '.' : '');
+        R.apa = 'A ' + (isN ? 'negative binomial' : 'Poisson') + ' regression ' + (sig ? 'was significant' : 'was not significant') + ', χ²(' + VV('df') + ') = ' + VV('chi') + ', p ' + p3(p) + '.' + (sp.length ? ' ' + list(sp.map(([x, i]) => x + ' (IRR = ' + VV('irr' + i) + ', 95% CI [' + VV('lo' + i) + ', ' + VV('hi' + i) + '])')) + ' predicted higher or lower rates.' : '');
+        R.limits = [{ b: 'Equal follow-up assumed.', t: 'If people were observed for different lengths of time, include an offset for exposure time.' }, { b: 'Excess zeros.', t: 'Many people with zero counts may need a zero-inflated model.' }, { b: 'Association ≠ causation.', t: 'Rate ratios show associations, not causes.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'km') {
+        const G = c.G;
+        R.sections.push(sec('BY GROUP', ['n', 'Events', 'Median time'], G.map((g, i) => [g, ['n' + i, 'e' + i, 'md' + i]]), 'Type “Not reached” if fewer than half had the event.'));
+        R.sections.push(sec('LOG-RANK TEST', [], [['χ²', ['chi']], ['df', ['df']], ['p-value', ['p']]]));
+        const p = NN('p'), sig = p < alphaNum;
+        R.tables.push(T('Time to ' + c.N('event') + ' by ' + c.N('grp') + ' (Kaplan-Meier)', ['Group', 'n', 'Events (%)', 'Median (' + c.N('timeu') + ')'], G.map((g, i) => [g, VV('n' + i), VV('e' + i) + ' (' + pct1(NN('e' + i) / NN('n' + i)) + ')', VV('md' + i)]), 'Log-rank χ²(' + VV('df') + ') = ' + VV('chi') + ', p ' + p3(p) + '.'));
+        R.plain = G.map((g, i) => g + ': ' + pct1(NN('e' + i) / NN('n' + i)) + '% had ' + c.lcN('event') + ' (median ' + VV('md' + i) + (isNaN(NN('md' + i)) ? '' : ' ' + c.N('timeu')) + ')').join('; ') + '. ' + (sig ? 'The survival curves differ significantly (p ' + p3(p) + ').' : 'The curves do not differ significantly (p ' + p3(p) + ').');
+        R.thesis = 'Table 1 shows that ' + list(G.map((g, i) => VV('e' + i) + ' of ' + VV('n' + i) + ' in ' + g + ' (' + pct1(NN('e' + i) / NN('n' + i)) + '%)')) + ' experienced ' + c.lcN('event') + '. The median time to ' + c.lcN('event') + ' was ' + list(G.map((g, i) => lc(VV('md' + i)) + (isNaN(NN('md' + i)) ? '' : ' ' + c.N('timeu')) + ' for ' + g)) + '. The log-rank test yielded χ²(' + VV('df') + ') = ' + VV('chi') + ' with a p-value ' + pPh(p) + ', ' + decide(p) + '. This means that time to ' + c.lcN('event') + ' ' + (sig ? 'differs significantly' : 'does not differ significantly') + ' among the groups.';
+        R.apa = 'Kaplan-Meier analysis showed ' + (sig ? 'a significant' : 'no significant') + ' difference in time to ' + c.lcN('event') + ' among ' + list(G) + ', log-rank χ²(' + VV('df') + ') = ' + VV('chi') + ', p ' + p3(p) + '.';
+        R.limits = [{ b: 'Unadjusted.', t: 'Groups may differ in other factors; use Cox regression to adjust.' }, { b: 'Loss to follow-up.', t: 'Results assume people who left the study had the same risk as those who stayed.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'cox') {
+        const P = c.P;
+        R.sections.push(sec('HAZARD RATIOS', ['HR', 'CI low', 'CI high', 'p'], P.map((x, i) => [x, ['hr' + i, 'lo' + i, 'hi' + i, 'p' + i]])));
+        R.sections.push(sec('MODEL', [], [['LR χ²', ['chi']], ['df', ['df']], ['p-value', ['pm']]]));
+        const p = NN('pm'), sig = p < alphaNum, sp = P.map((x, i) => [x, i]).filter(([, i]) => NN('p' + i) < alphaNum);
+        R.tables.push(T('Factors Associated With Time to ' + c.N('event') + ' (Cox Regression)', ['Predictor', 'HR', '95% CI', 'p'], P.map((x, i) => [x, VV('hr' + i), VV('lo' + i) + '–' + VV('hi' + i), pCell(NN('p' + i))]), 'LR χ²(' + VV('df') + ') = ' + VV('chi') + ', p ' + p3(p) + '. HR = adjusted hazard ratio.'));
+        const hr = (x, i) => lc(x) + ' ' + (NN('hr' + i) >= 1 ? 'increased the hazard of ' + c.lcN('event') + ' by ' + Math.round((NN('hr' + i) - 1) * 100) + '%' : 'reduced the hazard by ' + Math.round((1 - NN('hr' + i)) * 100) + '%') + ' (HR = ' + VV('hr' + i) + ', 95% CI ' + VV('lo' + i) + '–' + VV('hi' + i) + ')';
+        R.plain = sp.length ? 'Holding the other factors constant, ' + list(sp.map(([x, i]) => hr(x, i))) + '.' : 'No factor was significantly associated with time to ' + c.lcN('event') + '.';
+        R.thesis = 'Table 1 shows that the Cox proportional hazards model was ' + (sig ? 'significant' : 'not significant') + ', LR χ²(' + VV('df') + ') = ' + VV('chi') + ', with a p-value ' + pPh(p) + ', ' + decide(p) + '. ' + (sp.length ? 'Holding the other variables constant, ' + list(sp.map(([x, i]) => hr(x, i))) + '.' : '');
+        R.apa = 'A Cox proportional hazards regression ' + (sig ? 'was significant' : 'was not significant') + ', χ²(' + VV('df') + ') = ' + VV('chi') + ', p ' + p3(p) + '.' + (sp.length ? ' ' + list(sp.map(([x, i]) => x + ' (HR = ' + VV('hr' + i) + ', 95% CI [' + VV('lo' + i) + ', ' + VV('hi' + i) + '], p ' + p3(NN('p' + i)) + ')')) + ' predicted time to ' + c.lcN('event') + '.' : '');
+        R.limits = [{ b: 'Proportional hazards.', t: 'HRs assume each factor’s effect is constant over time.' }, { b: 'Censoring.', t: 'Results assume dropouts had the same risk as those who stayed.' }, { b: 'Association ≠ causation.', t: 'Adjusted hazards still do not prove cause.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'sens') {
+        R.sections.push(sec('2 × 2 TABLE', [c.N('ref') + ' +', c.N('ref') + ' −'], [[c.N('idx') + ' +', ['tp', 'fp']], [c.N('idx') + ' −', ['fn', 'tn']]]));
+        const tp = NN('tp'), fp = NN('fp'), fn = NN('fn'), tn = NN('tn'), N = tp + fp + fn + tn;
+        const m = [['Sensitivity', tp, tp + fn], ['Specificity', tn, tn + fp], ['Positive predictive value', tp, tp + fp], ['Negative predictive value', tn, tn + fn], ['Accuracy', tp + tn, N], ['Prevalence', tp + fn, N]];
+        const se = tp / (tp + fn), sp = tn / (tn + fp), lrp = se / (1 - sp), lrn = (1 - se) / sp;
+        R.computed = 'Computed: sensitivity ' + pct1(se) + '%, specificity ' + pct1(sp) + '%, LR+ ' + r2(lrp) + ', LR− ' + r2(lrn) + '.';
+        R.tables.push(T('Diagnostic Accuracy of ' + c.N('idx') + ' Against ' + c.N('ref') + ' for ' + c.N('cond'), ['Measure', '%', '95% CI'], m.map(([l, x, n]) => { const [lo, hi] = wilson(x, n); return [l, pct1(x / n), pct1(lo) + '–' + pct1(hi)]; }).concat([['LR+ / LR−', r2(lrp) + ' / ' + r2(lrn), '']]), 'N = ' + N + '. TP = ' + tp + ', FP = ' + fp + ', FN = ' + fn + ', TN = ' + tn + '. Wilson 95% CIs.'));
+        R.plain = 'The ' + c.lcN('idx') + ' correctly found ' + pct1(se) + '% of people who have ' + c.lcN('cond') + ' (sensitivity) and correctly cleared ' + pct1(sp) + '% of those who do not (specificity). A positive result is right ' + pct1(tp / (tp + fp)) + '% of the time in this sample.';
+        R.thesis = 'Table 1 shows that, compared with ' + c.lcN('ref') + ', the ' + c.lcN('idx') + ' had a sensitivity of ' + pct1(se) + '% (95% CI: ' + wilson(tp, tp + fn).map(pct1).join('% to ') + '%) and a specificity of ' + pct1(sp) + '% (95% CI: ' + wilson(tn, tn + fp).map(pct1).join('% to ') + '%) for detecting ' + c.lcN('cond') + '. The positive and negative predictive values were ' + pct1(tp / (tp + fp)) + '% and ' + pct1(tn / (tn + fn)) + '%, respectively, with an overall accuracy of ' + pct1((tp + tn) / N) + '%. The positive likelihood ratio was ' + r2(lrp) + ' and the negative likelihood ratio was ' + r2(lrn) + '.';
+        R.apa = 'Against ' + c.lcN('ref') + ', the ' + c.lcN('idx') + ' showed sensitivity of ' + pct1(se) + '% (95% CI [' + wilson(tp, tp + fn).map(pct1).join(', ') + ']), specificity of ' + pct1(sp) + '% (95% CI [' + wilson(tn, tn + fp).map(pct1).join(', ') + ']), PPV of ' + pct1(tp / (tp + fp)) + '%, and NPV of ' + pct1(tn / (tn + fn)) + '% (N = ' + N + ').';
+        R.limits = [{ b: 'PPV and NPV depend on prevalence.', t: 'They change in settings where ' + c.lcN('cond') + ' is more or less common.' }, { b: 'Reference standard.', t: 'Accuracy can only be as good as the reference standard.' }, { b: 'Spectrum.', t: 'Results may differ in patients with milder or more severe disease.' }];
+        R.sigP = NaN;
+      }
+      if (id === 'roc') {
+        R.sections.push(sec('ROC OUTPUT', [], [['AUC', ['auc']], ['95% CI low', ['lo']], ['95% CI high', ['hi']], ['p-value', ['p']], ['Best cut-off', ['cut']], ['Sensitivity at cut-off (%)', ['se']], ['Specificity at cut-off (%)', ['sp']], ['n with condition', ['npos']], ['n without condition', ['nneg']]]));
+        const auc = NN('auc'), p = NN('p'), sig = p < alphaNum;
+        const lab = auc < 0.6 ? 'fails to discriminate' : auc < 0.7 ? 'poor' : auc < 0.8 ? 'acceptable' : auc < 0.9 ? 'excellent' : 'outstanding';
+        R.tables.push(T('ROC Analysis of ' + c.N('idx') + ' for ' + c.N('cond'), ['Measure', 'Value'], [['AUC (95% CI)', VV('auc') + ' (' + VV('lo') + '–' + VV('hi') + ')'], ['p', pCell(p)], ['Best cut-off', VV('cut') + c.u], ['Sensitivity', VV('se') + '%'], ['Specificity', VV('sp') + '%'], ['Youden index', r2(NN('se') / 100 + NN('sp') / 100 - 1)]], 'n = ' + VV('npos') + ' with and ' + VV('nneg') + ' without ' + c.lcN('cond') + '. Discrimination: ' + lab + ' (Hosmer & Lemeshow).'));
+        R.plain = c.N('idx') + ' ' + (auc < 0.6 ? 'cannot really tell apart' : 'separates') + ' people with and without ' + c.lcN('cond') + (auc < 0.6 ? '' : ' with ' + lab + ' accuracy') + ' (AUC = ' + VV('auc') + '). The best cut-off is ' + VV('cut') + c.u + ', which catches ' + VV('se') + '% of cases and correctly clears ' + VV('sp') + '% of non-cases.';
+        R.thesis = 'Table 1 shows that the area under the ROC curve of ' + c.lcN('idx') + ' for identifying ' + c.lcN('cond') + ' was ' + VV('auc') + ' (95% CI: ' + VV('lo') + ' to ' + VV('hi') + ') with a p-value ' + pPh(p) + ', ' + decide(p) + '. This indicates ' + lab + ' discrimination. Using the Youden index, the optimal cut-off was ' + VV('cut') + c.u + ', with a sensitivity of ' + VV('se') + '% and a specificity of ' + VV('sp') + '%.';
+        R.apa = 'ROC analysis showed that ' + c.lcN('idx') + ' ' + (sig ? 'significantly' : 'did not significantly') + ' discriminate' + (sig ? 'd' : '') + ' ' + c.lcN('cond') + ', AUC = ' + VV('auc') + ', 95% CI [' + VV('lo') + ', ' + VV('hi') + '], p ' + p3(p) + '. The optimal cut-off of ' + VV('cut') + c.u + ' yielded sensitivity of ' + VV('se') + '% and specificity of ' + VV('sp') + '%.';
+        R.limits = [{ b: 'Cut-off needs validation.', t: 'A cut-off chosen from the same data tends to look better than it will in new samples.' }, { b: 'Population-specific.', t: 'Cut-offs may differ by sex, age or ethnicity.' }, { b: 'Reference standard.', t: 'Accuracy depends on the quality of the reference.' }];
+        R.sigP = p;
+      }
+      if (['kappa', 'fleiss', 'wkappa'].includes(id)) {
+        let kap, p, lo, hi, extra = '';
+        if (id === 'kappa') {
+          R.sections.push(sec('AGREEMENT TABLE', [c.N('r2') + ' yes', c.N('r2') + ' no'], [[c.N('r1') + ' yes', ['a', 'b']], [c.N('r1') + ' no', ['c', 'd']]]));
+          const a = NN('a'), b = NN('b'), cc = NN('c'), d = NN('d'), N = a + b + cc + d, po = (a + d) / N, pe = ((a + b) * (a + cc) + (cc + d) * (b + d)) / (N * N);
+          kap = (po - pe) / (1 - pe); const se0 = Math.sqrt(pe / (N * (1 - pe))), z = kap / se0, se1 = Math.sqrt(po * (1 - po) / (N * Math.pow(1 - pe, 2)));
+          p = pZ2(z); lo = kap - 1.96 * se1; hi = kap + 1.96 * se1; extra = 'Observed agreement = ' + pct1(po) + '%, chance agreement = ' + pct1(pe) + '%, N = ' + N + '.';
+          R.computed = 'Computed: κ = ' + r2(kap) + ' (95% CI ' + r2(lo) + '–' + r2(hi) + '), z = ' + r2(z) + ', p ' + p3(p) + '. ' + extra;
+        } else {
+          R.sections.push(sec('OUTPUT', [], id === 'fleiss' ? [['Subjects (n)', ['n']], ['Raters (k)', ['k']], ['Fleiss’ κ', ['kap']], ['z', ['z']], ['p-value', ['p']]] : [['Subjects (n)', ['n']], ['Weighted κ', ['kap']], ['95% CI low', ['lo']], ['95% CI high', ['hi']], ['p-value', ['p']]]));
+          kap = NN('kap'); p = NN('p'); lo = NN('lo'); hi = NN('hi'); extra = id === 'fleiss' ? VV('k') + ' raters, ' + VV('n') + ' subjects.' : VV('n') + ' subjects.';
+        }
+        const lab = kap < 0 ? 'poor' : kap <= 0.2 ? 'slight' : kap <= 0.4 ? 'fair' : kap <= 0.6 ? 'moderate' : kap <= 0.8 ? 'substantial' : 'almost perfect';
+        const name = id === 'kappa' ? 'Cohen’s kappa' : id === 'fleiss' ? 'Fleiss’ kappa' : 'Weighted kappa';
+        R.tables.push(T('Agreement on ' + c.N('what'), ['Statistic', 'Value'], [[name, r2(kap)], ['95% CI', isNaN(lo) ? '—' : r2(lo) + '–' + r2(hi)], ['p', pCell(p)], ['Strength', lab]], extra + ' Interpretation: Landis & Koch (1977).'));
+        R.plain = 'Agreement on ' + c.lcN('what') + (id === 'kappa' ? ' between ' + c.N('r1') + ' and ' + c.N('r2') : '') + ' is ' + lab + ' (κ = ' + r2(kap) + ')' + (p < alphaNum ? ', clearly better than chance.' : ', not significantly better than chance.');
+        R.thesis = 'Table 1 shows that the ' + name + ' for ' + c.lcN('what') + (id === 'kappa' ? ' between ' + c.N('r1') + ' and ' + c.N('r2') : '') + ' was ' + r2(kap) + (isNaN(lo) ? '' : ' (95% CI: ' + r2(lo) + ' to ' + r2(hi) + ')') + ' with a p-value ' + pPh(p) + ', ' + decide(p) + '. This indicates ' + lab + ' agreement beyond chance.';
+        R.apa = name + ' showed ' + lab + ' agreement on ' + c.lcN('what') + ', κ = ' + r2(kap) + (isNaN(lo) ? '' : ', 95% CI [' + r2(lo) + ', ' + r2(hi) + ']') + ', p ' + p3(p) + '.';
+        R.limits = [{ b: 'Prevalence affects kappa.', t: 'When one category is very common, kappa can be low even with high raw agreement.' }, { b: 'Rater training.', t: 'Results apply to raters with similar training and conditions.' }, gen];
+        R.sigP = p;
+      }
+      if (id === 'alpha') {
+        R.sections.push(sec('RELIABILITY OUTPUT', [], [['Respondents (n)', ['n']], ['Number of items', ['k']], ['Cronbach’s α', ['a']], ['Lowest corrected item-total r', ['itr']], ['Highest α if item deleted', ['aid']]]));
+        const a = NN('a'), lab = a >= 0.9 ? 'excellent' : a >= 0.8 ? 'good' : a >= 0.7 ? 'acceptable' : a >= 0.6 ? 'questionable' : a >= 0.5 ? 'poor' : 'unacceptable';
+        if (NN('itr') < 0.3) R.warn = 'An item has a corrected item-total correlation below .30; consider revising or removing it' + (NN('aid') > a ? ' (alpha would rise to ' + VV('aid') + ').' : '.');
+        R.tables.push(T('Internal Consistency of the ' + c.N('inst'), ['Statistic', 'Value'], [['Respondents', VV('n')], ['Items', VV('k')], ['Cronbach’s α', VV('a')], ['Lowest item-total r', VV('itr')], ['Highest α if item deleted', VV('aid')], ['Interpretation', lab]], 'Interpretation: George & Mallery (≥ .90 excellent, ≥ .80 good, ≥ .70 acceptable, ≥ .60 questionable, ≥ .50 poor).'));
+        R.plain = 'The ' + VV('k') + ' items of the ' + c.N('inst') + ' hang together ' + (a >= 0.7 ? 'well' : 'poorly') + ' (α = ' + VV('a') + ', ' + lab + '), so ' + (a >= 0.7 ? 'the scale is reliable enough to use.' : 'the scale needs revision before use.');
+        R.thesis = 'The ' + c.N('inst') + ' was pilot-tested among ' + VV('n') + ' ' + c.lcN('pop') + '. Table 1 shows that the ' + VV('k') + '-item scale obtained a Cronbach’s alpha of ' + VV('a') + ', indicating ' + lab + ' internal consistency. Corrected item-total correlations were at least ' + VV('itr') + (NN('aid') > a ? ', and deleting one item would raise alpha only to ' + VV('aid') : '') + '. This means that the instrument is ' + (a >= 0.7 ? 'reliable' : 'not yet sufficiently reliable') + ' for measuring the intended construct.';
+        R.apa = 'The ' + c.N('inst') + ' (' + VV('k') + ' items) showed ' + lab + ' internal consistency in a pilot sample (n = ' + VV('n') + '), Cronbach’s α = ' + VV('a') + '.';
+        R.limits = [{ b: 'Reliability ≠ validity.', t: 'A consistent scale may still not measure what it intends to.' }, { b: 'Number of items.', t: 'Alpha rises with more items, even if they add little.' }, { b: 'Sample-specific.', t: 'Alpha from the pilot may differ in the main study population.' }];
+        R.sigP = NaN;
+      }
+      if (id === 'icc') {
+        R.sections.push(sec('ICC OUTPUT', [], [['Subjects (n)', ['n']], ['ICC', ['icc']], ['95% CI low', ['lo']], ['95% CI high', ['hi']], ['F', ['F']], ['df1', ['df1']], ['df2', ['df2']], ['p-value', ['p']]]));
+        const v = NN('icc'), lab = v < 0.5 ? 'poor' : v < 0.75 ? 'moderate' : v < 0.9 ? 'good' : 'excellent', p = NN('p');
+        R.tables.push(T('Reliability of ' + c.N('what') + ' Across ' + c.N('raters'), ['Statistic', 'Value'], [['ICC', VV('icc')], ['95% CI', VV('lo') + '–' + VV('hi')], ['F (df1, df2)', VV('F') + ' (' + VV('df1') + ', ' + VV('df2') + ')'], ['p', pCell(p)], ['Reliability', lab]], 'Two-way random effects, absolute agreement. Interpretation: Koo & Li (2016).'));
+        R.plain = c.N('what') + ' measurements by ' + c.N('raters') + ' are ' + lab + 'ly consistent (ICC = ' + VV('icc') + ').';
+        R.thesis = 'Table 1 shows that the intraclass correlation coefficient for ' + c.lcN('what') + ' across ' + c.N('raters') + ' was ' + VV('icc') + ' (95% CI: ' + VV('lo') + ' to ' + VV('hi') + '), F(' + VV('df1') + ', ' + VV('df2') + ') = ' + VV('F') + ', p ' + p3(p) + '. Based on Koo and Li (2016), this indicates ' + lab + ' reliability.';
+        R.apa = 'Reliability of ' + c.lcN('what') + ' across ' + c.N('raters') + ' was ' + lab + ', ICC = ' + VV('icc') + ', 95% CI [' + VV('lo') + ', ' + VV('hi') + '], F(' + VV('df1') + ', ' + VV('df2') + ') = ' + VV('F') + ', p ' + p3(p) + '.';
+        R.limits = [{ b: 'Model choice matters.', t: 'Different ICC models give different values; state the one used.' }, { b: 'Range of subjects.', t: 'A narrow range of true values lowers the ICC.' }, gen];
+        R.sigP = p;
+      }
+      R.writeup = s.fmt === 'thesis' ? R.thesis : R.apa;
+      return R;
+    };
+
+    // ---------- sample size ----------
+    const ssCalc = (method, c) => {
+      const two = s.h1 === 'ne', groups = [], fields = []; let big = '', note = '', cap = 'Minimum sample size';
+      const g = (label, key, opts) => groups.push({ label, opts: mk(opts.map(([id, l]) => ({ id, label: l })), key) });
+      const f = (label, k, d) => fields.push({ label, v: (s.ssf || {})[k] != null ? s.ssf[k] : d, on: (e) => { const val = e.target.value; this.setState((st) => ({ ssf: { ...(st.ssf || {}), [k]: val } })); } });
+      const fv = (k, d) => parseFloat((s.ssf || {})[k] != null ? s.ssf[k] : d);
+      const alphaG = () => g('Level of significance', 'alpha', [['.05', 'α = .05'], ['.01', 'α = .01']]);
+      const powerG = () => g('Power', 'power', [['.80', '80%'], ['.90', '90%']]);
+      const dropG = () => g('Allowance for dropouts', 'drop', [['0', 'None'], ['10', '10%'], ['20', '20%']]);
+      if (method === 'anova' || method === 'twoway' || method === 'rm' || method === 'chi' || method === 'reg') {
+        alphaG(); powerG();
+        if (method === 'chi') g('Expected effect size (w)', 'w', [['0.1', '0.1 small'], ['0.3', '0.3 medium'], ['0.5', '0.5 large']]);
+        else if (method === 'reg') g('Expected effect size (f²)', 'f2', [['0.02', '0.02 small'], ['0.15', '0.15 medium'], ['0.35', '0.35 large']]);
+        else g('Expected effect size (f)', 'f', [['0.10', '0.10 small'], ['0.25', '0.25 medium'], ['0.40', '0.40 large']]);
+        if (method === 'rm') g('Correlation between time points', 'rho', [['0.3', '0.3'], ['0.5', '0.5'], ['0.7', '0.7']]);
+        dropG();
+        if (method === 'anova') { const k = c.G.length, ff = parseFloat(s.f); const N = Math.ceil(lam(k - 1) / (ff * ff)) + k, per = addDrop(Math.ceil(N / k)); big = per + ' per group'; note = Math.ceil(N / k) + ' per group from power analysis (' + k + ' groups) + ' + s.drop + '% allowance → ' + per * k + ' total'; }
+        if (method === 'twoway') { const a = c.lst('la').length, b = c.lst('lb').length, ff = parseFloat(s.f), cells = a * b; const N = Math.ceil(lam((a - 1) * (b - 1)) / (ff * ff)) + cells, per = addDrop(Math.ceil(N / cells)); big = per + ' per cell'; note = cells + ' cells (' + a + ' × ' + b + ') → ' + per * cells + ' total, powered for the interaction'; }
+        if (method === 'rm') { const m = c.T.length, ff = parseFloat(s.f), rho = parseFloat(s.rho); const N = Math.ceil(lam(m - 1) * (1 - rho) / (ff * ff * m)) + 1; big = addDrop(N) + ' participants'; note = N + ' measured at all ' + m + ' time points + ' + s.drop + '% allowance (assumes correlation ' + s.rho + ')'; }
+        if (method === 'chi') { const df = Math.max(1, (c.lst('rl').length - 1) * (c.lst('cl').length - 1)), w = parseFloat(s.w), N = Math.ceil(lam(df) / (w * w)); big = addDrop(N) + ' participants'; note = N + ' from power analysis (df = ' + df + ') + ' + s.drop + '% allowance'; }
+        if (method === 'reg') { const p = c.P.length, f2 = parseFloat(s.f2), N = Math.ceil(lam(p) / f2) + p + 1; big = addDrop(N) + ' participants'; note = N + ' for ' + p + ' predictor' + (p > 1 ? 's' : '') + ' + ' + s.drop + '% allowance'; }
+        return { groups, fields, big, note, cap, tip: 'Based on Cohen’s effect sizes; values are close to G*Power’s. Confirm with G*Power for your final protocol.' };
+      }
+      if (method === 'onet' || method === 'corr') {
+        alphaG(); powerG();
+        if (method === 'onet') { g('Expected effect size (d)', 'd', [['0.2', '0.2 small'], ['0.5', '0.5 medium'], ['0.8', '0.8 large']]); dropG(); const d = parseFloat(s.d), za = zA(two); const n = Math.ceil(Math.pow((za + zB) / d, 2) + za * za / 2); big = addDrop(n) + ' participants'; note = n + ' from power analysis (' + (two ? 'two' : 'one') + '-tailed) + ' + s.drop + '% allowance' + (id === 'onewil' ? ' (+15% for Wilcoxon: ' + Math.ceil(addDrop(n) * 1.15) + ')' : ''); }
+        else { g('Expected correlation', 'rexp', [['0.1', '0.1 weak'], ['0.3', '0.3 moderate'], ['0.5', '0.5 strong']]); dropG(); const r = parseFloat(s.rexp), C = 0.5 * Math.log((1 + r) / (1 - r)); const n = Math.ceil(Math.pow((zA(two) + zB) / C, 2) + 3); big = addDrop(n) + ' participants'; note = n + ' from power analysis + ' + s.drop + '% allowance'; }
+        return { groups, fields, big, note, cap, tip: 'Confirm with G*Power for your final protocol.' };
+      }
+      if (method === 'oneprop' || method === 'twoprop') {
+        alphaG(); powerG(); dropG();
+        if (method === 'oneprop') { f('Expected proportion in your sample (%)', 'p1', '32'); const p0 = parseFloat(c.N('std')) / 100, p1 = fv('p1', '32') / 100, za = zA(two); const n = Math.ceil(Math.pow(za * Math.sqrt(p0 * (1 - p0)) + zB * Math.sqrt(p1 * (1 - p1)), 2) / Math.pow(p1 - p0, 2)); big = addDrop(n) + ' participants'; note = n + ' to detect ' + Math.round(p1 * 100) + '% vs ' + Math.round(p0 * 100) + '% + ' + s.drop + '% allowance'; }
+        else { f('Expected % in group 1 / exposed', 'p1', '40'); f('Expected % in group 2 / unexposed', 'p2', '25'); const P1 = fv('p1', '40') / 100, P2 = fv('p2', '25') / 100, pb = (P1 + P2) / 2, za = zA(two); const n = Math.ceil(Math.pow(za * Math.sqrt(2 * pb * (1 - pb)) + zB * Math.sqrt(P1 * (1 - P1) + P2 * (1 - P2)), 2) / Math.pow(P1 - P2, 2)); big = addDrop(n) + ' per group'; note = n + ' per group + ' + s.drop + '% allowance → ' + addDrop(n) * 2 + ' total'; }
+        return { groups, fields, big, note, cap, tip: 'Confirm with G*Power for your final protocol.' };
+      }
+      if (method === 'epv') { f('Expected % with the outcome', 'po', '30'); dropG(); const k = c.P.length, po = fv('po', '30') / 100, n = Math.ceil(10 * k / po); return { groups, fields, big: addDrop(n) + ' participants', note: '10 events × ' + k + ' predictors ÷ ' + Math.round(po * 100) + '% with the outcome = ' + n + ', + ' + s.drop + '% allowance', cap, tip: 'Rule of thumb: at least 10 events (people with the outcome) per predictor.' }; }
+      if (method === 'surv') { alphaG(); powerG(); g('Hazard ratio to detect', 'hr', [['1.5', '1.5'], ['2.0', '2.0'], ['2.5', '2.5']]); f('Expected % who will have the event', 'pe', '40'); const E = Math.ceil(4 * Math.pow(zA(true) + zB, 2) / Math.pow(Math.log(parseFloat(s.hr)), 2)), pe = fv('pe', '40') / 100, n = Math.ceil(E / pe); return { groups, fields, big: n + ' participants', note: E + ' events needed (Schoenfeld) ÷ ' + Math.round(pe * 100) + '% event rate', cap, tip: 'Assumes equal groups and a two-tailed test.' }; }
+      if (method === 'buderer') { f('Expected sensitivity (%)', 'se', '85'); f('Expected specificity (%)', 'sp', '90'); f('Prevalence of the condition (%)', 'pv', '30'); g('Precision (± CI half-width)', 'prec', [['5', '±5%'], ['10', '±10%']]); const z = 1.96, d = parseFloat(s.prec) / 100, Se = fv('se', '85') / 100, Sp = fv('sp', '90') / 100, Pv = fv('pv', '30') / 100; const n1 = Math.ceil(z * z * Se * (1 - Se) / (d * d) / Pv), n2 = Math.ceil(z * z * Sp * (1 - Sp) / (d * d) / (1 - Pv)); return { groups, fields, big: Math.max(n1, n2) + ' participants', note: n1 + ' needed for sensitivity, ' + n2 + ' for specificity (Buderer’s formula); use the larger', cap, tip: 'Recruit consecutive patients suspected of the condition.' }; }
+      return { groups: [], fields: [], big: '', note: '', cap, tip: F.ssTip || 'Use the guideline for this analysis.' };
+    };
+    // ---------- assemble ----------
+    let famKey = Object.keys(FAMS).find((k) => FAMS[k].members[s.test]);
+    if (!famKey) { famKey = 'anova'; }
+    const F = FAMS[famKey], M = F.members[s.test] || F.members[Object.keys(F.members)[0]];
+    this.designLabel = F.design;
+    const ckv = (k) => !(s.ck && s.ck[k] === false);
+    const defOf = (k) => { const r = F.setup.find((x) => x[0] === k); return r ? r[2] : ''; };
+    const NM = (k) => { const x = (s.nm || {})[k]; return x != null ? x : defOf(k); };
+    const lstOf = (k) => NM(k).split(',').map((x) => x.trim()).filter(Boolean);
+    const c = {
+      N: NM, lcN: (k) => lc(NM(k)), lst: lstOf,
+      out: lc(NM('out')), u: NM('unit') ? ' ' + NM('unit') : '',
+      cen: ['kruskal', 'friedman', 'onewil'].includes(s.test) ? 'median' : 'mean',
+      G: lstOf('groups').slice(0, 5), T: lstOf('times').slice(0, 5), P: lstOf('preds').slice(0, 5)
+    };
+    if (c.G.length < 2) c.G = c.G.concat(['Group 2', 'Group 3']).slice(0, 3);
+    if (c.T.length < 2) c.T = c.T.concat(['Time 2', 'Time 3']).slice(0, 3);
+    if (!c.P.length) c.P = ['Predictor 1'];
+    const R = run(c);
+    const hyp = F.hyp ? F.hyp(c) : null;
+    const STEPS = ['Setup'].concat(hyp ? ['Hypotheses'] : []).concat(F.ss ? ['Sample size'] : []).concat(['Test', 'Results', 'Write-up']);
+    const scr = STEPS[s.step] || 'Setup';
+    // checks and fallbacks (defined on the family)
+    const first = Object.keys(F.members)[0];
+    const failTo = F.checks.find((x) => x.to && !ckv(x.k));
+    const rec = failTo ? failTo.to : first;
+    const notes = F.checks.filter((x) => x.note && !ckv(x.k)).map((x) => x.note);
+    const switchMsg = rec !== first ? 'Check failed: ' + failTo.label.toLowerCase() + '. ' + F.members[rec].why : 'All checks pass, so the main test is appropriate.';
+    const SS = F.ss ? ssCalc(F.ss, c) : null;
+    const h1opts = hyp ? hyp.opts : [];
+    return Object.assign(nav(STEPS), finish(R.writeup), {
+      badge: F.design.toUpperCase(),
+      isSetup: scr === 'Setup', isHyp: scr === 'Hypotheses', isSS: scr === 'Sample size', isTest: scr === 'Test', isRes: scr === 'Results', isWrite: scr === 'Write-up',
+      setupTitle: F.setupTitle, testName: M.name, testWhy: M.why, histTest: M.name,
+      setupRows: F.setup.map(([k, label]) => ({ label, v: NM(k), on: (e) => { const val = e.target.value; this.setState((st) => ({ nm: { ...(st.nm || {}), [k]: val } })); } })),
+      setupTipOn: !hyp && !!F.hypTip, setupTip: F.hypTip || '',
+      h0: hyp ? hyp.h0 : '', h1: hyp ? hyp.h1(s.h1 && h1opts.find((o) => o.id === s.h1) ? s.h1 : 'ne') : '',
+      hasH1Opts: h1opts.length > 1, h1Opts: mk(h1opts, 'h1', big),
+      ssGroups: SS ? SS.groups : [], ssFields: SS ? SS.fields : [], ssHasBig: !!(SS && SS.big), ssBig: SS ? SS.big : '', ssNote: SS ? SS.note : '', ssCap: SS ? SS.cap : '', ssTip: SS ? SS.tip : '',
+      checks: F.checks.map((x) => ({ ...x, passStyle: ckv(x.k) ? passOn : offS, failStyle: ckv(x.k) ? offS : failOn, pass: () => set({ ck: { ...(s.ck || {}), [x.k]: true } }), fail: () => set({ ck: { ...(s.ck || {}), [x.k]: false } }) })),
+      showSwitch: rec !== s.test, switchMsg, recName: F.members[rec].name, doSwitch: () => set({ test: rec }),
+      showNote: notes.length > 0, noteText: notes.join(' '),
+      searchLinks: search(M.name.replace(/ \+ .*/, '')),
+      resHelp: 'Type your values. Fields marked “computed” update instantly; the rest come from your statistics software output.',
+      sections: R.sections, computedOn: !!R.computed, computed: R.computed, warnOn: !!R.warn, warn: R.warn,
+      tables: R.tables.map((t, i) => ({ ...t, num: 'Table ' + (i + 1) })), plain: R.plain, limits: R.limits
+    });
+  }
+}
+
+__mount(Component);
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+</script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioStat Guide – Cohort, case-control, cross-sectional</title>
+<meta name="description" content="BioStat XIA — Biostatistics eXplanatory and Instructional Aide. Choose, run, interpret and write up the right statistics for your research design.">
+<meta name="theme-color" content="#12263A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:#F5F7F8}
+body{margin:0}
+a{color:#0F766E}a:hover{color:#115E59}
+.card{background:#FFFFFF;border:1px solid #D5DDE3;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13px;color:#4B5B6B;display:flex;flex-direction:column;gap:4px}
+.inp{font:inherit;font-size:14px;color:#12263A;border:1px solid #D5DDE3;border-radius:8px;padding:10px;min-height:44px;box-sizing:border-box;background:#FFFFFF;width:100%;min-width:0}
+.h{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2}
+.cap{font-size:12px;font-weight:700;color:#0F766E;letter-spacing:.04em}
+.tip{background:#FFF7ED;border-radius:10px;padding:10px 12px;font-size:13px;color:#7C2D12;line-height:1.45}
+.ok{background:#E6F2F1;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#134E4A}
+.big{background:#0F766E;color:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl"><div style="width: 100%; max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; box-sizing: border-box; background: #F5F7F8; font-family: Inter, sans-serif; color: #12263A; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #12263A; color: #FFFFFF; padding: 16px 0 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px; gap: 8px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">BioStat <span style="color: #5EEAD4">XIA</span></span>
+      <span style="font-size: 11px; background: #B45309; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; font-weight: 600">EPIDEMIOLOGIC</span>
+    </div>
+    <span style="font-size: 12px; color: #CBD5E1; padding: 0 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stat job: {{ sessionTitle }}</span>
+    <div style="display: flex; gap: 6px; overflow-x: auto; padding: 0 20px">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6">
+        <button onClick="{{ c.go }}" style="{{ c.style }}">{{ c.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+    <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+      <h1 class="h">Which epidemiologic design?</h1>
+      <sc-for list="{{ subOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><b style="font-size: 15px">{{ o.label }}</b><br><span style="font-size: 12px">{{ o.sub }}</span></button></sc-for>
+      <div class="tip">{{ subTip }}</div>
+    </sc-if>
+    <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">Exposure and outcome</h1>
+      <div class="card">
+        <span class="cap">EXPOSURE (SUSPECTED CAUSE)</span>
+        <label class="lbl">Name<input class="inp" value="{{ ex }}" onChange="{{ setEx }}"></label>
+        <div style="display: flex; gap: 8px">
+          <label class="lbl" style="flex: 1">Exposed group<input class="inp" value="{{ e1 }}" onChange="{{ setE1 }}"></label>
+          <label class="lbl" style="flex: 1">Unexposed group<input class="inp" value="{{ e0 }}" onChange="{{ setE0 }}"></label>
+        </div>
+      </div>
+      <div class="card">
+        <span class="cap">OUTCOME (DISEASE / CONDITION)</span>
+        <label class="lbl">Name<input class="inp" value="{{ oc }}" onChange="{{ setOc }}"></label>
+        <span style="font-size: 12px; color: #4B5B6B">Both are yes/no (nominal) variables, so results form a 2 × 2 table.</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">State your hypotheses</h1>
+      <div class="card">
+        <span class="cap" style="color: #33506A">NULL HYPOTHESIS (H₀)</span>
+        <span style="font-size: 14px; line-height: 1.45">{{ h0Text }}</span>
+        <span style="font-size: 13px; color: #4B5B6B">{{ measSym }} = 1</span>
+      </div>
+      <span class="lbl">Alternative hypothesis (H₁): pick one</span>
+      <sc-for list="{{ h1Opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><b style="font-size: 15px">{{ o.label }}</b><br><span style="font-size: 12px">{{ o.sub }}</span></button></sc-for>
+      <div class="ok"><b>H₁:</b> {{ h1Text }}</div>
+    </sc-if>
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">How many participants?</h1>
+      <span style="font-size: 13px; color: #4B5B6B">Comparing two proportions</span>
+      <label class="lbl">{{ p1Label }}<input class="inp" inputmode="decimal" value="{{ p1 }}" onChange="{{ setP1 }}"></label>
+      <label class="lbl">{{ p2Label }}<input class="inp" inputmode="decimal" value="{{ p2 }}" onChange="{{ setP2 }}"></label>
+      <span class="lbl">Level of significance</span><div style="display: flex; gap: 6px"><sc-for list="{{ alphaOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <span class="lbl">Power</span><div style="display: flex; gap: 6px"><sc-for list="{{ powerOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <span class="lbl">Allowance for dropouts</span><div style="display: flex; gap: 6px"><sc-for list="{{ dropOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <div class="big">
+        <span style="font-size: 13px; color: #CCFBF1">Minimum sample size</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">{{ nFinal }} per group</span>
+        <span style="font-size: 13px; line-height: 1.4">{{ nBase }} per group + {{ drop }}% allowance → {{ nTotal }} total ({{ grpNames }})</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; color: #4B5B6B">Use this</span>
+      <div style="background: #FFFFFF; border: 2px solid #0F766E; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+        <h1 class="h" style="font-size: 23px">{{ testName }}</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #334155">{{ testWhy }}</p>
+      </div>
+      <div class="card">
+        <b style="font-size: 14px">Assumption checklist</b>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="2">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 13px; line-height: 1.35; flex: 1">{{ c.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ c.how }}</span></span>
+            <div style="display: flex; background: #EEF2F5; border-radius: 999px; padding: 2px">
+              <button onClick="{{ c.pass }}" style="{{ c.passStyle }}">Pass</button>
+              <button onClick="{{ c.fail }}" style="{{ c.failStyle }}">Fail</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ showSwitch }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; line-height: 1.45; color: #7C2D12">{{ switchMsg }}</span>
+          <button onClick="{{ doSwitch }}" style="min-height: 44px; border-radius: 10px; border: 0; background: #B45309; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Go to {{ recName }} →</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showNote }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ noteText }}</div></sc-if>
+      <div class="card">
+        <b style="font-size: 14px">Measure of association</b>
+        <span style="font-size: 14px; line-height: 1.45">{{ measWhy }}</span>
+        <span style="font-size: 12px; color: #4B5B6B">1 = no association · above 1 = higher risk · below 1 = protective</span>
+      </div>
+      <div class="card">
+        <b style="font-size: 14px">How to run it</b>
+        <span style="font-size: 12px; color: #4B5B6B">Opens a web search in your phone’s browser.</span>
+        <sc-for list="{{ searchLinks }}" as="l" hint-placeholder-count="3">
+          <a href="{{ l.href }}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D5DDE3; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600">{{ l.label }}<span aria-hidden="true">↗</span></a>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">Enter your 2 × 2 table</h1>
+      <span style="font-size: 13px; color: #4B5B6B; line-height: 1.45">{{ entryHelp }}</span>
+      <div class="card">
+        <div style="display: flex; gap: 6px; font-size: 12px; font-weight: 600"><span style="width: 92px; flex-shrink: 0"></span><span style="flex: 1">{{ colA }}</span><span style="flex: 1">{{ colB }}</span></div>
+        <sc-for list="{{ cellRows }}" as="r" hint-placeholder-count="2">
+          <div style="display: flex; gap: 6px; align-items: center"><span style="width: 92px; flex-shrink: 0; font-size: 12px">{{ r.label }}</span><input class="inp" inputmode="numeric" aria-label="{{ r.a1 }}" value="{{ r.v1 }}" onChange="{{ r.on1 }}"><input class="inp" inputmode="numeric" aria-label="{{ r.a2 }}" value="{{ r.v2 }}" onChange="{{ r.on2 }}"></div>
+        </sc-for>
+      </div>
+      <div class="ok">Computed for you: {{ computed }}</div>
+      <sc-if value="{{ lowExp }}" hint-placeholder-val="{{ false }}"><div class="tip">An expected count is below 5 ({{ minExp }}). Go back to Test and switch to Fisher’s exact test.</div></sc-if>
+    </sc-if>
+    <sc-if value="{{ s6 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">What your results mean</h1>
+      <div class="ok"><b>In plain words:</b> {{ plain }}</div>
+      <b style="font-size: 14px">Your results table</b>
+      <div class="card">
+        <span style="font-size: 12px; line-height: 1.4"><b>Table 1</b><br><i>{{ tTitle }}</i></span>
+        <div style="font-size: 12px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+          <div style="display: flex; border-top: 2px solid #12263A; border-bottom: 1px solid #12263A; font-weight: 600"><sc-for list="{{ tHead }}" as="h" hint-placeholder-count="5"><span style="{{ h.st }}">{{ h.t }}</span></sc-for></div>
+          <sc-for list="{{ tRows }}" as="r" hint-placeholder-count="3"><div style="{{ r.st }}"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5"><span style="{{ c.st }}">{{ c.t }}</span></sc-for></div></sc-for>
+        </div>
+        <span style="font-size: 11px; line-height: 1.45; color: #4B5B6B"><i>Note.</i> {{ tNote }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <b style="font-size: 14px">Write-up</b>
+        <div style="display: flex; background: #E2E8F0; border-radius: 999px; padding: 2px"><sc-for list="{{ fmtOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      </div>
+      <div class="card" style="font-size: 13px; line-height: 1.55; color: #1E293B; white-space: pre-line; user-select: text">{{ writeup }}</div>
+      <textarea readOnly="{{ true }}" ref="{{ taRef }}" aria-hidden="true" tabIndex="-1" value="{{ writeup }}" onChange="{{ noop }}" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0"></textarea>
+      <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: #7C2D12">
+        <b style="font-size: 14px">Limitations to mention</b>
+        <sc-for list="{{ limits }}" as="l" hint-placeholder-count="5"><span>• <b>{{ l.b }}</b> {{ l.t }}</span></sc-for>
+      </div>
+      <button onClick="{{ copy }}" style="min-height: 48px; background: #FFFFFF; color: #0F766E; border: 2px solid #0F766E; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">{{ copyLabel }}</button>
+      <sc-if value="{{ copyManual }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #7C2D12">Copying was blocked here. Press and hold the write-up text above, select it, then choose Copy.</span></sc-if>
+    </sc-if>
+  </div>
+  <div style="padding: 12px 20px 20px; display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ saveSession }}" style="{{ saveStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"></path><path d="M8 3v6h8V3"></path><path d="M8 21v-7h8v7"></path></svg>{{ saveLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ showDesigns }}" hint-placeholder-val="{{ true }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" style="display: flex; align-items: center; min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">← Designs</a>
+    </sc-if>
+    <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ back }}" style="min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">Back</button>
+    </sc-if>
+    <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ next }}" style="flex: 1; min-height: 52px; background: #0F766E; color: #FFFFFF; border: 0; border-radius: 12px; font: inherit; font-weight: 600; font-size: 16px">{{ nextLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" aria-label="Home" style="display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 14px; background: #12263A; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>Home</a>
+      <a href="Main.dc.html" onClick="{{ goNew }}" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; background: #0F766E; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">New analysis</a>
+    </sc-if>
+  </div>
+</div></template>
+<noscript>BioStat XIA needs JavaScript turned on.</noscript>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  copyText(text) {
+    text = String(text);
+    const ok = () => this.setState({ copied: 'ok' });
+    const fallback = () => {
+      try { const t = this.ta; t.focus(); t.select(); t.setSelectionRange(0, t.value.length); this.setState({ copied: document.execCommand('copy') ? 'ok' : 'manual' }); }
+      catch (e) { this.setState({ copied: 'manual' }); }
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback(); } catch (e) { fallback(); }
+  }
+  docHtml(r) {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const td = 'style="padding:4pt 6pt;border-bottom:1px solid #999"';
+    const head = (r.tHead || []).map((h) => '<th ' + td + ' align="left">' + esc(h.t) + '</th>').join('');
+    const rows = (r.tRows || []).map((row) => '<tr>' + row.cells.map((c) => '<td ' + td + '>' + esc(c.t) + '</td>').join('') + '</tr>').join('');
+    const lim = (r.limits || []).map((l) => '<li><b>' + esc(l.b) + '</b> ' + esc(l.t) + '</li>').join('');
+    return '<html><head><meta charset="utf-8"><title>' + esc(r.sessionTitle) + '</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:12pt">'
+      + '<h1 style="font-size:16pt">' + esc(r.sessionTitle) + '</h1><p style="color:#555">' + esc(this.designLabel) + (r.histTest || r.testName ? ' · ' + esc(r.histTest || r.testName) : '') + ' · ' + new Date().toLocaleDateString('en-PH') + '</p>'
+      + '<p><b>Table 1</b><br><i>' + esc(r.tTitle) + '</i></p><table style="border-collapse:collapse;border-top:2px solid #000;border-bottom:2px solid #000">' + '<tr>' + head + '</tr>' + rows + '</table>'
+      + '<p style="font-size:10pt"><i>Note.</i> ' + esc(r.tNote) + '</p>'
+      + '<h2 style="font-size:13pt">Write-up</h2>' + String(r.writeup).split('\n\n').map((p) => '<p>' + esc(p) + '</p>').join('')
+      + '<h2 style="font-size:13pt">In plain words</h2><p>' + esc(r.plain) + '</p>'
+      + '<h2 style="font-size:13pt">Limitations</h2><ul>' + lim + '</ul></body></html>';
+  }
+  exportDoc(e) {
+    try {
+      const r = this.renderVals();
+      const blob = new Blob(['\ufeff' + this.docHtml(r)], { type: 'application/msword' });
+      e.currentTarget.href = URL.createObjectURL(blob);
+    } catch (err) { if (e && e.preventDefault) e.preventDefault(); }
+  }
+  componentDidMount() {
+    try {
+      const upd = {};
+      const ss = JSON.parse(localStorage.getItem('xia_session') || 'null');
+      if (ss) upd.session = ss;
+      const pr = JSON.parse(localStorage.getItem('xia_preset') || 'null');
+      if (pr && pr.flow === this.flowName) {
+        Object.assign(upd, pr.state || {});
+        if (pr.state && pr.state.v) upd.v = { ...this.state.v, ...pr.state.v };
+        localStorage.removeItem('xia_preset');
+      }
+      if (Object.keys(upd).length) this.setState(upd);
+    } catch (e) {}
+  }
+  saveHist() {
+    try {
+      const r = this.renderVals(), ss = this.state.session || {};
+      const data = { ...this.state };
+      ['session', 'copied', 'saved'].forEach((k) => delete data[k]);
+      data.step = this.firstStep || 0;
+      const entry = { id: ss.id || Date.now(), title: ss.title || 'Untitled analysis', design: this.designLabel, test: r.histTest || r.testName || '', date: new Date().toISOString(), plain: r.plain, writeup: r.writeup, flow: this.flowName, data };
+      const h = JSON.parse(localStorage.getItem('xia_history') || '[]').filter((x) => x.id !== entry.id);
+      h.unshift(entry);
+      localStorage.setItem('xia_history', JSON.stringify(h.slice(0, 20)));
+    } catch (e) {}
+    this.setState({ saved: true });
+  }
+  constructor(p) {
+    super(p);
+    this.flowName = 'Epidemiologic'; this.designLabel = 'Cohort · case-control · cross-sectional';
+    this.state = { step: 0, sub: 'cohort', ex: 'Smoking', e1: 'Smokers', e0: 'Non-smokers', oc: 'Hypertension', h1: 'ne',
+      p1: '40', p2: '25', alpha: '.05', power: '.80', drop: '10', indep: true, exp5: true, choice: 'chi', fmt: 'thesis', copied: false,
+      v: { a: '62', b: '88', c: '38', d: '112' } };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const opt = (on) => 'flex: 1; min-height: 44px; border-radius: 10px; font: inherit; font-size: 12px; padding: 4px 6px; text-align: center; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A; font-weight: 600;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const big = (on) => 'text-align: left; width: 100%; border-radius: 12px; padding: 10px 14px; font: inherit; min-height: 44px; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const pill = (on) => 'min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; ' + (on ? 'background: #12263A; color: #FFFFFF;' : 'background: transparent; color: #12263A;');
+    const mk = (list, key, sty) => list.map((o) => ({ ...o, style: (sty || opt)(s[key] === o.id), pick: () => set({ [key]: o.id }) }));
+    const txt = (k) => (e) => set({ [k]: e.target.value });
+    const V = s.v;
+    const setV = (k) => (e) => { const val = e.target.value; this.setState((st) => ({ v: { ...st.v, [k]: val } })); };
+    const num = (k) => parseFloat(V[k]);
+    const p3 = (x) => (isNaN(x) ? '= ?' : (x < 0.001 ? '< .001' : '= ' + x.toFixed(3).replace(/^0/, '')));
+    const pPh = (x) => (isNaN(x) ? 'of ?' : (x < 0.001 ? 'less than .001' : 'of ' + x.toFixed(3).replace(/^0/, '')));
+    const pCell = (x) => (isNaN(x) ? '?' : (x < 0.001 ? '<.001' : x.toFixed(3).replace(/^0/, '')));
+    const r2 = (x) => (isNaN(x) ? '?' : (Math.round(x * 100) / 100).toFixed(2));
+    const r1 = (x) => (isNaN(x) ? '?' : (Math.round(x * 10) / 10).toFixed(1));
+    const lc = (x) => (x ? x.charAt(0).toLowerCase() + x.slice(1) : '');
+    const cs = 'min-height: 36px; min-width: 52px; padding: 0 10px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; ';
+    const passOn = cs + 'background: #0F766E; color: #FFFFFF;', failOn = cs + 'background: #B45309; color: #FFFFFF;', offS = cs + 'background: transparent; color: #12263A; font-weight: 400;';
+    const mkChecks = (list) => list.map((c) => ({ ...c, passStyle: s[c.k] ? passOn : offS, failStyle: s[c.k] ? offS : failOn, pass: () => set({ [c.k]: true }), fail: () => set({ [c.k]: false }) }));
+    const search = (name) => ['jamovi', 'SPSS', 'Excel'].map((sw) => ({ label: 'How to do it in ' + sw, href: 'https://www.google.com/search?q=' + encodeURIComponent('how to do ' + name + ' in ' + sw) }));
+    const alphaNum = s.alpha === '.01' ? 0.01 : 0.05;
+    const zA = (two) => (two ? (alphaNum === 0.05 ? 1.96 : 2.576) : (alphaNum === 0.05 ? 1.645 : 2.326));
+    const zB = s.power === '.90' ? 1.2816 : 0.8416;
+    const erf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+    const fmtOpts = mk([{ id: 'thesis', label: 'Thesis' }, { id: 'apa', label: 'APA' }], 'fmt', pill);
+    const alphaOpts = mk([{ id: '.05', label: 'α = .05' }, { id: '.01', label: 'α = .01' }], 'alpha');
+    const powerOpts = mk([{ id: '.80', label: '80%' }, { id: '.90', label: '90%' }], 'power');
+    const dropOpts = mk([{ id: '0', label: 'None' }, { id: '10', label: '10%' }, { id: '20', label: '20%' }], 'drop');
+    const addDrop = (n) => Math.ceil(n / (1 - parseInt(s.drop, 10) / 100));
+    const tbl = (head, rows) => {
+      const st = (i) => 'padding: 6px 3px; ' + (i === 0 ? 'flex: 1.7; text-align: left;' : 'flex: 1; text-align: right;');
+      return {
+        tHead: head.map((t, i) => ({ t, st: st(i) })),
+        tRows: rows.map((cells, ri) => ({ st: 'display: flex;' + (ri === rows.length - 1 ? ' border-bottom: 2px solid #12263A;' : ''), cells: cells.map((t, i) => ({ t: String(t), st: st(i) })) }))
+      };
+    };
+    const nav = (STEPS) => {
+      this._last = STEPS.length - 1;
+      const flag = (v) => () => { try { localStorage.setItem('xia_goto', v); } catch (e) {} };
+      const r = {
+        stepNo: s.step + 1,
+        sessionTitle: (s.session && s.session.title) || 'Untitled analysis',
+        chips: STEPS.map((n, i) => ({ label: (i + 1) + '. ' + n, go: () => set({ step: i, copied: false, saved: false }), style: 'flex-shrink: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 12px; border: 0; ' + (i === s.step ? 'background: #5EEAD4; color: #12263A; font-weight: 700;' : 'background: #1E3A52; color: #CBD5E1;') })),
+        showDesigns: s.step === 0, isLast: s.step === STEPS.length - 1, notLast: s.step < STEPS.length - 1,
+        goDesign: flag('design'), goNew: flag('title'),
+        saveSession: () => this.saveHist(),
+        saveLabel: s.saved ? 'Saved to History · tap to update' : 'Save session',
+        saveStyle: 'flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 700; ' + (s.saved ? 'background: #E6F2F1; color: #134E4A; border: 2px solid #0F766E;' : 'background: #B45309; color: #FFFFFF; border: 0;'),
+        canBack: s.step > 0,
+        back: () => set({ step: Math.max(0, s.step - 1), copied: false, saved: false }),
+        next: () => set({ step: s.step < STEPS.length - 1 ? s.step + 1 : 0, copied: false, saved: false }),
+        nextLabel: s.step < STEPS.length - 1 ? 'Next: ' + STEPS[s.step + 1] : 'Start a new analysis'
+      };
+      STEPS.forEach((_, i) => { r['s' + i] = s.step === i; });
+      return r;
+    };
+    const finish = (writeup) => ({ fmtOpts, writeup, wuRows: Math.max(4, Math.ceil(String(writeup).length / 44) + 1), taRef: (el) => { this.ta = el; }, noop: () => {},
+      copy: () => this.copyText(writeup), copyLabel: s.copied === 'ok' ? 'Copied ✓' : 'Copy text', copyManual: s.copied === 'manual',
+      docName: (((s.session && s.session.title) || 'BioStat XIA analysis').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'analysis') + '.doc',
+      exportDoc: (e) => this.exportDoc(e) });
+
+    const STEPS = ['Design', 'Variables', 'Hypotheses', 'Sample size', 'Test', 'Data', 'Write-up'];
+    const sub = s.sub, isCC = sub === 'cc';
+    const e1 = s.e1 || 'Exposed', e0 = s.e0 || 'Unexposed', oc = lc(s.oc) || 'the outcome', ex = lc(s.ex) || 'the exposure';
+    const MEAS = { cohort: ['RR', 'relative risk'], cc: ['OR', 'odds ratio'], cross: ['PR', 'prevalence ratio'] };
+    const [M, mName] = MEAS[sub];
+    const SUBTIP = { cohort: 'Cohort: start with exposed and unexposed people, follow them, and count who develops ' + oc + '.', cc: 'Case-control: start with people who have ' + oc + ' (cases) and without (controls), then look back at past exposure.', cross: 'Cross-sectional: measure exposure and ' + oc + ' at the same time in one sample.' };
+    // sample size (two proportions)
+    const P1 = parseFloat(s.p1) / 100, P2 = parseFloat(s.p2) / 100, pb = (P1 + P2) / 2;
+    const two = s.h1 === 'ne';
+    const nBase = Math.ceil(Math.pow(zA(two) * Math.sqrt(2 * pb * (1 - pb)) + zB * Math.sqrt(P1 * (1 - P1) + P2 * (1 - P2)), 2) / Math.pow(P1 - P2, 2));
+    const nFinal = addDrop(nBase);
+    // test
+    const rec = !s.indep ? 'mcnemar' : (!s.exp5 ? 'fisher' : 'chi'), choice = s.choice;
+    const NAMES = { chi: 'Chi-square test of independence', fisher: 'Fisher’s exact test', mcnemar: 'McNemar’s test' };
+    const WHY = { chi: 'Tests whether ' + oc + ' is more common in one exposure group than expected by chance.', fisher: 'Same question as chi-square, but exact, so it works with small counts.', mcnemar: 'For matched pairs (e.g., each case matched to a control): compares the discordant pairs.' };
+    const switchMsg = rec === 'mcnemar' ? 'Your cases and controls are matched in pairs, so they are not independent.' : rec === 'fisher' ? 'At least one expected count is below 5. Chi-square is unreliable.' : 'All checks pass, so the chi-square test is appropriate.';
+    // data
+    const a = parseFloat(V.a) || 0, b = parseFloat(V.b) || 0, c = parseFloat(V.c) || 0, d = parseFloat(V.d) || 0, N = a + b + c + d;
+    const isMc = choice === 'mcnemar';
+    const ex1 = Math.min((a + b) * (a + c), (a + b) * (b + d), (c + d) * (a + c), (c + d) * (b + d)) / N;
+    let chi = NaN, p = NaN, est, lo, hi;
+    const ci = (lnv, se) => [Math.exp(lnv - 1.96 * se), Math.exp(lnv + 1.96 * se)];
+    if (isMc) { chi = Math.pow(Math.abs(b - c) - 1, 2) / (b + c); p = 1 - erf(Math.sqrt(chi / 2)); est = b / c; [lo, hi] = ci(Math.log(est), Math.sqrt(1 / b + 1 / c)); }
+    else {
+      chi = N * Math.pow(a * d - b * c, 2) / ((a + b) * (c + d) * (a + c) * (b + d));
+      p = 1 - erf(Math.sqrt(chi / 2));
+      if (choice === 'fisher') {
+        const lf = (n) => { let r = 0; for (let i = 2; i <= n; i++) r += Math.log(i); return r; };
+        const r1n = a + b, c1n = a + c, base = lf(r1n) + lf(c + d) + lf(c1n) + lf(b + d) - lf(N);
+        const pr = (x) => Math.exp(base - lf(x) - lf(r1n - x) - lf(c1n - x) - lf(N - r1n - c1n + x));
+        const po = pr(a); let sum = 0;
+        for (let x = Math.max(0, r1n + c1n - N); x <= Math.min(r1n, c1n); x++) { const q = pr(x); if (q <= po * (1 + 1e-7)) sum += q; }
+        p = Math.min(1, sum);
+      }
+      if (isCC) { est = (a * d) / (b * c); [lo, hi] = ci(Math.log(est), Math.sqrt(1 / a + 1 / b + 1 / c + 1 / d)); }
+      else { est = (a / (a + b)) / (c / (c + d)); [lo, hi] = ci(Math.log(est), Math.sqrt(b / (a * (a + b)) + d / (c * (c + d)))); }
+    }
+    const meas = isMc ? 'OR' : M;
+    const dirOK = two || (s.h1 === 'gt' && est > 1) || (s.h1 === 'lt' && est < 1);
+    const pUse = two ? p : p / 2;
+    const sig = pUse < alphaNum && dirOK;
+    const pct = (x, t) => r1(x / t * 100);
+    const estTxt = r2(est) + ', 95% CI [' + r2(lo) + ', ' + r2(hi) + ']';
+    const testTxt = choice === 'fisher' ? 'Fisher’s exact test, p ' + p3(pUse) : (isMc ? 'McNemar χ²(1) = ' + r2(chi) + ', p ' + p3(pUse) : 'χ²(1) = ' + r2(chi) + ', p ' + p3(pUse));
+    let T, plain, writeup;
+    const verdict = sig ? 'the null hypothesis is rejected' : 'the null hypothesis is not rejected';
+    const above = est >= 1;
+    if (isMc) {
+      T = tbl(['Matched pairs', 'Control exposed', 'Control not exposed'], [['Case exposed', a, b], ['Case not exposed', c, d]]);
+      plain = 'Among the ' + (b + c) + ' pairs where only one member was exposed, the case was the exposed one ' + b + ' times and the control ' + c + ' times (OR = ' + r2(est) + '). ' + (sig ? 'This association is statistically significant.' : 'This is not statistically significant.');
+      writeup = (s.fmt === 'thesis' ? 'Table 1 shows the exposure to ' + ex + ' of ' + N + ' matched case-control pairs. McNemar’s test yielded χ²(1) = ' + r2(chi) + ' with a p-value ' + pPh(pUse) + '; hence, ' + verdict + '. ' : 'McNemar’s test showed ' + (sig ? 'a significant' : 'no significant') + ' association between ' + ex + ' and ' + oc + ', χ²(1) = ' + r2(chi) + ', p ' + p3(pUse) + ', ') + 'The matched odds ratio was ' + estTxt + '.';
+    } else {
+      if (isCC) {
+        T = tbl(['Exposure', 'Cases f (%)', 'Controls f (%)', 'Total'], [[e1, a + ' (' + pct(a, a + c) + ')', b + ' (' + pct(b, b + d) + ')', a + b], [e0, c + ' (' + pct(c, a + c) + ')', d + ' (' + pct(d, b + d) + ')', c + d], ['Total', a + c, b + d, N]]);
+        plain = pct(a, a + c) + '% of people with ' + oc + ' were ' + lc(e1) + ', compared with ' + pct(b, b + d) + '% of those without. ' + e1 + ' had ' + r2(est) + ' times the odds of ' + oc + ' (OR = ' + r2(est) + '). ' + (sig ? 'This association is statistically significant.' : 'This association is not statistically significant.');
+      } else {
+        const lab = sub === 'cohort' ? 'developed ' : 'had ';
+        T = tbl(['Exposure', 'With f (%)', 'Without f (%)', 'Total'], [[e1, a + ' (' + pct(a, a + b) + ')', b + ' (' + pct(b, a + b) + ')', a + b], [e0, c + ' (' + pct(c, c + d) + ')', d + ' (' + pct(d, c + d) + ')', c + d], ['Total', a + c, b + d, N]]);
+        plain = pct(a, a + b) + '% of ' + lc(e1) + ' ' + lab + oc + ', compared with ' + pct(c, c + d) + '% of ' + lc(e0) + '. ' + e1 + ' were ' + r2(est) + ' times as likely to have ' + oc + ' (' + M + ' = ' + r2(est) + '). ' + (sig ? 'This association is statistically significant.' : 'This association is not statistically significant.');
+      }
+      const first = isCC
+        ? 'Table 1 shows that ' + pct(a, a + c) + '% of the cases with ' + oc + ' were ' + lc(e1) + ', compared with ' + pct(b, b + d) + '% of the controls. '
+        : 'Table 1 shows that ' + pct(a, a + b) + '% of ' + lc(e1) + (sub === 'cohort' ? ' developed ' : ' had ') + oc + ', compared with ' + pct(c, c + d) + '% of ' + lc(e0) + '. ';
+      const meaning = isCC ? lc(e1) + ' had ' + r2(est) + ' times the odds of having ' + oc + ' compared with ' + lc(e0) : lc(e1) + ' were ' + r2(est) + ' times as likely to ' + (sub === 'cohort' ? 'develop ' : 'have ') + oc + ' as ' + lc(e0);
+      writeup = s.fmt === 'thesis'
+        ? first + 'The ' + (choice === 'fisher' ? 'Fisher’s exact test yielded a p-value ' + pPh(pUse) : 'chi-square test yielded χ²(1) = ' + r2(chi) + ' with a p-value ' + pPh(pUse)) + ', which is ' + (pUse < alphaNum ? 'lower' : 'higher') + ' than the ' + s.alpha + ' level of significance; hence, ' + verdict + '. ' + (sig ? 'This means that there is a significant association between ' + ex + ' and ' + oc + ': ' + meaning + ' (' + M + ' = ' + estTxt + ').' : 'This means that there is no significant association between ' + ex + ' and ' + oc + ' (' + M + ' = ' + estTxt + ').')
+        : (sig ? 'There was a significant association' : 'There was no significant association') + ' between ' + ex + ' and ' + oc + ', ' + (choice === 'fisher' ? 'Fisher’s exact p ' + p3(pUse) : 'χ²(1, N = ' + N + ') = ' + r2(chi) + ', p ' + p3(pUse)) + '. ' + (sig ? meaning.charAt(0).toUpperCase() + meaning.slice(1) : 'The ' + mName) + ', ' + M + ' = ' + estTxt + '.';
+    }
+    const tNote = testTxt + '. ' + meas + ' = ' + estTxt + '. ' + (lo > 1 || hi < 1 ? 'The CI excludes 1.' : 'The CI includes 1 (no clear association).') + (two ? '' : ' One-tailed p.') + ' α = ' + s.alpha + '.';
+    const LIM = {
+      cohort: [{ b: 'Loss to follow-up.', t: 'People who drop out may differ from those who stay.' }, { b: 'Exposure can change.', t: lc(e1) + ' may quit or start during follow-up.' }],
+      cc: [{ b: 'Recall bias.', t: 'Cases may remember past ' + ex + ' differently from controls.' }, { b: 'Choice of controls.', t: 'Controls must come from the same population that produced the cases.' }, { b: 'Odds, not risk.', t: 'The OR approximates the risk ratio only when ' + oc + ' is rare.' }],
+      cross: [{ b: 'Which came first?', t: 'Exposure and ' + oc + ' were measured at the same time, so cause and effect cannot be ordered.' }, { b: 'Prevalence, not incidence.', t: 'It counts existing cases, which favors long-lasting conditions.' }]
+    }[sub];
+    const limits = LIM.concat([{ b: 'Confounding.', t: 'Age, sex or other factors may explain the association. This is a crude (unadjusted) ' + mName + '.' }, { b: 'Association ≠ causation.', t: 'A significant result shows a link, not proof that ' + ex + ' causes ' + oc + '.' }]);
+    const colA = isMc ? 'Control exposed' : isCC ? 'Cases' : 'With ' + oc, colB = isMc ? 'Control not exposed' : isCC ? 'Controls' : 'Without ' + oc;
+    const rowL = isMc ? ['Case exposed', 'Case not exposed'] : [e1, e0];
+    const cellRows = [[rowL[0], 'a', 'b'], [rowL[1], 'c', 'd']].map(([label, k1, k2]) => ({ label, v1: V[k1], v2: V[k2], on1: setV(k1), on2: setV(k2), a1: label + ', ' + colA, a2: label + ', ' + colB }));
+    const H1 = { ne: 'There is a significant association between ' + ex + ' and ' + oc + '.', gt: ex.charAt(0).toUpperCase() + ex.slice(1) + ' significantly increases the ' + (isCC ? 'odds' : 'risk') + ' of ' + oc + '.', lt: ex.charAt(0).toUpperCase() + ex.slice(1) + ' significantly decreases the ' + (isCC ? 'odds' : 'risk') + ' of ' + oc + ' (protective).' };
+    return Object.assign(nav(STEPS), finish(writeup), T, {
+      subOpts: mk([{ id: 'cohort', label: 'Cohort', sub: 'Follow exposed and unexposed forward → relative risk (RR)' }, { id: 'cc', label: 'Case-control', sub: 'Start from cases and controls, look back → odds ratio (OR)' }, { id: 'cross', label: 'Cross-sectional', sub: 'One point in time → prevalence ratio (PR)' }], 'sub', big),
+      subTip: SUBTIP[sub],
+      ex: s.ex, e1: s.e1, e0: s.e0, oc: s.oc, setEx: txt('ex'), setE1: txt('e1'), setE0: txt('e0'), setOc: txt('oc'),
+      h0Text: 'There is no significant association between ' + ex + ' and ' + oc + '.', measSym: M,
+      h1Opts: mk([{ id: 'ne', label: M + ' ≠ 1 · association', sub: 'Non-directional · two-tailed' }, { id: 'gt', label: M + ' > 1 · risk factor', sub: 'Directional · one-tailed' }, { id: 'lt', label: M + ' < 1 · protective', sub: 'Directional · one-tailed' }], 'h1', big),
+      h1Text: H1[s.h1],
+      p1: s.p1, p2: s.p2, setP1: txt('p1'), setP2: txt('p2'),
+      p1Label: isCC ? '% exposed among cases (expected)' : '% with ' + oc + ' among ' + lc(e1) + ' (expected)',
+      p2Label: isCC ? '% exposed among controls (expected)' : '% with ' + oc + ' among ' + lc(e0) + ' (expected)',
+      alphaOpts, powerOpts, dropOpts, drop: s.drop, nBase, nFinal, nTotal: nFinal * 2, grpNames: isCC ? 'cases and controls' : lc(e1) + ' and ' + lc(e0),
+      testName: NAMES[choice], testWhy: WHY[choice],
+      checks: mkChecks([{ label: 'Independent observations', how: 'Not matched pairs', k: 'indep' }, { label: 'All expected counts ≥ 5', how: 'Shown in the chi-square output', k: 'exp5' }]),
+      showSwitch: rec !== choice, switchMsg, recName: NAMES[rec], doSwitch: () => set({ choice: rec }),
+      showNote: false, noteText: '',
+      measWhy: (isMc ? 'Matched odds ratio (OR)' : M + ', the ' + mName) + ': ' + (isCC || isMc ? 'how many times higher the odds of exposure are among cases.' : 'how many times more likely ' + lc(e1) + ' are to have ' + oc + ' than ' + lc(e0) + '.'),
+      searchLinks: search(NAMES[choice].toLowerCase() + ' and ' + mName),
+      entryHelp: isMc ? 'Count matched pairs by who was exposed.' : 'Type the counts. Percentages, the ' + mName + ', its 95% CI, χ² and p are computed for you.',
+      colA, colB, cellRows,
+      computed: meas + ' = ' + estTxt + ' · ' + testTxt,
+      lowExp: !isMc && ex1 < 5, minExp: r1(ex1),
+      plain, tTitle: (isCC ? 'Exposure to ' + s.ex + ' Among Cases and Controls of ' + s.oc : s.oc + ' by ' + s.ex + ' Status'), tNote, limits
+    });
+  }
+}
+
+__mount(Component);
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+</script>
+</body>
+</html>

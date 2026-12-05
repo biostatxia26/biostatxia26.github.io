@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioStat Guide – Correlational</title>
+<meta name="description" content="BioStat XIA — Biostatistics eXplanatory and Instructional Aide. Choose, run, interpret and write up the right statistics for your research design.">
+<meta name="theme-color" content="#12263A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:#F5F7F8}
+body{margin:0}
+a{color:#0F766E}a:hover{color:#115E59}
+.card{background:#FFFFFF;border:1px solid #D5DDE3;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13px;color:#4B5B6B;display:flex;flex-direction:column;gap:4px}
+.inp{font:inherit;font-size:14px;color:#12263A;border:1px solid #D5DDE3;border-radius:8px;padding:10px;min-height:44px;box-sizing:border-box;background:#FFFFFF;width:100%;min-width:0}
+.h{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2}
+.cap{font-size:12px;font-weight:700;color:#0F766E;letter-spacing:.04em}
+.tip{background:#FFF7ED;border-radius:10px;padding:10px 12px;font-size:13px;color:#7C2D12;line-height:1.45}
+.ok{background:#E6F2F1;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#134E4A}
+.big{background:#0F766E;color:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl"><div style="width: 100%; max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; box-sizing: border-box; background: #F5F7F8; font-family: Inter, sans-serif; color: #12263A; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #12263A; color: #FFFFFF; padding: 16px 0 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px; gap: 8px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">BioStat <span style="color: #5EEAD4">XIA</span></span>
+      <span style="font-size: 11px; background: #B45309; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; font-weight: 600">CORRELATIONAL</span>
+    </div>
+    <span style="font-size: 12px; color: #CBD5E1; padding: 0 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stat job: {{ sessionTitle }}</span>
+    <div style="display: flex; gap: 6px; overflow-x: auto; padding: 0 20px">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6">
+        <button onClick="{{ c.go }}" style="{{ c.style }}">{{ c.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+    <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+      <h1 class="h">Name your two variables</h1>
+      <div class="card">
+        <span class="cap">VARIABLE X</span>
+        <label class="lbl">Name<input class="inp" value="{{ x }}" onChange="{{ setX }}"></label>
+        <label class="lbl">Unit<input class="inp" value="{{ xu }}" onChange="{{ setXu }}" placeholder="e.g., hours"></label>
+        <span class="lbl">Type of data</span><div style="display: flex; gap: 6px"><sc-for list="{{ xOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      </div>
+      <div class="card">
+        <span class="cap">VARIABLE Y</span>
+        <label class="lbl">Name<input class="inp" value="{{ y }}" onChange="{{ setY }}"></label>
+        <label class="lbl">Unit<input class="inp" value="{{ yu }}" onChange="{{ setYu }}" placeholder="e.g., points"></label>
+        <span class="lbl">Type of data</span><div style="display: flex; gap: 6px"><sc-for list="{{ yOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      </div>
+      <div class="tip">Each person must have <b>both</b> values measured. Correlation needs pairs.</div>
+    </sc-if>
+    <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">State your hypotheses</h1>
+      <div class="card">
+        <span class="cap" style="color: #33506A">NULL HYPOTHESIS (H₀)</span>
+        <span style="font-size: 14px; line-height: 1.45">{{ h0Text }}</span>
+        <span style="font-size: 13px; color: #4B5B6B">ρ = 0</span>
+      </div>
+      <span class="lbl">Alternative hypothesis (H₁): pick one</span>
+      <sc-for list="{{ h1Opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><b style="font-size: 15px">{{ o.label }}</b><br><span style="font-size: 12px">{{ o.sub }}</span></button></sc-for>
+      <div class="ok"><b>H₁:</b> {{ h1Text }}</div>
+    </sc-if>
+    <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">How many participants?</h1>
+      <span class="lbl">Level of significance</span><div style="display: flex; gap: 6px"><sc-for list="{{ alphaOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <span class="lbl">Power</span><div style="display: flex; gap: 6px"><sc-for list="{{ powerOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <span class="lbl">Expected correlation (r)</span><div style="display: flex; gap: 6px"><sc-for list="{{ rOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <span class="lbl">Allowance for dropouts</span><div style="display: flex; gap: 6px"><sc-for list="{{ dropOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <div class="big">
+        <span style="font-size: 13px; color: #CCFBF1">Minimum sample size ({{ tailTxt }})</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">{{ nFinal }} participants</span>
+        <span style="font-size: 13px; line-height: 1.4">{{ nBase }} from power analysis (Fisher’s z) + {{ drop }}% allowance</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; color: #4B5B6B">Use this</span>
+      <div style="background: #FFFFFF; border: 2px solid #0F766E; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+        <h1 class="h" style="font-size: 23px">{{ testName }}</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #334155">{{ testWhy }}</p>
+      </div>
+      <div class="card">
+        <b style="font-size: 14px">Assumption checklist</b>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="2">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 13px; line-height: 1.35; flex: 1">{{ c.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ c.how }}</span></span>
+            <div style="display: flex; background: #EEF2F5; border-radius: 999px; padding: 2px">
+              <button onClick="{{ c.pass }}" style="{{ c.passStyle }}">Pass</button>
+              <button onClick="{{ c.fail }}" style="{{ c.failStyle }}">Fail</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ showSwitch }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; line-height: 1.45; color: #7C2D12">{{ switchMsg }}</span>
+          <button onClick="{{ doSwitch }}" style="min-height: 44px; border-radius: 10px; border: 0; background: #B45309; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Go to {{ recName }} →</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showNote }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ noteText }}</div></sc-if>
+      <div class="card">
+        <b style="font-size: 14px">What it measures</b>
+        <svg width="320" height="160" viewBox="0 0 320 160" role="img" aria-label="Scatter plot: as X increases, Y tends to increase, with a fitted line." style="display: block">
+          <line x1="30" y1="135" x2="310" y2="135" stroke="#94A3B8"></line><line x1="30" y1="10" x2="30" y2="135" stroke="#94A3B8"></line>
+          <circle cx="50" cy="118" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="70" cy="104" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="88" cy="122" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="105" cy="96" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="125" cy="108" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="140" cy="84" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="162" cy="92" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="180" cy="70" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="198" cy="80" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="215" cy="58" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="236" cy="66" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="255" cy="44" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="275" cy="52" r="5" fill="#0F766E" fill-opacity="0.7"></circle><circle cx="292" cy="32" r="5" fill="#0F766E" fill-opacity="0.7"></circle>
+          <line x1="45" y1="122" x2="300" y2="34" stroke="#B45309" stroke-width="2"></line>
+          <text x="170" y="153" text-anchor="middle" font-size="11" fill="#4B5B6B">{{ x }}</text>
+          <text x="12" y="72" text-anchor="middle" font-size="11" fill="#4B5B6B" transform="rotate(-90 12 72)">{{ y }}</text>
+        </svg>
+        <span style="font-size: 13px; line-height: 1.45; color: #334155">{{ visCap }}</span>
+      </div>
+      <div class="card">
+        <b style="font-size: 14px">How to run it</b>
+        <span style="font-size: 12px; color: #4B5B6B">Opens a web search in your phone’s browser.</span>
+        <sc-for list="{{ searchLinks }}" as="l" hint-placeholder-count="3">
+          <a href="{{ l.href }}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D5DDE3; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600">{{ l.label }}<span aria-hidden="true">↗</span></a>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">Enter your results</h1>
+      <span style="font-size: 13px; color: #4B5B6B">Copy these from your {{ testName }} output.</span>
+      <div class="card">
+        <span class="cap">TEST STATISTICS</span>
+        <sc-for list="{{ resRows }}" as="r" hint-placeholder-count="4">
+          <label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><span style="flex: 1">{{ r.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ r.hint }}</span></span><input class="inp" inputmode="decimal" style="width: 110px; flex: none" value="{{ r.v }}" onChange="{{ r.on }}"></label>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #4B5B6B">Level of significance: α = {{ alpha }} ({{ tailTxt }}).</span>
+    </sc-if>
+    <sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">What your results mean</h1>
+      <div class="ok"><b>In plain words:</b> {{ plain }}</div>
+      <b style="font-size: 14px">Your results table</b>
+      <div class="card">
+        <span style="font-size: 12px; line-height: 1.4"><b>Table 1</b><br><i>{{ tTitle }}</i></span>
+        <div style="font-size: 12px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+          <div style="display: flex; border-top: 2px solid #12263A; border-bottom: 1px solid #12263A; font-weight: 600"><sc-for list="{{ tHead }}" as="h" hint-placeholder-count="5"><span style="{{ h.st }}">{{ h.t }}</span></sc-for></div>
+          <sc-for list="{{ tRows }}" as="r" hint-placeholder-count="3"><div style="{{ r.st }}"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5"><span style="{{ c.st }}">{{ c.t }}</span></sc-for></div></sc-for>
+        </div>
+        <span style="font-size: 11px; line-height: 1.45; color: #4B5B6B"><i>Note.</i> {{ tNote }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <b style="font-size: 14px">Write-up</b>
+        <div style="display: flex; background: #E2E8F0; border-radius: 999px; padding: 2px"><sc-for list="{{ fmtOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      </div>
+      <div class="card" style="font-size: 13px; line-height: 1.55; color: #1E293B; white-space: pre-line; user-select: text">{{ writeup }}</div>
+      <textarea readOnly="{{ true }}" ref="{{ taRef }}" aria-hidden="true" tabIndex="-1" value="{{ writeup }}" onChange="{{ noop }}" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0"></textarea>
+      <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: #7C2D12">
+        <b style="font-size: 14px">Limitations to mention</b>
+        <sc-for list="{{ limits }}" as="l" hint-placeholder-count="5"><span>• <b>{{ l.b }}</b> {{ l.t }}</span></sc-for>
+      </div>
+      <button onClick="{{ copy }}" style="min-height: 48px; background: #FFFFFF; color: #0F766E; border: 2px solid #0F766E; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">{{ copyLabel }}</button>
+      <sc-if value="{{ copyManual }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #7C2D12">Copying was blocked here. Press and hold the write-up text above, select it, then choose Copy.</span></sc-if>
+    </sc-if>
+  </div>
+  <div style="padding: 12px 20px 20px; display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ saveSession }}" style="{{ saveStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"></path><path d="M8 3v6h8V3"></path><path d="M8 21v-7h8v7"></path></svg>{{ saveLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ showDesigns }}" hint-placeholder-val="{{ true }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" style="display: flex; align-items: center; min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">← Designs</a>
+    </sc-if>
+    <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ back }}" style="min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">Back</button>
+    </sc-if>
+    <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ next }}" style="flex: 1; min-height: 52px; background: #0F766E; color: #FFFFFF; border: 0; border-radius: 12px; font: inherit; font-weight: 600; font-size: 16px">{{ nextLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" aria-label="Home" style="display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 14px; background: #12263A; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>Home</a>
+      <a href="Main.dc.html" onClick="{{ goNew }}" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; background: #0F766E; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">New analysis</a>
+    </sc-if>
+  </div>
+</div></template>
+<noscript>BioStat XIA needs JavaScript turned on.</noscript>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  copyText(text) {
+    text = String(text);
+    const ok = () => this.setState({ copied: 'ok' });
+    const fallback = () => {
+      try { const t = this.ta; t.focus(); t.select(); t.setSelectionRange(0, t.value.length); this.setState({ copied: document.execCommand('copy') ? 'ok' : 'manual' }); }
+      catch (e) { this.setState({ copied: 'manual' }); }
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback(); } catch (e) { fallback(); }
+  }
+  docHtml(r) {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const td = 'style="padding:4pt 6pt;border-bottom:1px solid #999"';
+    const head = (r.tHead || []).map((h) => '<th ' + td + ' align="left">' + esc(h.t) + '</th>').join('');
+    const rows = (r.tRows || []).map((row) => '<tr>' + row.cells.map((c) => '<td ' + td + '>' + esc(c.t) + '</td>').join('') + '</tr>').join('');
+    const lim = (r.limits || []).map((l) => '<li><b>' + esc(l.b) + '</b> ' + esc(l.t) + '</li>').join('');
+    return '<html><head><meta charset="utf-8"><title>' + esc(r.sessionTitle) + '</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:12pt">'
+      + '<h1 style="font-size:16pt">' + esc(r.sessionTitle) + '</h1><p style="color:#555">' + esc(this.designLabel) + (r.histTest || r.testName ? ' · ' + esc(r.histTest || r.testName) : '') + ' · ' + new Date().toLocaleDateString('en-PH') + '</p>'
+      + '<p><b>Table 1</b><br><i>' + esc(r.tTitle) + '</i></p><table style="border-collapse:collapse;border-top:2px solid #000;border-bottom:2px solid #000">' + '<tr>' + head + '</tr>' + rows + '</table>'
+      + '<p style="font-size:10pt"><i>Note.</i> ' + esc(r.tNote) + '</p>'
+      + '<h2 style="font-size:13pt">Write-up</h2>' + String(r.writeup).split('\n\n').map((p) => '<p>' + esc(p) + '</p>').join('')
+      + '<h2 style="font-size:13pt">In plain words</h2><p>' + esc(r.plain) + '</p>'
+      + '<h2 style="font-size:13pt">Limitations</h2><ul>' + lim + '</ul></body></html>';
+  }
+  exportDoc(e) {
+    try {
+      const r = this.renderVals();
+      const blob = new Blob(['\ufeff' + this.docHtml(r)], { type: 'application/msword' });
+      e.currentTarget.href = URL.createObjectURL(blob);
+    } catch (err) { if (e && e.preventDefault) e.preventDefault(); }
+  }
+  componentDidMount() {
+    try {
+      const upd = {};
+      const ss = JSON.parse(localStorage.getItem('xia_session') || 'null');
+      if (ss) upd.session = ss;
+      const pr = JSON.parse(localStorage.getItem('xia_preset') || 'null');
+      if (pr && pr.flow === this.flowName) {
+        Object.assign(upd, pr.state || {});
+        if (pr.state && pr.state.v) upd.v = { ...this.state.v, ...pr.state.v };
+        localStorage.removeItem('xia_preset');
+      }
+      if (Object.keys(upd).length) this.setState(upd);
+    } catch (e) {}
+  }
+  saveHist() {
+    try {
+      const r = this.renderVals(), ss = this.state.session || {};
+      const data = { ...this.state };
+      ['session', 'copied', 'saved'].forEach((k) => delete data[k]);
+      data.step = this.firstStep || 0;
+      const entry = { id: ss.id || Date.now(), title: ss.title || 'Untitled analysis', design: this.designLabel, test: r.histTest || r.testName || '', date: new Date().toISOString(), plain: r.plain, writeup: r.writeup, flow: this.flowName, data };
+      const h = JSON.parse(localStorage.getItem('xia_history') || '[]').filter((x) => x.id !== entry.id);
+      h.unshift(entry);
+      localStorage.setItem('xia_history', JSON.stringify(h.slice(0, 20)));
+    } catch (e) {}
+    this.setState({ saved: true });
+  }
+  constructor(p) {
+    super(p);
+    this.flowName = 'Correlational'; this.designLabel = 'Correlational';
+    this.state = { step: 0, x: 'Hours of sleep', xu: 'hours', y: 'Exam score', yu: 'points', xt: 'cont', yt: 'cont', h1: 'ne',
+      alpha: '.05', power: '.80', rexp: '0.3', drop: '10', lin: true, norm: true, outl: true, choice: 'pearson', fmt: 'thesis', copied: false,
+      v: { n: '94', r: '0.42', p: '0.00003', lo: '0.24', hi: '0.57', rho: '0.39', ps: '0.0001' } };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const opt = (on) => 'flex: 1; min-height: 44px; border-radius: 10px; font: inherit; font-size: 12px; padding: 4px 6px; text-align: center; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A; font-weight: 600;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const big = (on) => 'text-align: left; width: 100%; border-radius: 12px; padding: 10px 14px; font: inherit; min-height: 44px; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const pill = (on) => 'min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; ' + (on ? 'background: #12263A; color: #FFFFFF;' : 'background: transparent; color: #12263A;');
+    const mk = (list, key, sty) => list.map((o) => ({ ...o, style: (sty || opt)(s[key] === o.id), pick: () => set({ [key]: o.id }) }));
+    const txt = (k) => (e) => set({ [k]: e.target.value });
+    const V = s.v;
+    const setV = (k) => (e) => { const val = e.target.value; this.setState((st) => ({ v: { ...st.v, [k]: val } })); };
+    const num = (k) => parseFloat(V[k]);
+    const p3 = (x) => (isNaN(x) ? '= ?' : (x < 0.001 ? '< .001' : '= ' + x.toFixed(3).replace(/^0/, '')));
+    const pPh = (x) => (isNaN(x) ? 'of ?' : (x < 0.001 ? 'less than .001' : 'of ' + x.toFixed(3).replace(/^0/, '')));
+    const pCell = (x) => (isNaN(x) ? '?' : (x < 0.001 ? '<.001' : x.toFixed(3).replace(/^0/, '')));
+    const r2 = (x) => (isNaN(x) ? '?' : (Math.round(x * 100) / 100).toFixed(2));
+    const r1 = (x) => (isNaN(x) ? '?' : (Math.round(x * 10) / 10).toFixed(1));
+    const lc = (x) => (x ? x.charAt(0).toLowerCase() + x.slice(1) : '');
+    const cs = 'min-height: 36px; min-width: 52px; padding: 0 10px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; ';
+    const passOn = cs + 'background: #0F766E; color: #FFFFFF;', failOn = cs + 'background: #B45309; color: #FFFFFF;', offS = cs + 'background: transparent; color: #12263A; font-weight: 400;';
+    const mkChecks = (list) => list.map((c) => ({ ...c, passStyle: s[c.k] ? passOn : offS, failStyle: s[c.k] ? offS : failOn, pass: () => set({ [c.k]: true }), fail: () => set({ [c.k]: false }) }));
+    const search = (name) => ['jamovi', 'SPSS', 'Excel'].map((sw) => ({ label: 'How to do it in ' + sw, href: 'https://www.google.com/search?q=' + encodeURIComponent('how to do ' + name + ' in ' + sw) }));
+    const alphaNum = s.alpha === '.01' ? 0.01 : 0.05;
+    const zA = (two) => (two ? (alphaNum === 0.05 ? 1.96 : 2.576) : (alphaNum === 0.05 ? 1.645 : 2.326));
+    const zB = s.power === '.90' ? 1.2816 : 0.8416;
+    const erf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+    const fmtOpts = mk([{ id: 'thesis', label: 'Thesis' }, { id: 'apa', label: 'APA' }], 'fmt', pill);
+    const alphaOpts = mk([{ id: '.05', label: 'α = .05' }, { id: '.01', label: 'α = .01' }], 'alpha');
+    const powerOpts = mk([{ id: '.80', label: '80%' }, { id: '.90', label: '90%' }], 'power');
+    const dropOpts = mk([{ id: '0', label: 'None' }, { id: '10', label: '10%' }, { id: '20', label: '20%' }], 'drop');
+    const addDrop = (n) => Math.ceil(n / (1 - parseInt(s.drop, 10) / 100));
+    const tbl = (head, rows) => {
+      const st = (i) => 'padding: 6px 3px; ' + (i === 0 ? 'flex: 1.7; text-align: left;' : 'flex: 1; text-align: right;');
+      return {
+        tHead: head.map((t, i) => ({ t, st: st(i) })),
+        tRows: rows.map((cells, ri) => ({ st: 'display: flex;' + (ri === rows.length - 1 ? ' border-bottom: 2px solid #12263A;' : ''), cells: cells.map((t, i) => ({ t: String(t), st: st(i) })) }))
+      };
+    };
+    const nav = (STEPS) => {
+      this._last = STEPS.length - 1;
+      const flag = (v) => () => { try { localStorage.setItem('xia_goto', v); } catch (e) {} };
+      const r = {
+        stepNo: s.step + 1,
+        sessionTitle: (s.session && s.session.title) || 'Untitled analysis',
+        chips: STEPS.map((n, i) => ({ label: (i + 1) + '. ' + n, go: () => set({ step: i, copied: false, saved: false }), style: 'flex-shrink: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 12px; border: 0; ' + (i === s.step ? 'background: #5EEAD4; color: #12263A; font-weight: 700;' : 'background: #1E3A52; color: #CBD5E1;') })),
+        showDesigns: s.step === 0, isLast: s.step === STEPS.length - 1, notLast: s.step < STEPS.length - 1,
+        goDesign: flag('design'), goNew: flag('title'),
+        saveSession: () => this.saveHist(),
+        saveLabel: s.saved ? 'Saved to History · tap to update' : 'Save session',
+        saveStyle: 'flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 700; ' + (s.saved ? 'background: #E6F2F1; color: #134E4A; border: 2px solid #0F766E;' : 'background: #B45309; color: #FFFFFF; border: 0;'),
+        canBack: s.step > 0,
+        back: () => set({ step: Math.max(0, s.step - 1), copied: false, saved: false }),
+        next: () => set({ step: s.step < STEPS.length - 1 ? s.step + 1 : 0, copied: false, saved: false }),
+        nextLabel: s.step < STEPS.length - 1 ? 'Next: ' + STEPS[s.step + 1] : 'Start a new analysis'
+      };
+      STEPS.forEach((_, i) => { r['s' + i] = s.step === i; });
+      return r;
+    };
+    const finish = (writeup) => ({ fmtOpts, writeup, wuRows: Math.max(4, Math.ceil(String(writeup).length / 44) + 1), taRef: (el) => { this.ta = el; }, noop: () => {},
+      copy: () => this.copyText(writeup), copyLabel: s.copied === 'ok' ? 'Copied ✓' : 'Copy text', copyManual: s.copied === 'manual',
+      docName: (((s.session && s.session.title) || 'BioStat XIA analysis').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'analysis') + '.doc',
+      exportDoc: (e) => this.exportDoc(e) });
+
+    const STEPS = ['Variables', 'Hypotheses', 'Sample size', 'Test', 'Results', 'Write-up'];
+    const x = s.x || 'X', y = s.y || 'Y', lx = lc(x), ly = lc(y);
+    const two = s.h1 === 'ne';
+    const rr = parseFloat(s.rexp), C = 0.5 * Math.log((1 + rr) / (1 - rr));
+    const nBase = Math.ceil(Math.pow((zA(two) + zB) / C, 2) + 3);
+    const ranked = s.xt === 'rank' || s.yt === 'rank';
+    const rec = (ranked || !s.norm || !s.outl || !s.lin) ? 'spearman' : 'pearson', choice = s.choice, isS = choice === 'spearman';
+    const NAMES = { pearson: 'Pearson correlation (r)', spearman: 'Spearman rank correlation (ρ)' };
+    const WHY = { pearson: 'Measures the strength and direction of the straight-line relationship between ' + lx + ' and ' + ly + '.', spearman: 'Measures whether ' + ly + ' tends to rise or fall as ' + lx + ' rises, using ranks. No normality needed.' };
+    const switchMsg = rec === 'spearman' ? (ranked ? 'One variable is ranked, so a rank-based correlation fits.' : !s.lin ? 'The pattern is not a straight line. Spearman handles any steady upward or downward trend.' : 'Normality or outliers failed. Pearson r can be distorted.') : 'All checks pass, so Pearson r is appropriate.';
+    const V2 = isS ? { r: num('rho'), p: num('ps') } : { r: num('r'), p: num('p') };
+    const rv = V2.r, pv = V2.p, ar = Math.abs(rv);
+    const strength = ar < 0.1 ? 'negligible' : ar < 0.3 ? 'weak' : ar < 0.5 ? 'moderate' : ar < 0.7 ? 'strong' : 'very strong';
+    const sign = rv >= 0 ? 'positive' : 'negative';
+    const dirOK = two || (s.h1 === 'pos' && rv > 0) || (s.h1 === 'neg' && rv < 0);
+    const sig = pv < alphaNum && dirOK;
+    const sym = isS ? 'ρ' : 'r';
+    const H1 = { ne: 'There is a significant relationship between ' + lx + ' and ' + ly + '.', pos: 'There is a significant positive relationship between ' + lx + ' and ' + ly + '.', neg: 'There is a significant negative relationship between ' + lx + ' and ' + ly + '.' };
+    let plain = 'The relationship between ' + lx + ' and ' + ly + ' is ' + strength + ' and ' + sign + ' (' + sym + ' = ' + r2(rv) + '). ';
+    plain += sig ? 'It is statistically significant (p ' + p3(pv) + '): as ' + lx + ' increases, ' + ly + ' tends to ' + (rv >= 0 ? 'increase' : 'decrease') + '.' : 'It is not statistically significant (p ' + p3(pv) + '), so it may be due to chance.';
+    if (!isS && !isNaN(rv)) plain += ' About ' + Math.round(rv * rv * 100) + '% of the differences in ' + ly + ' go along with ' + lx + '.';
+    const decision = (pv < alphaNum && !dirOK) ? 'which is lower than the ' + s.alpha + ' level of significance; however, the direction is opposite to the hypothesis, so the null hypothesis is not rejected' : 'which is ' + (pv < alphaNum ? 'lower' : 'higher') + ' than the ' + s.alpha + ' level of significance; hence, the null hypothesis is ' + (sig ? 'rejected' : 'not rejected');
+    const writeup = s.fmt === 'thesis'
+      ? 'Table 1 shows that the computed ' + (isS ? 'Spearman rho' : 'Pearson r') + ' between ' + lx + ' and ' + ly + ' is ' + r2(rv) + ', indicating a ' + strength + ' ' + sign + ' relationship. The p-value (' + pCell(pv) + ') is ' + decision.replace(/^which is /, '') + '. This means that ' + (sig ? 'there is a significant ' + sign + ' relationship between ' + lx + ' and ' + ly + (rv >= 0 ? ': respondents with more ' : ': respondents with more ') + lx + ' tend to have ' + (rv >= 0 ? 'higher ' : 'lower ') + ly + '.' : 'there is no significant relationship between ' + lx + ' and ' + ly + '.')
+      : (isS ? 'A Spearman rank correlation showed a ' : 'A Pearson correlation showed a ') + (sig ? 'significant ' : 'non-significant ') + strength + ' ' + sign + ' relationship between ' + lx + ' and ' + ly + ', ' + sym + '(' + (parseInt(V.n, 10) - 2) + ') = ' + r2(rv) + ', p ' + p3(pv) + (isS ? '' : ', 95% CI [' + V.lo + ', ' + V.hi + ']') + '.';
+    const T = tbl(['Variables', 'n', sym, 'p', 'Strength'], [[x + ' & ' + y, V.n, r2(rv), pCell(pv), strength + ' ' + sign]]);
+    const tNote = (isS ? 'Spearman rank correlation.' : 'Pearson correlation; df = ' + (parseInt(V.n, 10) - 2) + '; 95% CI [' + V.lo + ', ' + V.hi + ']; r² = ' + r2(rv * rv) + '.') + ' Strength: <.10 negligible, .10–.29 weak, .30–.49 moderate, .50–.69 strong, ≥.70 very strong. H₀ ' + (sig ? 'rejected' : 'not rejected') + ' at α = ' + s.alpha + '.';
+    const limits = [
+      { b: 'Correlation ≠ causation.', t: 'A link between ' + lx + ' and ' + ly + ' does not show that one causes the other.' },
+      { b: 'Third variables.', t: 'Another factor (e.g., stress or study habits) could affect both.' },
+      { b: isS ? 'Monotonic trends only.' : 'Straight-line relationships only.', t: isS ? 'Up-and-down (U-shaped) patterns are missed.' : 'Curved patterns can give a low r even when the variables are related.' },
+      { b: 'Restricted range.', t: 'If your sample covers only a narrow range of ' + lx + ', the correlation may look weaker than it is.' },
+      { b: 'Generalize with care.', t: 'Results apply only to the population you sampled.' }
+    ];
+    const res = isS ? [['n (pairs)', 'n', 'Number of participants'], ['Spearman ρ', 'rho', 'From −1 to +1'], ['p-value', 'ps', 'Exact value, e.g., 0.023']]
+      : [['n (pairs)', 'n', 'Number of participants'], ['Pearson r', 'r', 'From −1 to +1'], ['p-value', 'p', 'Exact value, e.g., 0.023'], ['95% CI lower', 'lo', 'Of r'], ['95% CI upper', 'hi', 'Of r']];
+    const typeOpts = (k) => mk([{ id: 'cont', label: 'Continuous' }, { id: 'disc', label: 'Discrete' }, { id: 'rank', label: 'Ranked' }], k);
+    return Object.assign(nav(STEPS), finish(writeup), T, {
+      x: s.x, y: s.y, xu: s.xu, yu: s.yu, setX: txt('x'), setY: txt('y'), setXu: txt('xu'), setYu: txt('yu'),
+      xOpts: typeOpts('xt'), yOpts: typeOpts('yt'),
+      h0Text: 'There is no significant relationship between ' + lx + ' and ' + ly + '.',
+      h1Opts: mk([{ id: 'ne', label: 'ρ ≠ 0 · any relationship', sub: 'Non-directional · two-tailed' }, { id: 'pos', label: 'ρ > 0 · positive', sub: 'More ' + lx + ' → higher ' + ly + ' · one-tailed' }, { id: 'neg', label: 'ρ < 0 · negative', sub: 'More ' + lx + ' → lower ' + ly + ' · one-tailed' }], 'h1', big),
+      h1Text: H1[s.h1],
+      alphaOpts, powerOpts, dropOpts, drop: s.drop, alpha: s.alpha,
+      rOpts: mk([{ id: '0.1', label: '0.1 weak' }, { id: '0.3', label: '0.3 moderate' }, { id: '0.5', label: '0.5 strong' }], 'rexp'),
+      nBase, nFinal: addDrop(nBase), tailTxt: two ? 'two-tailed' : 'one-tailed',
+      testName: NAMES[choice], testWhy: WHY[choice],
+      checks: mkChecks([{ label: 'Linear pattern', how: 'Scatter plot looks like a straight band', k: 'lin' }, { label: 'Both variables roughly normal', how: 'Shapiro-Wilk p > .05', k: 'norm' }, { label: 'No extreme outliers', how: 'Check the scatter plot', k: 'outl' }]),
+      showSwitch: rec !== choice, switchMsg, recName: NAMES[rec], doSwitch: () => set({ choice: rec }),
+      showNote: false, noteText: '',
+      visCap: isS ? 'Spearman ranks both variables and checks whether high ranks of ' + lx + ' go with high (or low) ranks of ' + ly + '.' : 'Each dot is one person. r tells how tightly the dots follow a straight line (−1 to +1) and in which direction.',
+      searchLinks: search(isS ? 'Spearman correlation' : 'Pearson correlation'),
+      resRows: res.map(([label, k, hint]) => ({ label, hint, v: V[k], on: setV(k) })),
+      plain, tTitle: 'Relationship Between ' + x + (s.xu ? ' (' + s.xu + ')' : '') + ' and ' + y + (s.yu ? ' (' + s.yu + ')' : ''), tNote, limits
+    });
+  }
+}
+
+__mount(Component);
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+</script>
+</body>
+</html>

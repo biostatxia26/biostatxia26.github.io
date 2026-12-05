@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioStat Guide – Descriptive / survey</title>
+<meta name="description" content="BioStat XIA — Biostatistics eXplanatory and Instructional Aide. Choose, run, interpret and write up the right statistics for your research design.">
+<meta name="theme-color" content="#12263A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:#F5F7F8}
+body{margin:0}
+a{color:#0F766E}a:hover{color:#115E59}
+.card{background:#FFFFFF;border:1px solid #D5DDE3;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13px;color:#4B5B6B;display:flex;flex-direction:column;gap:4px}
+.inp{font:inherit;font-size:14px;color:#12263A;border:1px solid #D5DDE3;border-radius:8px;padding:10px;min-height:44px;box-sizing:border-box;background:#FFFFFF;width:100%;min-width:0}
+.h{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2}
+.cap{font-size:12px;font-weight:700;color:#0F766E;letter-spacing:.04em}
+.tip{background:#FFF7ED;border-radius:10px;padding:10px 12px;font-size:13px;color:#7C2D12;line-height:1.45}
+.ok{background:#E6F2F1;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#134E4A}
+.big{background:#0F766E;color:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl"><div style="width: 100%; max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; box-sizing: border-box; background: #F5F7F8; font-family: Inter, sans-serif; color: #12263A; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #12263A; color: #FFFFFF; padding: 16px 0 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px; gap: 8px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">BioStat <span style="color: #5EEAD4">XIA</span></span>
+      <span style="font-size: 11px; background: #B45309; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; font-weight: 600">DESCRIPTIVE</span>
+    </div>
+    <span style="font-size: 12px; color: #CBD5E1; padding: 0 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stat job: {{ sessionTitle }}</span>
+    <div style="display: flex; gap: 6px; overflow-x: auto; padding: 0 20px">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6">
+        <button onClick="{{ c.go }}" style="{{ c.style }}">{{ c.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+    <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+      <h1 class="h">What are you describing?</h1>
+      <label class="lbl">Study population<input class="inp" value="{{ pop }}" onChange="{{ setPop }}"></label>
+      <label class="lbl">Variable<input class="inp" value="{{ varName }}" onChange="{{ setVar }}"></label>
+      <span class="lbl">What kind of data is it?</span>
+      <sc-for list="{{ modeOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><b style="font-size: 15px">{{ o.label }}</b><br><span style="font-size: 12px">{{ o.sub }}</span></button></sc-for>
+      <sc-if value="{{ isLik }}" hint-placeholder-val="{{ false }}"><label class="lbl">Survey statement<input class="inp" value="{{ item }}" onChange="{{ setItem }}"></label></sc-if>
+      <sc-if value="{{ isCont }}" hint-placeholder-val="{{ false }}"><label class="lbl">Unit of measurement<input class="inp" value="{{ unit }}" onChange="{{ setUnit }}" placeholder="e.g., years, kg, mmHg"></label></sc-if>
+      <div class="tip">Descriptive studies <b>describe</b>. They usually have no hypothesis to test, so this flow skips that step.</div>
+    </sc-if>
+    <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">How many respondents?</h1>
+      <span style="font-size: 13px; color: #4B5B6B">Cochran’s formula with finite population correction</span>
+      <label class="lbl">Population size (N)<input class="inp" inputmode="numeric" value="{{ N }}" onChange="{{ setN }}"></label>
+      <span class="lbl">Confidence level</span><div style="display: flex; gap: 6px"><sc-for list="{{ confOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <span class="lbl">Margin of error</span><div style="display: flex; gap: 6px"><sc-for list="{{ moeOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <label class="lbl">Expected proportion (%) · use 50 if unknown<input class="inp" inputmode="decimal" value="{{ pp }}" onChange="{{ setPp }}"></label>
+      <span class="lbl">Allowance for non-response</span><div style="display: flex; gap: 6px"><sc-for list="{{ dropOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <div class="big">
+        <span style="font-size: 13px; color: #CCFBF1">Minimum sample size</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">{{ nFinal }} respondents</span>
+        <span style="font-size: 13px; line-height: 1.4">n₀ = {{ n0 }} → {{ nFpc }} after correcting for N = {{ N }} → {{ nFinal }} with {{ drop }}% allowance</span>
+      </div>
+      <div class="tip"><b>Slovin’s formula</b> would give {{ slovin }}. It assumes 50% proportion and can’t change the confidence level, so Cochran’s is preferred.</div>
+    </sc-if>
+    <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; color: #4B5B6B">Use this</span>
+      <div style="background: #FFFFFF; border: 2px solid #0F766E; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+        <h1 class="h" style="font-size: 23px">{{ testName }}</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #334155">{{ testWhy }}</p>
+      </div>
+      <div class="card">
+        <b style="font-size: 14px">Assumption checklist</b>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="2">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 13px; line-height: 1.35; flex: 1">{{ c.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ c.how }}</span></span>
+            <div style="display: flex; background: #EEF2F5; border-radius: 999px; padding: 2px">
+              <button onClick="{{ c.pass }}" style="{{ c.passStyle }}">Pass</button>
+              <button onClick="{{ c.fail }}" style="{{ c.failStyle }}">Fail</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ showSwitch }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; line-height: 1.45; color: #7C2D12">{{ switchMsg }}</span>
+          <button onClick="{{ doSwitch }}" style="min-height: 44px; border-radius: 10px; border: 0; background: #B45309; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Go to {{ recName }} →</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showNote }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ noteText }}</div></sc-if>
+      <sc-if value="{{ isLik }}" hint-placeholder-val="{{ false }}">
+        <div class="card">
+          <b style="font-size: 14px">Verbal interpretation scale</b>
+          <sc-for list="{{ scale }}" as="x" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ x.r }}</span><b>{{ x.l }}</b></div></sc-for>
+        </div>
+      </sc-if>
+      <div class="card">
+        <b style="font-size: 14px">How to run it</b>
+        <span style="font-size: 12px; color: #4B5B6B">Opens a web search in your phone’s browser.</span>
+        <sc-for list="{{ searchLinks }}" as="l" hint-placeholder-count="3">
+          <a href="{{ l.href }}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D5DDE3; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600">{{ l.label }}<span aria-hidden="true">↗</span></a>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">Enter your data</h1>
+      <span style="font-size: 13px; color: #4B5B6B; line-height: 1.45">{{ entryHelp }}</span>
+      <sc-if value="{{ isProp }}" hint-placeholder-val="{{ true }}">
+        <div class="card">
+          <span class="cap">CATEGORIES AND COUNTS (f)</span>
+          <sc-for list="{{ catRows }}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; gap: 6px"><input class="inp" aria-label="Category name" value="{{ r.name }}" onChange="{{ r.onName }}"><input class="inp" inputmode="numeric" aria-label="Count" style="width: 90px; flex: none" value="{{ r.f }}" onChange="{{ r.onF }}"></div>
+          </sc-for>
+          <span style="font-size: 12px; color: #4B5B6B">Total: {{ total }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isLik }}" hint-placeholder-val="{{ false }}">      <div class="card">
+        <span class="cap">NUMBER OF RESPONDENTS PER OPTION</span>
+        <sc-for list="{{ likRows }}" as="r" hint-placeholder-count="4">
+          <label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><span style="flex: 1">{{ r.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ r.hint }}</span></span><input class="inp" inputmode="decimal" style="width: 110px; flex: none" value="{{ r.v }}" onChange="{{ r.on }}"></label>
+        </sc-for>
+      </div>
+        <span style="font-size: 12px; color: #4B5B6B">Total: {{ total }}</span>
+      </sc-if>
+      <sc-if value="{{ isCont }}" hint-placeholder-val="{{ false }}">      <div class="card">
+        <span class="cap">SUMMARY VALUES</span>
+        <sc-for list="{{ contRows }}" as="r" hint-placeholder-count="4">
+          <label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><span style="flex: 1">{{ r.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ r.hint }}</span></span><input class="inp" inputmode="decimal" style="width: 110px; flex: none" value="{{ r.v }}" onChange="{{ r.on }}"></label>
+        </sc-for>
+      </div>
+      </sc-if>
+    </sc-if>
+    <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">What your results mean</h1>
+      <div class="ok"><b>In plain words:</b> {{ plain }}</div>
+      <b style="font-size: 14px">Your results table</b>
+      <div class="card">
+        <span style="font-size: 12px; line-height: 1.4"><b>Table 1</b><br><i>{{ tTitle }}</i></span>
+        <div style="font-size: 12px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+          <div style="display: flex; border-top: 2px solid #12263A; border-bottom: 1px solid #12263A; font-weight: 600"><sc-for list="{{ tHead }}" as="h" hint-placeholder-count="5"><span style="{{ h.st }}">{{ h.t }}</span></sc-for></div>
+          <sc-for list="{{ tRows }}" as="r" hint-placeholder-count="3"><div style="{{ r.st }}"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5"><span style="{{ c.st }}">{{ c.t }}</span></sc-for></div></sc-for>
+        </div>
+        <span style="font-size: 11px; line-height: 1.45; color: #4B5B6B"><i>Note.</i> {{ tNote }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <b style="font-size: 14px">Write-up</b>
+        <div style="display: flex; background: #E2E8F0; border-radius: 999px; padding: 2px"><sc-for list="{{ fmtOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      </div>
+      <div class="card" style="font-size: 13px; line-height: 1.55; color: #1E293B; white-space: pre-line; user-select: text">{{ writeup }}</div>
+      <textarea readOnly="{{ true }}" ref="{{ taRef }}" aria-hidden="true" tabIndex="-1" value="{{ writeup }}" onChange="{{ noop }}" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0"></textarea>
+      <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: #7C2D12">
+        <b style="font-size: 14px">Limitations to mention</b>
+        <sc-for list="{{ limits }}" as="l" hint-placeholder-count="5"><span>• <b>{{ l.b }}</b> {{ l.t }}</span></sc-for>
+      </div>
+      <button onClick="{{ copy }}" style="min-height: 48px; background: #FFFFFF; color: #0F766E; border: 2px solid #0F766E; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">{{ copyLabel }}</button>
+      <sc-if value="{{ copyManual }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #7C2D12">Copying was blocked here. Press and hold the write-up text above, select it, then choose Copy.</span></sc-if>
+    </sc-if>
+  </div>
+  <div style="padding: 12px 20px 20px; display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ saveSession }}" style="{{ saveStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"></path><path d="M8 3v6h8V3"></path><path d="M8 21v-7h8v7"></path></svg>{{ saveLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ showDesigns }}" hint-placeholder-val="{{ true }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" style="display: flex; align-items: center; min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">← Designs</a>
+    </sc-if>
+    <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ back }}" style="min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">Back</button>
+    </sc-if>
+    <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ next }}" style="flex: 1; min-height: 52px; background: #0F766E; color: #FFFFFF; border: 0; border-radius: 12px; font: inherit; font-weight: 600; font-size: 16px">{{ nextLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" aria-label="Home" style="display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 14px; background: #12263A; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>Home</a>
+      <a href="Main.dc.html" onClick="{{ goNew }}" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; background: #0F766E; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">New analysis</a>
+    </sc-if>
+  </div>
+</div></template>
+<noscript>BioStat XIA needs JavaScript turned on.</noscript>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  copyText(text) {
+    text = String(text);
+    const ok = () => this.setState({ copied: 'ok' });
+    const fallback = () => {
+      try { const t = this.ta; t.focus(); t.select(); t.setSelectionRange(0, t.value.length); this.setState({ copied: document.execCommand('copy') ? 'ok' : 'manual' }); }
+      catch (e) { this.setState({ copied: 'manual' }); }
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback(); } catch (e) { fallback(); }
+  }
+  docHtml(r) {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const td = 'style="padding:4pt 6pt;border-bottom:1px solid #999"';
+    const head = (r.tHead || []).map((h) => '<th ' + td + ' align="left">' + esc(h.t) + '</th>').join('');
+    const rows = (r.tRows || []).map((row) => '<tr>' + row.cells.map((c) => '<td ' + td + '>' + esc(c.t) + '</td>').join('') + '</tr>').join('');
+    const lim = (r.limits || []).map((l) => '<li><b>' + esc(l.b) + '</b> ' + esc(l.t) + '</li>').join('');
+    return '<html><head><meta charset="utf-8"><title>' + esc(r.sessionTitle) + '</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:12pt">'
+      + '<h1 style="font-size:16pt">' + esc(r.sessionTitle) + '</h1><p style="color:#555">' + esc(this.designLabel) + (r.histTest || r.testName ? ' · ' + esc(r.histTest || r.testName) : '') + ' · ' + new Date().toLocaleDateString('en-PH') + '</p>'
+      + '<p><b>Table 1</b><br><i>' + esc(r.tTitle) + '</i></p><table style="border-collapse:collapse;border-top:2px solid #000;border-bottom:2px solid #000">' + '<tr>' + head + '</tr>' + rows + '</table>'
+      + '<p style="font-size:10pt"><i>Note.</i> ' + esc(r.tNote) + '</p>'
+      + '<h2 style="font-size:13pt">Write-up</h2>' + String(r.writeup).split('\n\n').map((p) => '<p>' + esc(p) + '</p>').join('')
+      + '<h2 style="font-size:13pt">In plain words</h2><p>' + esc(r.plain) + '</p>'
+      + '<h2 style="font-size:13pt">Limitations</h2><ul>' + lim + '</ul></body></html>';
+  }
+  exportDoc(e) {
+    try {
+      const r = this.renderVals();
+      const blob = new Blob(['\ufeff' + this.docHtml(r)], { type: 'application/msword' });
+      e.currentTarget.href = URL.createObjectURL(blob);
+    } catch (err) { if (e && e.preventDefault) e.preventDefault(); }
+  }
+  componentDidMount() {
+    try {
+      const upd = {};
+      const ss = JSON.parse(localStorage.getItem('xia_session') || 'null');
+      if (ss) upd.session = ss;
+      const pr = JSON.parse(localStorage.getItem('xia_preset') || 'null');
+      if (pr && pr.flow === this.flowName) {
+        Object.assign(upd, pr.state || {});
+        if (pr.state && pr.state.v) upd.v = { ...this.state.v, ...pr.state.v };
+        localStorage.removeItem('xia_preset');
+      }
+      if (Object.keys(upd).length) this.setState(upd);
+    } catch (e) {}
+  }
+  saveHist() {
+    try {
+      const r = this.renderVals(), ss = this.state.session || {};
+      const data = { ...this.state };
+      ['session', 'copied', 'saved'].forEach((k) => delete data[k]);
+      data.step = this.firstStep || 0;
+      const entry = { id: ss.id || Date.now(), title: ss.title || 'Untitled analysis', design: this.designLabel, test: r.histTest || r.testName || '', date: new Date().toISOString(), plain: r.plain, writeup: r.writeup, flow: this.flowName, data };
+      const h = JSON.parse(localStorage.getItem('xia_history') || '[]').filter((x) => x.id !== entry.id);
+      h.unshift(entry);
+      localStorage.setItem('xia_history', JSON.stringify(h.slice(0, 20)));
+    } catch (e) {}
+    this.setState({ saved: true });
+  }
+  constructor(p) {
+    super(p);
+    this.flowName = 'Descriptive'; this.designLabel = 'Descriptive / survey';
+    this.state = { step: 0, pop: 'Barangay health workers', varName: 'Blood pressure category', item: 'I am confident in measuring blood pressure', unit: 'years', mode: 'prop',
+      N: '1200', conf: '95', moe: '5', pp: '50', drop: '10', rand: true, big: true, equal: true, sym: true, choice: 'a', fmt: 'thesis', copied: false,
+      v: { c1: 'Normal', f1: '150', c2: 'Elevated', f2: '80', c3: 'Hypertensive', f3: '62', l5: '98', l4: '120', l3: '40', l2: '24', l1: '10',
+           n: '292', m: '42.6', sd: '9.8', min: '23', max: '64', md: '41', q1: '35', q3: '50' } };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const opt = (on) => 'flex: 1; min-height: 44px; border-radius: 10px; font: inherit; font-size: 12px; padding: 4px 6px; text-align: center; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A; font-weight: 600;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const big = (on) => 'text-align: left; width: 100%; border-radius: 12px; padding: 10px 14px; font: inherit; min-height: 44px; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const pill = (on) => 'min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; ' + (on ? 'background: #12263A; color: #FFFFFF;' : 'background: transparent; color: #12263A;');
+    const mk = (list, key, sty) => list.map((o) => ({ ...o, style: (sty || opt)(s[key] === o.id), pick: () => set({ [key]: o.id }) }));
+    const txt = (k) => (e) => set({ [k]: e.target.value });
+    const V = s.v;
+    const setV = (k) => (e) => { const val = e.target.value; this.setState((st) => ({ v: { ...st.v, [k]: val } })); };
+    const num = (k) => parseFloat(V[k]);
+    const p3 = (x) => (isNaN(x) ? '= ?' : (x < 0.001 ? '< .001' : '= ' + x.toFixed(3).replace(/^0/, '')));
+    const pPh = (x) => (isNaN(x) ? 'of ?' : (x < 0.001 ? 'less than .001' : 'of ' + x.toFixed(3).replace(/^0/, '')));
+    const pCell = (x) => (isNaN(x) ? '?' : (x < 0.001 ? '<.001' : x.toFixed(3).replace(/^0/, '')));
+    const r2 = (x) => (isNaN(x) ? '?' : (Math.round(x * 100) / 100).toFixed(2));
+    const r1 = (x) => (isNaN(x) ? '?' : (Math.round(x * 10) / 10).toFixed(1));
+    const lc = (x) => (x ? x.charAt(0).toLowerCase() + x.slice(1) : '');
+    const cs = 'min-height: 36px; min-width: 52px; padding: 0 10px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; ';
+    const passOn = cs + 'background: #0F766E; color: #FFFFFF;', failOn = cs + 'background: #B45309; color: #FFFFFF;', offS = cs + 'background: transparent; color: #12263A; font-weight: 400;';
+    const mkChecks = (list) => list.map((c) => ({ ...c, passStyle: s[c.k] ? passOn : offS, failStyle: s[c.k] ? offS : failOn, pass: () => set({ [c.k]: true }), fail: () => set({ [c.k]: false }) }));
+    const search = (name) => ['jamovi', 'SPSS', 'Excel'].map((sw) => ({ label: 'How to do it in ' + sw, href: 'https://www.google.com/search?q=' + encodeURIComponent('how to do ' + name + ' in ' + sw) }));
+    const alphaNum = s.alpha === '.01' ? 0.01 : 0.05;
+    const zA = (two) => (two ? (alphaNum === 0.05 ? 1.96 : 2.576) : (alphaNum === 0.05 ? 1.645 : 2.326));
+    const zB = s.power === '.90' ? 1.2816 : 0.8416;
+    const erf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+    const fmtOpts = mk([{ id: 'thesis', label: 'Thesis' }, { id: 'apa', label: 'APA' }], 'fmt', pill);
+    const alphaOpts = mk([{ id: '.05', label: 'α = .05' }, { id: '.01', label: 'α = .01' }], 'alpha');
+    const powerOpts = mk([{ id: '.80', label: '80%' }, { id: '.90', label: '90%' }], 'power');
+    const dropOpts = mk([{ id: '0', label: 'None' }, { id: '10', label: '10%' }, { id: '20', label: '20%' }], 'drop');
+    const addDrop = (n) => Math.ceil(n / (1 - parseInt(s.drop, 10) / 100));
+    const tbl = (head, rows) => {
+      const st = (i) => 'padding: 6px 3px; ' + (i === 0 ? 'flex: 1.7; text-align: left;' : 'flex: 1; text-align: right;');
+      return {
+        tHead: head.map((t, i) => ({ t, st: st(i) })),
+        tRows: rows.map((cells, ri) => ({ st: 'display: flex;' + (ri === rows.length - 1 ? ' border-bottom: 2px solid #12263A;' : ''), cells: cells.map((t, i) => ({ t: String(t), st: st(i) })) }))
+      };
+    };
+    const nav = (STEPS) => {
+      this._last = STEPS.length - 1;
+      const flag = (v) => () => { try { localStorage.setItem('xia_goto', v); } catch (e) {} };
+      const r = {
+        stepNo: s.step + 1,
+        sessionTitle: (s.session && s.session.title) || 'Untitled analysis',
+        chips: STEPS.map((n, i) => ({ label: (i + 1) + '. ' + n, go: () => set({ step: i, copied: false, saved: false }), style: 'flex-shrink: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 12px; border: 0; ' + (i === s.step ? 'background: #5EEAD4; color: #12263A; font-weight: 700;' : 'background: #1E3A52; color: #CBD5E1;') })),
+        showDesigns: s.step === 0, isLast: s.step === STEPS.length - 1, notLast: s.step < STEPS.length - 1,
+        goDesign: flag('design'), goNew: flag('title'),
+        saveSession: () => this.saveHist(),
+        saveLabel: s.saved ? 'Saved to History · tap to update' : 'Save session',
+        saveStyle: 'flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 700; ' + (s.saved ? 'background: #E6F2F1; color: #134E4A; border: 2px solid #0F766E;' : 'background: #B45309; color: #FFFFFF; border: 0;'),
+        canBack: s.step > 0,
+        back: () => set({ step: Math.max(0, s.step - 1), copied: false, saved: false }),
+        next: () => set({ step: s.step < STEPS.length - 1 ? s.step + 1 : 0, copied: false, saved: false }),
+        nextLabel: s.step < STEPS.length - 1 ? 'Next: ' + STEPS[s.step + 1] : 'Start a new analysis'
+      };
+      STEPS.forEach((_, i) => { r['s' + i] = s.step === i; });
+      return r;
+    };
+    const finish = (writeup) => ({ fmtOpts, writeup, wuRows: Math.max(4, Math.ceil(String(writeup).length / 44) + 1), taRef: (el) => { this.ta = el; }, noop: () => {},
+      copy: () => this.copyText(writeup), copyLabel: s.copied === 'ok' ? 'Copied ✓' : 'Copy text', copyManual: s.copied === 'manual',
+      docName: (((s.session && s.session.title) || 'BioStat XIA analysis').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'analysis') + '.doc',
+      exportDoc: (e) => this.exportDoc(e) });
+
+    const STEPS = ['Variable', 'Sample size', 'Statistic', 'Data', 'Write-up'];
+    const mode = s.mode, isProp = mode === 'prop', isLik = mode === 'lik', isCont = mode === 'cont';
+    const pop = s.pop || 'the respondents', vn = s.varName || 'the variable', u = s.unit ? ' ' + s.unit : '';
+    const z = s.conf === '99' ? 2.576 : 1.96;
+    // sample size
+    const e = parseInt(s.moe, 10) / 100, pr = Math.min(Math.max(parseFloat(s.pp) / 100, 0.01), 0.99), N = parseInt(s.N, 10);
+    const n0 = z * z * pr * (1 - pr) / (e * e);
+    const nFpc = N > 0 ? Math.ceil(n0 / (1 + (n0 - 1) / N)) : Math.ceil(n0);
+    const slovin = N > 0 ? Math.ceil(N / (1 + N * e * e)) : '—';
+    // statistic choice
+    const failKey = isProp ? 'big' : (isLik ? 'equal' : 'sym');
+    const rec = s[failKey] ? 'a' : 'b', choice = s.choice;
+    const NAMES = {
+      prop: { a: 'Frequency & percentage (95% CI)', b: 'Frequency & percentage (Wilson 95% CI)' },
+      lik: { a: 'Weighted mean & SD', b: 'Median & mode' },
+      cont: { a: 'Mean & standard deviation', b: 'Median & interquartile range' }
+    }[mode];
+    const WHY = {
+      prop: { a: 'Shows how many and what percent of ' + lc(pop) + ' fall in each category of ' + lc(vn) + '.', b: 'Same counts and percents, with a confidence interval that stays accurate for small counts.' },
+      lik: { a: 'Averages the 1–5 responses and reads the mean against a verbal interpretation scale.', b: 'Treats responses as ordered categories: reports the middle and most common answer.' },
+      cont: { a: 'Describes the typical value and spread of ' + lc(vn) + '.', b: 'Describes the typical value and spread without being pulled by skew or outliers.' }
+    }[mode];
+    const CHECKS = {
+      prop: [{ label: 'Probability (random) sampling', how: 'Needed to generalize to the population', k: 'rand' }, { label: 'At least 10 in each category', how: 'For the usual 95% CI to be accurate', k: 'big' }],
+      lik: [{ label: 'Probability (random) sampling', how: 'Needed to generalize to the population', k: 'rand' }, { label: 'Options treated as equally spaced', how: '1–5 steps assumed equal (interval)', k: 'equal' }],
+      cont: [{ label: 'Probability (random) sampling', how: 'Needed to generalize to the population', k: 'rand' }, { label: 'Roughly symmetric, no extreme outliers', how: 'Check a histogram or boxplot', k: 'sym' }]
+    }[mode];
+    const switchMsg = rec === 'b' ? (isProp ? 'Some categories have fewer than 10. The usual CI is unreliable here.' : isLik ? 'If you treat Likert options as ordered categories only, a mean is not appropriate.' : 'Skewed data or outliers make the mean misleading.') : 'The check now passes, so the standard statistic is appropriate.';
+    const scale = [{ r: '4.21 – 5.00', l: 'Strongly agree' }, { r: '3.41 – 4.20', l: 'Agree' }, { r: '2.61 – 3.40', l: 'Neutral' }, { r: '1.81 – 2.60', l: 'Disagree' }, { r: '1.00 – 1.80', l: 'Strongly disagree' }];
+    const interp = (m) => (m >= 4.21 ? 'Strongly agree' : m >= 3.41 ? 'Agree' : m >= 2.61 ? 'Neutral' : m >= 1.81 ? 'Disagree' : 'Strongly disagree');
+    const LIKL = { 5: 'Strongly agree', 4: 'Agree', 3: 'Neutral', 2: 'Disagree', 1: 'Strongly disagree' };
+    // computations
+    let total = 0, plain = '', writeup = '', T = { tHead: [], tRows: [] }, tTitle = '', tNote = '';
+    const limits = [{ b: 'Describes, does not explain.', t: 'It shows what ' + lc(pop) + ' are like, not why, and not what causes it.' }];
+    if (!s.rand) limits.push({ b: 'Non-random sample.', t: 'Results describe only your respondents and cannot be generalized to all ' + lc(pop) + '.' });
+    limits.push({ b: 'One point in time.', t: 'The data show the situation only when they were collected.' });
+    if (isProp) {
+      const cats = [1, 2, 3].map((i) => ({ name: V['c' + i], f: parseFloat(V['f' + i]) || 0 }));
+      total = cats.reduce((a, c) => a + c.f, 0);
+      const ci = (f) => { const ph = f / total; if (choice === 'b') { const den = 1 + z * z / total, c = ph + z * z / (2 * total), m = z * Math.sqrt(ph * (1 - ph) / total + z * z / (4 * total * total)); return [(c - m) / den, (c + m) / den]; } const m = z * Math.sqrt(ph * (1 - ph) / total); return [Math.max(0, ph - m), Math.min(1, ph + m)]; };
+      const rows = cats.map((c) => { const [lo, hi] = ci(c.f); return [c.name, c.f, r1(c.f / total * 100), r1(lo * 100) + '–' + r1(hi * 100)]; });
+      rows.push(['Total', total, '100.0', '']);
+      T = tbl(['Category', 'f', '%', s.conf + '% CI'], rows);
+      const sorted = cats.slice().sort((a, b) => b.f - a.f);
+      const pct = (c) => r1(c.f / total * 100) + '%';
+      const [lo, hi] = ci(sorted[0].f);
+      tTitle = 'Distribution of ' + pop + ' According to ' + vn;
+      tNote = 'N = ' + total + '. CI = ' + (choice === 'b' ? 'Wilson' : 'Wald') + ' confidence interval for each percentage.';
+      plain = 'Most ' + lc(pop) + ' were ' + lc(sorted[0].name) + ' (' + pct(sorted[0]) + '). The smallest group was ' + lc(sorted[2].name) + ' (' + pct(sorted[2]) + ').';
+      writeup = s.fmt === 'thesis'
+        ? 'Table 1 presents the distribution of the ' + total + ' ' + lc(pop) + ' according to ' + lc(vn) + '. Most of the respondents were ' + lc(sorted[0].name) + ' (f = ' + sorted[0].f + ', ' + pct(sorted[0]) + '; ' + s.conf + '% CI: ' + r1(lo * 100) + '% to ' + r1(hi * 100) + '%), followed by ' + lc(sorted[1].name) + ' (f = ' + sorted[1].f + ', ' + pct(sorted[1]) + '), while ' + lc(sorted[2].name) + ' accounted for the smallest share (f = ' + sorted[2].f + ', ' + pct(sorted[2]) + '). This means that ' + lc(sorted[0].name) + ' was the most common ' + lc(vn) + ' among the respondents.'
+        : 'Of the ' + total + ' ' + lc(pop) + ', ' + sorted[0].f + ' (' + pct(sorted[0]) + ', ' + s.conf + '% CI [' + r1(lo * 100) + ', ' + r1(hi * 100) + ']) were ' + lc(sorted[0].name) + ', ' + sorted[1].f + ' (' + pct(sorted[1]) + ') were ' + lc(sorted[1].name) + ', and ' + sorted[2].f + ' (' + pct(sorted[2]) + ') were ' + lc(sorted[2].name) + '.';
+      limits.push({ b: 'Percentages hide small numbers.', t: 'Always report f alongside %, especially for small categories.' });
+    }
+    if (isLik) {
+      const fs = [5, 4, 3, 2, 1].map((w) => ({ w, f: parseFloat(V['l' + w]) || 0 }));
+      total = fs.reduce((a, x) => a + x.f, 0);
+      const wm = fs.reduce((a, x) => a + x.w * x.f, 0) / total;
+      const sd = Math.sqrt(fs.reduce((a, x) => a + x.f * Math.pow(x.w - wm, 2), 0) / (total - 1));
+      let cum = 0, med = 1; for (const x of fs.slice().reverse()) { cum += x.f; if (cum >= total / 2) { med = x.w; break; } }
+      const modeX = fs.slice().sort((a, b) => b.f - a.f)[0];
+      T = tbl(['Response', 'Weight', 'f', '%'], fs.map((x) => [LIKL[x.w], x.w, x.f, r1(x.f / total * 100)]).concat([['Total', '', total, '100.0']]));
+      tTitle = 'Responses of ' + pop + ' on “' + s.item + '”';
+      tNote = choice === 'a' ? 'Weighted mean = ' + r2(wm) + ', SD = ' + r2(sd) + '; verbal interpretation: ' + interp(wm) + '.' : 'Median = ' + LIKL[med] + '; mode = ' + LIKL[modeX.w] + ' (f = ' + modeX.f + ').';
+      plain = choice === 'a' ? 'On average, ' + lc(pop) + ' ' + (wm >= 3.41 ? 'agree' : wm >= 2.61 ? 'are neutral about' : 'disagree') + ' that “' + s.item + '” (weighted mean = ' + r2(wm) + ', ' + interp(wm) + ').' : 'The typical answer was “' + LIKL[med] + '”, and the most common was “' + LIKL[modeX.w] + '”.';
+      writeup = s.fmt === 'thesis'
+        ? (choice === 'a' ? 'Table 1 shows that the respondents obtained a weighted mean of ' + r2(wm) + ' (SD = ' + r2(sd) + ') on the statement “' + s.item + '”, which is interpreted as “' + interp(wm) + '.” Most of the respondents answered “' + LIKL[modeX.w] + '” (f = ' + modeX.f + ', ' + r1(modeX.f / total * 100) + '%). This means that the ' + lc(pop) + ' generally ' + (wm >= 3.41 ? 'agree' : wm >= 2.61 ? 'are undecided' : 'disagree') + ' with the statement.' : 'Table 1 shows that the median response of the ' + lc(pop) + ' to the statement “' + s.item + '” was “' + LIKL[med] + ',” and the most frequent response was “' + LIKL[modeX.w] + '” (f = ' + modeX.f + ', ' + r1(modeX.f / total * 100) + '%).')
+        : (choice === 'a' ? 'Respondents (N = ' + total + ') rated “' + s.item + '” at M = ' + r2(wm) + ', SD = ' + r2(sd) + ' on a 5-point scale (' + interp(wm) + ').' : 'Respondents (N = ' + total + ') gave a median rating of “' + LIKL[med] + '” to “' + s.item + '”.');
+      limits.push({ b: 'Self-report bias.', t: 'Respondents may answer in a socially desirable way.' });
+      if (choice === 'a') limits.push({ b: 'Mean of ordinal data.', t: 'Using a mean assumes the 1–5 steps are equal; some statisticians prefer the median.' });
+    }
+    if (isCont) {
+      total = parseFloat(V.n);
+      if (choice === 'a') {
+        T = tbl(['Statistic', 'Value'], [['n', V.n], ['Mean', V.m], ['SD', V.sd], ['Minimum', V.min], ['Maximum', V.max]]);
+        plain = 'The average ' + lc(vn) + ' of ' + lc(pop) + ' was ' + V.m + u + '; most were within ' + V.sd + u + ' of that (range ' + V.min + '–' + V.max + u + ').';
+        writeup = s.fmt === 'thesis' ? 'Table 1 shows that the ' + V.n + ' ' + lc(pop) + ' had a mean ' + lc(vn) + ' of ' + V.m + u + ' (SD = ' + V.sd + '), ranging from ' + V.min + ' to ' + V.max + u + '.' : 'The ' + lc(pop) + ' (n = ' + V.n + ') had a mean ' + lc(vn) + ' of ' + V.m + u + ' (SD = ' + V.sd + ', range ' + V.min + '–' + V.max + ').';
+      } else {
+        const iqr = r1(parseFloat(V.q3) - parseFloat(V.q1));
+        T = tbl(['Statistic', 'Value'], [['n', V.n], ['Median', V.md], ['Q1 – Q3', V.q1 + ' – ' + V.q3], ['IQR', iqr], ['Min – Max', V.min + ' – ' + V.max]]);
+        plain = 'The median ' + lc(vn) + ' of ' + lc(pop) + ' was ' + V.md + u + '; the middle half ranged from ' + V.q1 + ' to ' + V.q3 + u + '.';
+        writeup = s.fmt === 'thesis' ? 'Table 1 shows that the median ' + lc(vn) + ' of the ' + V.n + ' ' + lc(pop) + ' was ' + V.md + u + ' (IQR = ' + iqr + '; Q1 = ' + V.q1 + ', Q3 = ' + V.q3 + '), ranging from ' + V.min + ' to ' + V.max + u + '.' : 'The ' + lc(pop) + ' (n = ' + V.n + ') had a median ' + lc(vn) + ' of ' + V.md + u + ' (IQR = ' + iqr + ').';
+      }
+      tTitle = 'Descriptive Statistics of ' + vn + (s.unit ? ' (' + s.unit + ')' : '') + ' of ' + pop;
+      tNote = choice === 'a' ? 'Mean and SD are appropriate because the data are roughly symmetric.' : 'Median and IQR are reported because the data are skewed or have outliers.';
+      limits.push({ b: 'Measurement error.', t: 'Results depend on how accurately ' + lc(vn) + ' was measured.' });
+    }
+    const fieldsOf = (defs) => defs.map(([label, k, hint]) => ({ label, hint, v: V[k], on: setV(k) }));
+    return Object.assign(nav(STEPS), finish(writeup), T, {
+      pop: s.pop, varName: s.varName, item: s.item, unit: s.unit, N: s.N, pp: s.pp,
+      setPop: txt('pop'), setVar: txt('varName'), setItem: txt('item'), setUnit: txt('unit'), setN: txt('N'), setPp: txt('pp'),
+      modeOpts: mk([
+        { id: 'prop', label: 'Categories', sub: 'Yes/no or groups → frequency & percentage' },
+        { id: 'lik', label: 'Likert scale (1–5)', sub: 'Agreement ratings → weighted mean & interpretation' },
+        { id: 'cont', label: 'Measured number', sub: 'Age, BP, score → mean & SD' }
+      ], 'mode', big).map((o) => ({ ...o, pick: () => set({ mode: o.id, choice: 'a', varName: { prop: 'Blood pressure category', lik: 'Confidence in measuring BP', cont: 'Age' }[o.id] }) })),
+      isProp, isLik, isCont,
+      confOpts: mk([{ id: '95', label: '95%' }, { id: '99', label: '99%' }], 'conf'),
+      moeOpts: mk([{ id: '3', label: '±3%' }, { id: '5', label: '±5%' }, { id: '10', label: '±10%' }], 'moe'),
+      dropOpts, drop: s.drop, n0: Math.ceil(n0), nFpc, nFinal: addDrop(nFpc), slovin,
+      testName: NAMES[choice], testWhy: WHY[choice], checks: mkChecks(CHECKS),
+      showSwitch: rec !== choice, switchMsg, recName: NAMES[rec], doSwitch: () => set({ choice: rec }),
+      showNote: !s.rand, noteText: 'Non-random sample: you can still describe your respondents, but don’t generalize. This is added to your limitations.',
+      scale, searchLinks: search(NAMES[choice].toLowerCase()),
+      entryHelp: isProp ? 'Type each category and how many respondents fall in it. Percentages and CIs are computed for you.' : isLik ? 'Count how many chose each option. The weighted mean, SD and interpretation are computed for you.' : 'Copy these from your descriptive statistics output.',
+      catRows: [1, 2, 3].map((i) => ({ name: V['c' + i], f: V['f' + i], onName: setV('c' + i), onF: setV('f' + i) })),
+      likRows: fieldsOf([['Strongly agree (5)', 'l5', ''], ['Agree (4)', 'l4', ''], ['Neutral (3)', 'l3', ''], ['Disagree (2)', 'l2', ''], ['Strongly disagree (1)', 'l1', '']]),
+      contRows: fieldsOf(choice === 'a' ? [['n', 'n', 'Number of respondents'], ['Mean', 'm', s.unit], ['SD', 'sd', 'Standard deviation'], ['Minimum', 'min', s.unit], ['Maximum', 'max', s.unit]] : [['n', 'n', 'Number of respondents'], ['Median', 'md', s.unit], ['Q1', 'q1', '25th percentile'], ['Q3', 'q3', '75th percentile'], ['Minimum', 'min', s.unit], ['Maximum', 'max', s.unit]]),
+      total, plain, tTitle, tNote, limits
+    });
+  }
+}
+
+__mount(Component);
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+</script>
+</body>
+</html>

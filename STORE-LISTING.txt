@@ -1,0 +1,32 @@
+APP NAME
+BioStat XIA
+
+SHORT DESCRIPTION (max 80 characters)
+Choose, run and write up the right biostatistics test for your research design.
+
+FULL DESCRIPTION
+BioStat XIA — Biostatistics eXplanatory and Instructional Aide — guides you from research design to a ready-to-edit results table and write-up.
+
+• Start from your research design: descriptive, correlational, comparative, experimental, cohort/case-control/cross-sectional, or diagnostic accuracy and instrument validation.
+• Name your variables, groups and units once; they carry through every step.
+• State your hypotheses with one tap (two-tailed or directional).
+• Compute your sample size: Cochran, power analysis, Buderer, events per variable, Schoenfeld and more.
+• Check assumptions with a simple Pass/Fail checklist. If one fails, the app takes you to the right alternative test.
+• Enter your results and get a plain-language explanation, a formatted results table, and a thesis-style or APA write-up you can copy.
+• See the limitations to mention for every analysis.
+• Choose from 55 statistics A–Z: t-tests, ANOVA with post hoc tests, chi-square, correlation, linear and logistic regression, Mann-Whitney, Kruskal-Wallis, Wilcoxon, Friedman, Kaplan-Meier, Cox regression, sensitivity and specificity, ROC, kappa, Cronbach's alpha, ICC and more.
+• Save up to 20 analyses in History and reopen them to edit.
+• Works offline. No account, no ads, no tracking — your data stays on your phone.
+
+Made with Filipino students in mind. Mabuhay ang Kabataang Pilipino!
+
+For educational use. Always verify results with statistical software and consult your adviser or a statistician.
+
+CATEGORY
+Education
+
+CONTACT EMAIL
+biostatxia26@gmail.com
+
+PRIVACY POLICY
+https://YOUR-USERNAME.github.io/privacy.html

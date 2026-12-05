@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioStat Guide – Experimental / quasi-experimental</title>
+<meta name="description" content="BioStat XIA — Biostatistics eXplanatory and Instructional Aide. Choose, run, interpret and write up the right statistics for your research design.">
+<meta name="theme-color" content="#12263A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:#F5F7F8}
+body{margin:0}
+a{color:#0F766E}a:hover{color:#115E59}
+.card{background:#FFFFFF;border:1px solid #D5DDE3;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13px;color:#4B5B6B;display:flex;flex-direction:column;gap:4px}
+.inp{font:inherit;font-size:14px;color:#12263A;border:1px solid #D5DDE3;border-radius:8px;padding:10px;min-height:44px;box-sizing:border-box;background:#FFFFFF;width:100%;min-width:0}
+.h{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2}
+.cap{font-size:12px;font-weight:700;color:#0F766E;letter-spacing:.04em}
+.tip{background:#FFF7ED;border-radius:10px;padding:10px 12px;font-size:13px;color:#7C2D12;line-height:1.45}
+.ok{background:#E6F2F1;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#134E4A}
+.big{background:#0F766E;color:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl"><div style="width: 100%; max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; box-sizing: border-box; background: #F5F7F8; font-family: Inter, sans-serif; color: #12263A; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #12263A; color: #FFFFFF; padding: 16px 0 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px; gap: 8px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">BioStat <span style="color: #5EEAD4">XIA</span></span>
+      <span style="font-size: 11px; background: #B45309; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; font-weight: 600">EXPERIMENTAL</span>
+    </div>
+    <span style="font-size: 12px; color: #CBD5E1; padding: 0 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stat job: {{ sessionTitle }}</span>
+    <div style="display: flex; gap: 6px; overflow-x: auto; padding: 0 20px">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6">
+        <button onClick="{{ c.go }}" style="{{ c.style }}">{{ c.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+    <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+      <h1 class="h">Set up your experiment</h1>
+      <span class="lbl">Which design?</span>
+      <sc-for list="{{ subOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}"><b style="font-size: 15px">{{ o.label }}</b><br><span style="font-size: 12px">{{ o.sub }}</span></button></sc-for>
+      <label class="lbl">Intervention<input class="inp" value="{{ intv }}" onChange="{{ setIntv }}"></label>
+      <div style="display: flex; gap: 8px">
+        <label class="lbl" style="flex: 1">Group receiving it<input class="inp" value="{{ ge }}" onChange="{{ setGe }}"></label>
+        <sc-if value="{{ hasCtrl }}" hint-placeholder-val="{{ true }}"><label class="lbl" style="flex: 1">Comparison group<input class="inp" value="{{ gc }}" onChange="{{ setGc }}"></label></sc-if>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <label class="lbl" style="flex: 2">Outcome (measured pre and post)<input class="inp" value="{{ out }}" onChange="{{ setOut }}"></label>
+        <label class="lbl" style="flex: 1">Unit<input class="inp" value="{{ unit }}" onChange="{{ setUnit }}"></label>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">State your hypotheses</h1>
+      <div class="card">
+        <span class="cap">1 · WITHIN THE {{ geU }} GROUP (PRE vs POST)</span>
+        <span style="font-size: 13px; line-height: 1.45"><b>H₀:</b> {{ h0a }}</span>
+        <div style="display: flex; gap: 6px"><sc-for list="{{ h1aOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+        <span style="font-size: 13px; line-height: 1.45; color: #134E4A"><b>H₁:</b> {{ h1a }}</span>
+      </div>
+      <sc-if value="{{ hasCtrl }}" hint-placeholder-val="{{ true }}">
+        <div class="card">
+          <span class="cap">2 · BETWEEN GROUPS (POSTTEST)</span>
+          <span style="font-size: 13px; line-height: 1.45"><b>H₀:</b> {{ h0b }}</span>
+          <div style="display: flex; gap: 6px"><sc-for list="{{ h1bOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+          <span style="font-size: 13px; line-height: 1.45; color: #134E4A"><b>H₁:</b> {{ h1b }}</span>
+        </div>
+      </sc-if>
+    </sc-if>
+    <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">How many participants?</h1>
+      <span class="lbl">Level of significance</span><div style="display: flex; gap: 6px"><sc-for list="{{ alphaOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <span class="lbl">Power</span><div style="display: flex; gap: 6px"><sc-for list="{{ powerOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <span class="lbl">Expected effect of the intervention (d)</span><div style="display: flex; gap: 6px"><sc-for list="{{ esOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <span class="lbl">Allowance for dropouts</span><div style="display: flex; gap: 6px"><sc-for list="{{ dropOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <div class="big">
+        <span style="font-size: 13px; color: #CCFBF1">Minimum sample size ({{ tailTxt }})</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">{{ nShow }}</span>
+        <span style="font-size: 13px; line-height: 1.4">{{ nNote }}</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+      <span class="cap">TEST 1 · PRE vs POST (SAME PEOPLE)</span>
+      <div style="background: #FFFFFF; border: 2px solid #0F766E; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+        <h1 class="h" style="font-size: 23px">{{ wTestName }}</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #334155">{{ wTestWhy }}</p>
+      </div>
+      <div class="card">
+        <b style="font-size: 14px">Assumption checklist</b>
+        <sc-for list="{{ wChecks }}" as="c" hint-placeholder-count="2">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 13px; line-height: 1.35; flex: 1">{{ c.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ c.how }}</span></span>
+            <div style="display: flex; background: #EEF2F5; border-radius: 999px; padding: 2px">
+              <button onClick="{{ c.pass }}" style="{{ c.passStyle }}">Pass</button>
+              <button onClick="{{ c.fail }}" style="{{ c.failStyle }}">Fail</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ wShowSwitch }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; line-height: 1.45; color: #7C2D12">{{ wSwitchMsg }}</span>
+          <button onClick="{{ wDoSwitch }}" style="min-height: 44px; border-radius: 10px; border: 0; background: #B45309; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Go to {{ wRecName }} →</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ wShowNote }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ wNoteText }}</div></sc-if>
+      <sc-if value="{{ hasCtrl }}" hint-placeholder-val="{{ true }}">
+      <span class="cap">TEST 2 · BETWEEN GROUPS</span>
+      <div style="background: #FFFFFF; border: 2px solid #0F766E; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+        <h1 class="h" style="font-size: 23px">{{ bTestName }}</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #334155">{{ bTestWhy }}</p>
+      </div>
+      <div class="card">
+        <b style="font-size: 14px">Assumption checklist</b>
+        <sc-for list="{{ bChecks }}" as="c" hint-placeholder-count="2">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 13px; line-height: 1.35; flex: 1">{{ c.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ c.how }}</span></span>
+            <div style="display: flex; background: #EEF2F5; border-radius: 999px; padding: 2px">
+              <button onClick="{{ c.pass }}" style="{{ c.passStyle }}">Pass</button>
+              <button onClick="{{ c.fail }}" style="{{ c.failStyle }}">Fail</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ bShowSwitch }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; line-height: 1.45; color: #7C2D12">{{ bSwitchMsg }}</span>
+          <button onClick="{{ bDoSwitch }}" style="min-height: 44px; border-radius: 10px; border: 0; background: #B45309; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Go to {{ bRecName }} →</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ bShowNote }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ bNoteText }}</div></sc-if>
+      </sc-if>
+      <div class="card">
+        <b style="font-size: 14px">How to run it</b>
+        <span style="font-size: 12px; color: #4B5B6B">Opens a web search in your phone’s browser.</span>
+        <sc-for list="{{ searchLinks }}" as="l" hint-placeholder-count="3">
+          <a href="{{ l.href }}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D5DDE3; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600">{{ l.label }}<span aria-hidden="true">↗</span></a>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">Enter your results</h1>
+      <div class="card">
+        <span class="cap">MEAN SCORES ({{ unitTxt }})</span>
+        <div style="display: flex; gap: 6px; font-size: 12px; font-weight: 600"><span style="width: 92px; flex-shrink: 0"></span><span style="flex: 1">Mean</span><span style="flex: 1">SD</span></div>
+        <sc-for list="{{ mRows }}" as="r" hint-placeholder-count="4">
+          <div style="display: flex; gap: 6px; align-items: center"><span style="width: 92px; flex-shrink: 0; font-size: 12px">{{ r.label }}</span><input class="inp" inputmode="decimal" aria-label="{{ r.a1 }}" value="{{ r.v1 }}" onChange="{{ r.on1 }}"><input class="inp" inputmode="decimal" aria-label="{{ r.a2 }}" value="{{ r.v2 }}" onChange="{{ r.on2 }}"></div>
+        </sc-for>
+      </div>
+      <div class="card">
+        <span class="cap">TEST 1 · PRE vs POST</span>
+        <sc-for list="{{ wRows }}" as="r" hint-placeholder-count="4">
+          <label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><span style="flex: 1">{{ r.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ r.hint }}</span></span><input class="inp" inputmode="decimal" style="width: 110px; flex: none" value="{{ r.v }}" onChange="{{ r.on }}"></label>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasCtrl }}" hint-placeholder-val="{{ true }}">
+      <div class="card">
+        <span class="cap">TEST 2 · BETWEEN GROUPS</span>
+        <sc-for list="{{ bRows }}" as="r" hint-placeholder-count="4">
+          <label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><span style="flex: 1">{{ r.label }}<br><span style="font-size: 11px; color: #4B5B6B">{{ r.hint }}</span></span><input class="inp" inputmode="decimal" style="width: 110px; flex: none" value="{{ r.v }}" onChange="{{ r.on }}"></label>
+        </sc-for>
+      </div>
+      </sc-if>
+    </sc-if>
+    <sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
+      <h1 class="h">What your results mean</h1>
+      <div class="ok"><b>In plain words:</b> {{ plain }}</div>
+      <b style="font-size: 14px">Your results table</b>
+      <div class="card">
+        <span style="font-size: 12px; line-height: 1.4"><b>Table 1</b><br><i>{{ tTitle }}</i></span>
+        <div style="font-size: 12px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+          <div style="display: flex; border-top: 2px solid #12263A; border-bottom: 1px solid #12263A; font-weight: 600"><sc-for list="{{ tHead }}" as="h" hint-placeholder-count="5"><span style="{{ h.st }}">{{ h.t }}</span></sc-for></div>
+          <sc-for list="{{ tRows }}" as="r" hint-placeholder-count="3"><div style="{{ r.st }}"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5"><span style="{{ c.st }}">{{ c.t }}</span></sc-for></div></sc-for>
+        </div>
+        <span style="font-size: 11px; line-height: 1.45; color: #4B5B6B"><i>Note.</i> {{ tNote }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <b style="font-size: 14px">Write-up</b>
+        <div style="display: flex; background: #E2E8F0; border-radius: 999px; padding: 2px"><sc-for list="{{ fmtOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      </div>
+      <div class="card" style="font-size: 13px; line-height: 1.55; color: #1E293B; white-space: pre-line; user-select: text">{{ writeup }}</div>
+      <textarea readOnly="{{ true }}" ref="{{ taRef }}" aria-hidden="true" tabIndex="-1" value="{{ writeup }}" onChange="{{ noop }}" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0"></textarea>
+      <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: #7C2D12">
+        <b style="font-size: 14px">Limitations to mention</b>
+        <sc-for list="{{ limits }}" as="l" hint-placeholder-count="5"><span>• <b>{{ l.b }}</b> {{ l.t }}</span></sc-for>
+      </div>
+      <button onClick="{{ copy }}" style="min-height: 48px; background: #FFFFFF; color: #0F766E; border: 2px solid #0F766E; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">{{ copyLabel }}</button>
+      <sc-if value="{{ copyManual }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #7C2D12">Copying was blocked here. Press and hold the write-up text above, select it, then choose Copy.</span></sc-if>
+    </sc-if>
+  </div>
+  <div style="padding: 12px 20px 20px; display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ saveSession }}" style="{{ saveStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"></path><path d="M8 3v6h8V3"></path><path d="M8 21v-7h8v7"></path></svg>{{ saveLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ showDesigns }}" hint-placeholder-val="{{ true }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" style="display: flex; align-items: center; min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">← Designs</a>
+    </sc-if>
+    <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ back }}" style="min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">Back</button>
+    </sc-if>
+    <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ next }}" style="flex: 1; min-height: 52px; background: #0F766E; color: #FFFFFF; border: 0; border-radius: 12px; font: inherit; font-weight: 600; font-size: 16px">{{ nextLabel }}</button>
+    </sc-if>
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <a href="Main.dc.html" onClick="{{ goDesign }}" aria-label="Home" style="display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 14px; background: #12263A; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>Home</a>
+      <a href="Main.dc.html" onClick="{{ goNew }}" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; background: #0F766E; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">New analysis</a>
+    </sc-if>
+  </div>
+</div></template>
+<noscript>BioStat XIA needs JavaScript turned on.</noscript>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  copyText(text) {
+    text = String(text);
+    const ok = () => this.setState({ copied: 'ok' });
+    const fallback = () => {
+      try { const t = this.ta; t.focus(); t.select(); t.setSelectionRange(0, t.value.length); this.setState({ copied: document.execCommand('copy') ? 'ok' : 'manual' }); }
+      catch (e) { this.setState({ copied: 'manual' }); }
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback(); } catch (e) { fallback(); }
+  }
+  docHtml(r) {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const td = 'style="padding:4pt 6pt;border-bottom:1px solid #999"';
+    const head = (r.tHead || []).map((h) => '<th ' + td + ' align="left">' + esc(h.t) + '</th>').join('');
+    const rows = (r.tRows || []).map((row) => '<tr>' + row.cells.map((c) => '<td ' + td + '>' + esc(c.t) + '</td>').join('') + '</tr>').join('');
+    const lim = (r.limits || []).map((l) => '<li><b>' + esc(l.b) + '</b> ' + esc(l.t) + '</li>').join('');
+    return '<html><head><meta charset="utf-8"><title>' + esc(r.sessionTitle) + '</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:12pt">'
+      + '<h1 style="font-size:16pt">' + esc(r.sessionTitle) + '</h1><p style="color:#555">' + esc(this.designLabel) + (r.histTest || r.testName ? ' · ' + esc(r.histTest || r.testName) : '') + ' · ' + new Date().toLocaleDateString('en-PH') + '</p>'
+      + '<p><b>Table 1</b><br><i>' + esc(r.tTitle) + '</i></p><table style="border-collapse:collapse;border-top:2px solid #000;border-bottom:2px solid #000">' + '<tr>' + head + '</tr>' + rows + '</table>'
+      + '<p style="font-size:10pt"><i>Note.</i> ' + esc(r.tNote) + '</p>'
+      + '<h2 style="font-size:13pt">Write-up</h2>' + String(r.writeup).split('\n\n').map((p) => '<p>' + esc(p) + '</p>').join('')
+      + '<h2 style="font-size:13pt">In plain words</h2><p>' + esc(r.plain) + '</p>'
+      + '<h2 style="font-size:13pt">Limitations</h2><ul>' + lim + '</ul></body></html>';
+  }
+  exportDoc(e) {
+    try {
+      const r = this.renderVals();
+      const blob = new Blob(['\ufeff' + this.docHtml(r)], { type: 'application/msword' });
+      e.currentTarget.href = URL.createObjectURL(blob);
+    } catch (err) { if (e && e.preventDefault) e.preventDefault(); }
+  }
+  componentDidMount() {
+    try {
+      const upd = {};
+      const ss = JSON.parse(localStorage.getItem('xia_session') || 'null');
+      if (ss) upd.session = ss;
+      const pr = JSON.parse(localStorage.getItem('xia_preset') || 'null');
+      if (pr && pr.flow === this.flowName) {
+        Object.assign(upd, pr.state || {});
+        if (pr.state && pr.state.v) upd.v = { ...this.state.v, ...pr.state.v };
+        localStorage.removeItem('xia_preset');
+      }
+      if (Object.keys(upd).length) this.setState(upd);
+    } catch (e) {}
+  }
+  saveHist() {
+    try {
+      const r = this.renderVals(), ss = this.state.session || {};
+      const data = { ...this.state };
+      ['session', 'copied', 'saved'].forEach((k) => delete data[k]);
+      data.step = this.firstStep || 0;
+      const entry = { id: ss.id || Date.now(), title: ss.title || 'Untitled analysis', design: this.designLabel, test: r.histTest || r.testName || '', date: new Date().toISOString(), plain: r.plain, writeup: r.writeup, flow: this.flowName, data };
+      const h = JSON.parse(localStorage.getItem('xia_history') || '[]').filter((x) => x.id !== entry.id);
+      h.unshift(entry);
+      localStorage.setItem('xia_history', JSON.stringify(h.slice(0, 20)));
+    } catch (e) {}
+    this.setState({ saved: true });
+  }
+  constructor(p) {
+    super(p);
+    this.flowName = 'Experimental'; this.designLabel = 'Experimental / quasi-experimental';
+    this.state = { step: 0, sub: 'true', intv: 'Health education on salt intake', ge: 'Experimental', gc: 'Control', out: 'Knowledge score', unit: 'points',
+      h1a: 'gt', h1b: 'gt', alpha: '.05', power: '.80', es: '0.8', drop: '10', normd: true, norm2: true, eqv: true, base: true, wc: 'paired', bc: 'ind', fmt: 'thesis', copied: false,
+      v: { ne: '35', nc: '35', ep: '12.4', eps: '2.8', eq: '17.9', eqs: '2.5', cp: '12.1', cps: '3.0', cq: '13.0', cqs: '2.9',
+           wt: '10.85', wdf: '34', wp: '0.0001', wd: '1.83', ct: '1.92', cdf: '34', cpv: '0.063',
+           wz: '-5.10', wpz: '0.0001', wr: '0.86', cz: '-1.85', cpz: '0.064',
+           bt: '7.56', bdf: '68', bp: '0.0001', bd: '1.81', bU: '118', bz: '-5.90', bpu: '0.0001', br: '0.70', F: '58.2', df1: '1', df2: '67', bpf: '0.0001', eta: '0.46' } };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const opt = (on) => 'flex: 1; min-height: 44px; border-radius: 10px; font: inherit; font-size: 12px; padding: 4px 6px; text-align: center; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A; font-weight: 600;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const big = (on) => 'text-align: left; width: 100%; border-radius: 12px; padding: 10px 14px; font: inherit; min-height: 44px; ' + (on ? 'background: #E6F2F1; border: 2px solid #0F766E; color: #134E4A;' : 'background: #FFFFFF; border: 1px solid #D5DDE3; color: #12263A;');
+    const pill = (on) => 'min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; ' + (on ? 'background: #12263A; color: #FFFFFF;' : 'background: transparent; color: #12263A;');
+    const mk = (list, key, sty) => list.map((o) => ({ ...o, style: (sty || opt)(s[key] === o.id), pick: () => set({ [key]: o.id }) }));
+    const txt = (k) => (e) => set({ [k]: e.target.value });
+    const V = s.v;
+    const setV = (k) => (e) => { const val = e.target.value; this.setState((st) => ({ v: { ...st.v, [k]: val } })); };
+    const num = (k) => parseFloat(V[k]);
+    const p3 = (x) => (isNaN(x) ? '= ?' : (x < 0.001 ? '< .001' : '= ' + x.toFixed(3).replace(/^0/, '')));
+    const pPh = (x) => (isNaN(x) ? 'of ?' : (x < 0.001 ? 'less than .001' : 'of ' + x.toFixed(3).replace(/^0/, '')));
+    const pCell = (x) => (isNaN(x) ? '?' : (x < 0.001 ? '<.001' : x.toFixed(3).replace(/^0/, '')));
+    const r2 = (x) => (isNaN(x) ? '?' : (Math.round(x * 100) / 100).toFixed(2));
+    const r1 = (x) => (isNaN(x) ? '?' : (Math.round(x * 10) / 10).toFixed(1));
+    const lc = (x) => (x ? x.charAt(0).toLowerCase() + x.slice(1) : '');
+    const cs = 'min-height: 36px; min-width: 52px; padding: 0 10px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; ';
+    const passOn = cs + 'background: #0F766E; color: #FFFFFF;', failOn = cs + 'background: #B45309; color: #FFFFFF;', offS = cs + 'background: transparent; color: #12263A; font-weight: 400;';
+    const mkChecks = (list) => list.map((c) => ({ ...c, passStyle: s[c.k] ? passOn : offS, failStyle: s[c.k] ? offS : failOn, pass: () => set({ [c.k]: true }), fail: () => set({ [c.k]: false }) }));
+    const search = (name) => ['jamovi', 'SPSS', 'Excel'].map((sw) => ({ label: 'How to do it in ' + sw, href: 'https://www.google.com/search?q=' + encodeURIComponent('how to do ' + name + ' in ' + sw) }));
+    const alphaNum = s.alpha === '.01' ? 0.01 : 0.05;
+    const zA = (two) => (two ? (alphaNum === 0.05 ? 1.96 : 2.576) : (alphaNum === 0.05 ? 1.645 : 2.326));
+    const zB = s.power === '.90' ? 1.2816 : 0.8416;
+    const erf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+    const fmtOpts = mk([{ id: 'thesis', label: 'Thesis' }, { id: 'apa', label: 'APA' }], 'fmt', pill);
+    const alphaOpts = mk([{ id: '.05', label: 'α = .05' }, { id: '.01', label: 'α = .01' }], 'alpha');
+    const powerOpts = mk([{ id: '.80', label: '80%' }, { id: '.90', label: '90%' }], 'power');
+    const dropOpts = mk([{ id: '0', label: 'None' }, { id: '10', label: '10%' }, { id: '20', label: '20%' }], 'drop');
+    const addDrop = (n) => Math.ceil(n / (1 - parseInt(s.drop, 10) / 100));
+    const tbl = (head, rows) => {
+      const st = (i) => 'padding: 6px 3px; ' + (i === 0 ? 'flex: 1.7; text-align: left;' : 'flex: 1; text-align: right;');
+      return {
+        tHead: head.map((t, i) => ({ t, st: st(i) })),
+        tRows: rows.map((cells, ri) => ({ st: 'display: flex;' + (ri === rows.length - 1 ? ' border-bottom: 2px solid #12263A;' : ''), cells: cells.map((t, i) => ({ t: String(t), st: st(i) })) }))
+      };
+    };
+    const nav = (STEPS) => {
+      this._last = STEPS.length - 1;
+      const flag = (v) => () => { try { localStorage.setItem('xia_goto', v); } catch (e) {} };
+      const r = {
+        stepNo: s.step + 1,
+        sessionTitle: (s.session && s.session.title) || 'Untitled analysis',
+        chips: STEPS.map((n, i) => ({ label: (i + 1) + '. ' + n, go: () => set({ step: i, copied: false, saved: false }), style: 'flex-shrink: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 12px; border: 0; ' + (i === s.step ? 'background: #5EEAD4; color: #12263A; font-weight: 700;' : 'background: #1E3A52; color: #CBD5E1;') })),
+        showDesigns: s.step === 0, isLast: s.step === STEPS.length - 1, notLast: s.step < STEPS.length - 1,
+        goDesign: flag('design'), goNew: flag('title'),
+        saveSession: () => this.saveHist(),
+        saveLabel: s.saved ? 'Saved to History · tap to update' : 'Save session',
+        saveStyle: 'flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 700; ' + (s.saved ? 'background: #E6F2F1; color: #134E4A; border: 2px solid #0F766E;' : 'background: #B45309; color: #FFFFFF; border: 0;'),
+        canBack: s.step > 0,
+        back: () => set({ step: Math.max(0, s.step - 1), copied: false, saved: false }),
+        next: () => set({ step: s.step < STEPS.length - 1 ? s.step + 1 : 0, copied: false, saved: false }),
+        nextLabel: s.step < STEPS.length - 1 ? 'Next: ' + STEPS[s.step + 1] : 'Start a new analysis'
+      };
+      STEPS.forEach((_, i) => { r['s' + i] = s.step === i; });
+      return r;
+    };
+    const finish = (writeup) => ({ fmtOpts, writeup, wuRows: Math.max(4, Math.ceil(String(writeup).length / 44) + 1), taRef: (el) => { this.ta = el; }, noop: () => {},
+      copy: () => this.copyText(writeup), copyLabel: s.copied === 'ok' ? 'Copied ✓' : 'Copy text', copyManual: s.copied === 'manual',
+      docName: (((s.session && s.session.title) || 'BioStat XIA analysis').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'analysis') + '.doc',
+      exportDoc: (e) => this.exportDoc(e) });
+
+    const STEPS = ['Design', 'Hypotheses', 'Sample size', 'Tests', 'Results', 'Write-up'];
+    const hasCtrl = s.sub !== 'one';
+    const ge = s.ge || 'Experimental', gc = s.gc || 'Control', out = lc(s.out) || 'the outcome', u = s.unit ? ' ' + s.unit : '';
+    const geL = lc(ge), gcL = lc(gc);
+    const d = parseFloat(s.es);
+    const twoB = hasCtrl ? s.h1b === 'ne' : s.h1a === 'ne';
+    let nShow, nNote;
+    if (hasCtrl) { const n = Math.ceil(2 * Math.pow(zA(twoB) + zB, 2) / (d * d) + zA(twoB) * zA(twoB) / 4); const nf = addDrop(n); nShow = nf + ' per group'; nNote = n + ' per group from power analysis + ' + s.drop + '% allowance → ' + (nf * 2) + ' total'; }
+    else { const n = Math.ceil(Math.pow((zA(twoB) + zB) / d, 2) + zA(twoB) * zA(twoB) / 2); const nf = addDrop(n); nShow = nf + ' participants'; nNote = n + ' from power analysis (paired) + ' + s.drop + '% allowance'; }
+    // within test
+    const wRec = s.normd ? 'paired' : 'wilcoxon', wc = s.wc, isW = wc === 'wilcoxon';
+    const WN = { paired: 'Paired t-test', wilcoxon: 'Wilcoxon signed-rank test' };
+    // between test
+    const bRec = !s.base ? 'ancova' : (!s.norm2 ? 'mwu' : (!s.eqv ? 'welch' : 'ind')), bc = s.bc;
+    const BN = { ind: 'Independent samples t-test', welch: 'Welch’s t-test', mwu: 'Mann-Whitney U test', ancova: 'ANCOVA (pretest as covariate)' };
+    const BW = { ind: 'Compares the posttest means of ' + geL + ' and ' + gcL + '.', welch: 'Compares posttest means when the two groups have unequal spread.', mwu: 'Compares posttest scores using ranks; no normality needed.', ancova: 'Compares posttest means after adjusting for differences in pretest scores.' };
+    const bMsg = bRec === 'ancova' ? 'The groups were not similar at pretest. Adjust for pretest scores with ANCOVA.' : bRec === 'mwu' ? 'Posttest scores are not normal in at least one group.' : bRec === 'welch' ? 'The groups have unequal variances.' : 'All checks pass, so the independent t-test is appropriate.';
+    // numbers
+    const n_ = (k) => parseFloat(V[k]);
+    const gainE = r1(n_('eq') - n_('ep')), gainC = r1(n_('cq') - n_('cp'));
+    const wp = isW ? n_('wpz') : n_('wp'), cpv = isW ? n_('cpz') : n_('cpv');
+    const bpMap = { ind: 'bp', welch: 'bp', mwu: 'bpu', ancova: 'bpf' }, bp = n_(bpMap[bc]);
+    const sigOf = (p, two, diff) => p < alphaNum && (two || diff > 0);
+    const wSig = sigOf(wp, s.h1a === 'ne', n_('eq') - n_('ep'));
+    const cSig = sigOf(cpv, s.h1a === 'ne', n_('cq') - n_('cp'));
+    const bSig = sigOf(bp, s.h1b === 'ne', n_('eq') - n_('cq'));
+    const wStat = (pre) => isW ? 'z = ' + V[pre + 'z'] : 't(' + V[pre + 'df'] + ') = ' + V[pre + 't'];
+    const bStat = bc === 'mwu' ? 'U = ' + V.bU + ', z = ' + V.bz : bc === 'ancova' ? 'F(' + V.df1 + ', ' + V.df2 + ') = ' + V.F : 't(' + V.bdf + ') = ' + V.bt;
+    const bEff = bc === 'mwu' ? 'r = ' + V.br : bc === 'ancova' ? 'partial η² = ' + V.eta : 'd = ' + V.bd;
+    let plain = 'After ' + lc(s.intv) + ', the ' + geL + ' group’s mean ' + out + ' went from ' + V.ep + ' to ' + V.eq + u + ' (gain of ' + gainE + u + '), ' + (wSig ? 'a significant improvement.' : 'which is not a significant change.');
+    if (hasCtrl) plain += ' The ' + gcL + ' group changed by ' + gainC + u + '. At posttest, the ' + geL + ' group scored ' + r1(n_('eq') - n_('cq')) + u + ' ' + (n_('eq') >= n_('cq') ? 'higher' : 'lower') + ' than the ' + gcL + ' group' + (bSig ? ', a significant difference (' + bEff + ').' : ', but the difference is not significant.');
+    const rows = [[ge, V.ep + ' (' + V.eps + ')', V.eq + ' (' + V.eqs + ')', gainE, isW ? V.wz : V.wt, pCell(wp)]];
+    if (hasCtrl) rows.push([gc, V.cp + ' (' + V.cps + ')', V.cq + ' (' + V.cqs + ')', gainC, isW ? V.cz : V.ct, pCell(cpv)]);
+    const T = tbl(['Group', 'Pretest M (SD)', 'Posttest M (SD)', 'Gain', isW ? 'z' : 't', 'p'], rows);
+    const tNote = (isW ? 'Wilcoxon signed-rank test (pre vs post).' : 'Paired t-test (pre vs post); df = ' + V.wdf + '.') + (hasCtrl ? ' Between groups at posttest: ' + BN[bc] + ', ' + bStat + ', p ' + p3(bp) + ', ' + bEff + '.' : '') + ' α = ' + s.alpha + '.';
+    const h0a = 'There is no significant difference between the pretest and posttest ' + out + ' of the ' + geL + ' group.';
+    const h0b = 'There is no significant difference in the posttest ' + out + ' of the ' + geL + ' and ' + gcL + ' groups.';
+    const decide = (sig) => sig ? 'the null hypothesis is rejected' : 'the null hypothesis is not rejected';
+    let writeup;
+    if (s.fmt === 'thesis') {
+      writeup = 'Table 1 shows that the mean ' + out + ' of the ' + geL + ' group increased from ' + V.ep + ' (SD = ' + V.eps + ') in the pretest to ' + V.eq + ' (SD = ' + V.eqs + ') in the posttest. The ' + WN[wc].toLowerCase() + ' yielded ' + wStat('w') + ' with a p-value ' + pPh(wp) + '; hence, ' + decide(wSig) + '. This means that ' + lc(s.intv) + ' ' + (wSig ? 'significantly improved' : 'did not significantly improve') + ' the ' + out + ' of the ' + geL + ' group.';
+      if (hasCtrl) writeup += '\n\nMeanwhile, the ' + gcL + ' group changed from ' + V.cp + ' to ' + V.cq + ' (' + wStat('c') + ', p ' + p3(cpv) + '). At posttest, the ' + BN[bc] + ' showed ' + bStat + ', p ' + p3(bp) + ', ' + bEff + '; hence, ' + decide(bSig) + '. This means that the ' + geL + ' group ' + (bSig ? 'performed significantly better than' : 'did not perform significantly differently from') + ' the ' + gcL + ' group after the intervention.';
+    } else {
+      writeup = 'A ' + WN[wc].toLowerCase() + ' showed that ' + out + ' in the ' + geL + ' group ' + (wSig ? 'increased significantly' : 'did not change significantly') + ' from pretest (M = ' + V.ep + ', SD = ' + V.eps + ') to posttest (M = ' + V.eq + ', SD = ' + V.eqs + '), ' + wStat('w') + ', p ' + p3(wp) + (isW ? ', r = ' + V.wr : ', d = ' + V.wd) + '.';
+      if (hasCtrl) writeup += ' At posttest, the ' + geL + ' group ' + (bSig ? 'scored significantly higher than' : 'did not differ significantly from') + ' the ' + gcL + ' group (M = ' + V.cq + ', SD = ' + V.cqs + '), ' + bStat + ', p ' + p3(bp) + ', ' + bEff + '.';
+    }
+    const limits = [];
+    if (s.sub === 'quasi') limits.push({ b: 'No random assignment.', t: 'The groups may have differed from the start (selection bias), even with similar pretest scores.' });
+    if (s.sub === 'one') limits.push({ b: 'No comparison group.', t: 'The gain could come from time, maturity or other events (history), not only the intervention.' });
+    limits.push({ b: 'Testing effect.', t: 'Taking the pretest may have helped participants do better on the posttest.' });
+    limits.push({ b: 'Short follow-up.', t: 'The posttest shows the immediate effect; it may fade over time.' });
+    limits.push({ b: 'Dropouts.', t: 'If participants left the study, the remaining group may not represent the original sample.' });
+    limits.push({ b: 'Awareness of being studied.', t: 'Participants may change behavior simply because they are observed (Hawthorne effect).' });
+    const mRows = [[ge + ' pretest', 'ep', 'eps'], [ge + ' posttest', 'eq', 'eqs']].concat(hasCtrl ? [[gc + ' pretest', 'cp', 'cps'], [gc + ' posttest', 'cq', 'cqs']] : [])
+      .map(([label, a, b]) => ({ label, v1: V[a], v2: V[b], on1: setV(a), on2: setV(b), a1: label + ' mean', a2: label + ' SD' }));
+    const F = (defs) => defs.map(([label, k, hint]) => ({ label, hint, v: V[k], on: setV(k) }));
+    const wDefs = [['n, ' + ge, 'ne', 'Participants']].concat(isW
+      ? [['z, ' + ge, 'wz', 'Wilcoxon'], ['p, ' + ge, 'wpz', 'Exact value'], ['Effect size r', 'wr', 'r = |z| ÷ √n']].concat(hasCtrl ? [['z, ' + gc, 'cz', 'Wilcoxon'], ['p, ' + gc, 'cpz', 'Exact value']] : [])
+      : [['t, ' + ge, 'wt', 'Paired t'], ['df, ' + ge, 'wdf', 'n − 1'], ['p, ' + ge, 'wp', 'Exact value'], ['Cohen’s d', 'wd', 'Effect size']].concat(hasCtrl ? [['t, ' + gc, 'ct', 'Paired t'], ['df, ' + gc, 'cdf', 'n − 1'], ['p, ' + gc, 'cpv', 'Exact value']] : []));
+    const bDefs = [['n, ' + gc, 'nc', 'Participants']].concat(bc === 'mwu' ? [['U', 'bU', 'Mann-Whitney U'], ['z', 'bz', ''], ['p-value', 'bpu', 'Exact value'], ['Effect size r', 'br', '']]
+      : bc === 'ancova' ? [['F', 'F', 'Group effect'], ['df (effect)', 'df1', 'Usually 1'], ['df (error)', 'df2', ''], ['p-value', 'bpf', 'Exact value'], ['Partial η²', 'eta', 'Effect size']]
+      : [['t', 'bt', bc === 'welch' ? 'Welch’s t' : 'Student’s t'], ['df', 'bdf', ''], ['p-value', 'bp', 'Exact value'], ['Cohen’s d', 'bd', 'Effect size']]);
+    return Object.assign(nav(STEPS), finish(writeup), T, {
+      subOpts: mk([{ id: 'true', label: 'True experiment', sub: 'Random assignment · pretest–posttest with control group' }, { id: 'quasi', label: 'Quasi-experiment', sub: 'Intact groups (e.g., two sections) · no random assignment' }, { id: 'one', label: 'One-group pretest–posttest', sub: 'No comparison group' }], 'sub', big),
+      intv: s.intv, ge: s.ge, gc: s.gc, out: s.out, unit: s.unit, setIntv: txt('intv'), setGe: txt('ge'), setGc: txt('gc'), setOut: txt('out'), setUnit: txt('unit'),
+      hasCtrl, geU: ge.toUpperCase(), unitTxt: s.unit || 'score',
+      h0a, h0b,
+      h1aOpts: mk([{ id: 'ne', label: 'Post ≠ Pre' }, { id: 'gt', label: 'Post > Pre' }], 'h1a'),
+      h1bOpts: mk([{ id: 'ne', label: ge + ' ≠ ' + gc }, { id: 'gt', label: ge + ' > ' + gc }], 'h1b'),
+      h1a: s.h1a === 'ne' ? 'There is a significant difference between the pretest and posttest ' + out + ' of the ' + geL + ' group.' : 'The posttest ' + out + ' of the ' + geL + ' group is significantly higher than its pretest ' + out + '.',
+      h1b: s.h1b === 'ne' ? 'There is a significant difference in the posttest ' + out + ' of the ' + geL + ' and ' + gcL + ' groups.' : 'The ' + geL + ' group has a significantly higher posttest ' + out + ' than the ' + gcL + ' group.',
+      alphaOpts, powerOpts, dropOpts,
+      esOpts: mk([{ id: '0.5', label: '0.5 medium' }, { id: '0.8', label: '0.8 large' }, { id: '1.2', label: '1.2 very large' }], 'es'),
+      nShow, nNote, tailTxt: twoB ? 'two-tailed' : 'one-tailed',
+      histTest: WN[wc] + (hasCtrl ? ' + ' + BN[bc] : ''),
+      wTestName: WN[wc], wTestWhy: 'Compares each participant’s pretest and posttest ' + out + (isW ? ' using ranks of the changes.' : ' using the mean change.'),
+      wChecks: mkChecks([{ label: 'Pre–post differences roughly normal', how: 'Shapiro-Wilk on the differences, p > .05', k: 'normd' }]),
+      wShowSwitch: wRec !== wc, wSwitchMsg: wRec === 'wilcoxon' ? 'The differences are not normal.' : 'Normality passes, so the paired t-test is appropriate.', wRecName: WN[wRec], wDoSwitch: () => set({ wc: wRec }), wShowNote: false, wNoteText: '',
+      bTestName: BN[bc], bTestWhy: BW[bc],
+      bChecks: mkChecks([{ label: 'Groups similar at pretest', how: 'Pretest means not significantly different', k: 'base' }, { label: 'Posttest scores normal in each group', how: 'Shapiro-Wilk p > .05', k: 'norm2' }, { label: 'Equal variances', how: 'Levene’s test p > .05', k: 'eqv' }]),
+      bShowSwitch: bRec !== bc, bSwitchMsg: bMsg, bRecName: BN[bRec], bDoSwitch: () => set({ bc: bRec }), bShowNote: false, bNoteText: '',
+      searchLinks: search(WN[wc].toLowerCase() + (hasCtrl ? ' and ' + BN[bc].replace(/ \(.*\)/, '') : '')),
+      mRows, wRows: F(wDefs), bRows: F(bDefs),
+      plain, tTitle: 'Pretest and Posttest ' + (s.out || 'Scores') + (s.unit ? ' (' + s.unit + ')' : '') + ' of the ' + (hasCtrl ? ge + ' and ' + gc + ' Groups' : ge + ' Group'), tNote, limits
+    });
+  }
+}
+
+__mount(Component);
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+</script>
+</body>
+</html>

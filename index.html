@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioStat XIA – Home</title>
+<meta name="description" content="BioStat XIA — Biostatistics eXplanatory and Instructional Aide. Choose, run, interpret and write up the right statistics for your research design.">
+<meta name="theme-color" content="#12263A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:#F5F7F8}
+body{margin:0}
+a{color:#0F766E}a:hover{color:#115E59}
+.h{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2}
+.inp{font:inherit;font-size:15px;color:#12263A;border:1px solid #D5DDE3;border-radius:10px;padding:12px;min-height:48px;box-sizing:border-box;background:#FFFFFF;width:100%}
+.row{display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #D5DDE3;border-radius:12px;padding:12px 14px;min-height:48px;text-decoration:none;color:#12263A}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl"><div style="width: 100%; max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; box-sizing: border-box; font-family: Inter, sans-serif; color: #12263A; display: flex; flex-direction: column; overflow: hidden; background: #F5F7F8">
+
+  <sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1; background: #12263A; color: #FFFFFF; display: flex; flex-direction: column; padding: 56px 28px 36px; gap: 20px">
+      <svg width="334" height="120" viewBox="0 0 334 120" aria-hidden="true" style="display: block">
+        <path d="M 10 110 C 90 110 110 14 167 14 C 224 14 244 110 324 110" fill="none" stroke="#5EEAD4" stroke-width="3"></path>
+        <path d="M 60 110 C 120 110 135 50 190 50 C 245 50 260 110 324 110" fill="none" stroke="#33506A" stroke-width="2"></path>
+        <line x1="167" y1="14" x2="167" y2="110" stroke="#5EEAD4" stroke-width="1.5" stroke-dasharray="4 4"></line>
+        <line x1="0" y1="110" x2="334" y2="110" stroke="#33506A" stroke-width="1.5"></line>
+      </svg>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h1 style="margin: 0; font-family: Nunito, sans-serif; font-size: 46px; font-weight: 800; line-height: 1; color: #FFFFFF">BioStat <span style="font-size: 64px; font-weight: 900; color: #5EEAD4">XIA</span></h1>
+        <span style="font-size: 13.5px; line-height: 1.4; color: #E2E8F0; white-space: nowrap">Biostatistics <span style="color: #FFFFFF">e</span><b style="color: #5EEAD4">X</b>planatory and <b style="color: #5EEAD4">I</b>nstructional <b style="color: #5EEAD4">A</b>ide</span>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #CBD5E1">Pick the right statistics for your research design, run them, and turn your results into a ready-to-edit table and write-up.</p>
+      <div style="flex: 1"></div>
+      <button onClick="{{ startStat }}" style="min-height: 68px; border: 0; border-radius: 16px; background: #5EEAD4; color: #12263A; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">Let’s Stat!</button>
+      <button onClick="{{ openHistory }}" style="min-height: 52px; border: 1px solid #5B7590; border-radius: 14px; background: transparent; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v5l3 2"></path></svg>History ({{ histCount }})</button>
+      <button onClick="{{ toAbout }}" style="min-height: 44px; border: 0; background: transparent; color: #CBD5E1; font: inherit; font-size: 13px; text-decoration: underline">About, credits &amp; privacy</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isTitle }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #12263A; color: #FFFFFF; padding: 16px 20px"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">BioStat <span style="color: #5EEAD4">XIA</span></span></div>
+    <div style="flex: 1; padding: 28px 20px; display: flex; flex-direction: column; gap: 14px">
+      <h1 class="h" style="font-size: 26px">Name this stat job</h1>
+      <p style="margin: 0; font-size: 14px; color: #4B5B6B; line-height: 1.45">The title is saved with your analysis so you can find it later in History.</p>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4B5B6B">Session title<input class="inp" value="{{ title }}" onChange="{{ setTitle }}" placeholder="e.g., Thesis Ch. 4 – BP of smokers"></label>
+      <span style="font-size: 12px; color: #4B5B6B">Started {{ today }}</span>
+    </div>
+    <div style="padding: 12px 20px 20px; display: flex; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+      <button onClick="{{ toLanding }}" style="min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">Back</button>
+      <button onClick="{{ confirmTitle }}" style="flex: 1; min-height: 52px; background: #0F766E; color: #FFFFFF; border: 0; border-radius: 12px; font: inherit; font-weight: 600; font-size: 16px">Next: Research design</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDesign }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #12263A; color: #FFFFFF; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">BioStat <span style="color: #5EEAD4">XIA</span></span>
+      <span style="font-size: 12px; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stat job: {{ sessionTitle }}</span>
+    </div>
+    <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+      <h1 class="h">What is your research design?</h1>
+      <sc-for list="{{ designs }}" as="d" hint-placeholder-count="6">
+        <button onClick="{{ d.pick }}" class="row" style="font: inherit; cursor: pointer"><b style="font-size: 15px">{{ d.label }}</b><span style="font-size: 13px; color: #4B5B6B">{{ d.sub }}</span></button>
+      </sc-for>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #4B5B6B"><span style="flex: 1; height: 1px; background: #D5DDE3"></span>or<span style="flex: 1; height: 1px; background: #D5DDE3"></span></div>
+      <button onClick="{{ toChoose }}" style="min-height: 52px; border-radius: 12px; border: 2px solid #12263A; background: #FFFFFF; color: #12263A; font: inherit; font-size: 15px; font-weight: 700">Choose stat (A–Z)</button>
+      <span style="font-size: 12px; color: #4B5B6B; text-align: center">Already know which statistic you need? Pick it from all {{ allCount }} directly.</span>
+    </div>
+    <div style="padding: 12px 20px 20px; display: flex; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+      <button onClick="{{ toLanding }}" style="flex: 1; min-height: 52px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">← Back to start</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isGoals }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #12263A; color: #FFFFFF; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">BioStat <span style="color: #5EEAD4">XIA</span></span>
+      <span style="font-size: 12px; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stat job: {{ sessionTitle }}</span>
+    </div>
+    <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">{{ goalDesign }}</span>
+      <h1 class="h">What do you want to do?</h1>
+      <sc-for list="{{ goals }}" as="g" hint-placeholder-count="4">
+        <a href="{{ g.href }}" onClick="{{ g.pick }}" class="row" style="flex-direction: row; align-items: center; justify-content: space-between; gap: 8px"><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">{{ g.name }}</b><span style="font-size: 12px; color: #4B5B6B">{{ g.sub }}</span></span><span aria-hidden="true" style="color: #0F766E; font-weight: 700">→</span></a>
+      </sc-for>
+    </div>
+    <div style="padding: 12px 20px 20px; display: flex; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+      <button onClick="{{ toDesign }}" style="flex: 1; min-height: 52px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">← Back to designs</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isChoose }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #12263A; color: #FFFFFF; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">BioStat <span style="color: #5EEAD4">XIA</span></span>
+      <span style="font-size: 12px; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stat job: {{ sessionTitle }}</span>
+    </div>
+    <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+      <h1 class="h">Choose a statistic</h1>
+      <input class="inp" aria-label="Search statistics" value="{{ q }}" onChange="{{ setQ }}" placeholder="Search, e.g., t-test, chi, Likert">
+      <span style="font-size: 12px; color: #4B5B6B">{{ statCount }} statistics, A–Z</span>
+      <sc-for list="{{ stats }}" as="t" hint-placeholder-count="8">
+        <a href="{{ t.href }}" onClick="{{ t.pick }}" class="row" style="flex-direction: row; align-items: center; justify-content: space-between; gap: 8px"><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14px">{{ t.name }}</b><span style="font-size: 12px; color: #4B5B6B">{{ t.where }}</span></span><span aria-hidden="true" style="color: #0F766E; font-weight: 700">→</span></a>
+      </sc-for>
+    </div>
+    <div style="padding: 12px 20px 20px; display: flex; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+      <button onClick="{{ toDesign }}" style="flex: 1; min-height: 52px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">← Back to designs</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #12263A; color: #FFFFFF; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">History</span>
+      <span style="font-size: 12px; color: #CBD5E1">Last 20 analyses</span>
+    </div>
+    <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+      <sc-if value="{{ noHistory }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border: 1px dashed #B6C2CC; border-radius: 12px; padding: 24px 16px; text-align: center; font-size: 14px; color: #4B5B6B; line-height: 1.5">No saved analyses yet.<br>Tap <b>Save session</b> at the end of an analysis to keep it here.</div>
+      </sc-if>
+      <sc-for list="{{ entries }}" as="e" hint-placeholder-count="3">
+        <sc-if value="{{ e.showDate }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em; margin-top: 6px">{{ e.dateLabel }}</span></sc-if>
+        <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; display: flex; flex-direction: column">
+          <button onClick="{{ e.toggle }}" style="text-align: left; background: transparent; border: 0; padding: 12px 14px; font: inherit; color: #12263A; min-height: 48px; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">{{ e.title }}</b><span style="font-size: 12px; color: #4B5B6B">{{ e.time }} · {{ e.design }} · {{ e.test }}</span></button>
+          <sc-if value="{{ e.open }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5">
+              <div style="background: #E6F2F1; border-radius: 10px; padding: 10px 12px; color: #134E4A">{{ e.plain }}</div>
+              <div style="white-space: pre-line; color: #1E293B">{{ e.writeup }}</div>
+              <sc-if value="{{ e.canEdit }}" hint-placeholder-val="{{ true }}">
+                <a href="{{ e.href }}" onClick="{{ e.reopen }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: #0F766E; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>Open and edit this analysis</a>
+                <span style="font-size: 12px; color: #4B5B6B; text-align: center">Reopens with all your names, units and numbers. Tap Save session again to update this entry.</span>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="padding: 12px 20px 20px; display: flex; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+      <button onClick="{{ toLanding }}" style="flex: 1; min-height: 52px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">← Back</button>
+      <sc-if value="{{ hasHistory }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ clearHistory }}" style="min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #B45309; border: 1px solid #FED7AA; border-radius: 12px; font: inherit; font-weight: 600; font-size: 14px">{{ clearLabel }}</button>
+      </sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isAbout }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #12263A; color: #FFFFFF; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">About</span>
+      <span style="font-size: 12px; color: #CBD5E1">Version 1.0.0</span>
+    </div>
+    <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 4px 0 6px">
+        <span style="font-family: Nunito, sans-serif; font-size: 34px; font-weight: 800; line-height: 1">BioStat <span style="color: #0F766E; font-weight: 900">XIA</span></span>
+        <span style="font-size: 13px; color: #4B5B6B">Biostatistics eXplanatory and Instructional Aide</span>
+      </div>
+      <div style="background: #E6F2F1; border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.5; color: #134E4A">Made with Filipino students in mind.<br><b>Mabuhay ang Kabataang Pilipino!</b></div>
+      <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">AUTHOR</span>
+        <b style="font-size: 15px">Joselito Christian Paulus Villanueva, M.Sc.</b>
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em" >DEVELOPER</span>
+        <span>JCP Villanueva</span>
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">MADE FOR</span>
+        <span>Undergraduate students, faculty and researchers, and health professionals</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">CONTACT AND FEEDBACK</span>
+        <span>Found an error or have a suggestion? Email us:</span>
+        <a href="mailto:biostatxia26@gmail.com?subject=BioStat%20XIA%20feedback" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; background: #0F766E; color: #FFFFFF; text-decoration: none; font-weight: 600">biostatxia26@gmail.com</a>
+      </div>
+      <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55; color: #7C2D12">
+        <b style="font-size: 14px">Disclaimer</b>
+        <span>BioStat XIA is an educational aid. Its recommendations, sample sizes, tables and write-ups depend entirely on the information you enter. Always verify results with statistical software (e.g., jamovi, SPSS, G*Power) and consult your adviser or a statistician. Do not use it for clinical or treatment decisions. The author and developer are not liable for decisions made using the app.</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">YOUR PRIVACY</span>
+        <span>No account, no ads, no tracking. Your stat jobs are saved only on this phone and are never sent to us or anyone else. You can delete them anytime in History.</span>
+        <button onClick="{{ toPrivacy }}" style="min-height: 44px; border-radius: 10px; border: 1px solid #0F766E; background: #FFFFFF; color: #0F766E; font: inherit; font-weight: 600">Read the full privacy policy</button>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">REFERENCES FOR INTERPRETATION RULES</span>
+        <span>Cohen, J. (1988). <i>Statistical power analysis for the behavioral sciences</i> (2nd ed.). Effect sizes, power analysis.</span>
+        <span>Cochran, W. G. (1977). <i>Sampling techniques</i> (3rd ed.). Survey sample size.</span>
+        <span>Buderer, N. M. F. (1996). Sample size for sensitivity and specificity. <i>Academic Emergency Medicine, 3</i>(9), 895–900.</span>
+        <span>Landis, J. R., &amp; Koch, G. G. (1977). Agreement for categorical data. <i>Biometrics, 33</i>(1), 159–174. Kappa.</span>
+        <span>George, D., &amp; Mallery, P. (2003). <i>SPSS for Windows step by step</i> (4th ed.). Cronbach’s alpha.</span>
+        <span>Koo, T. K., &amp; Li, M. Y. (2016). Guideline for intraclass correlation coefficients. <i>Journal of Chiropractic Medicine, 15</i>(2), 155–163. ICC.</span>
+        <span>Hosmer, D. W., Lemeshow, S., &amp; Sturdivant, R. X. (2013). <i>Applied logistic regression</i> (3rd ed.). AUC, model fit.</span>
+        <span>Schoenfeld, D. A. (1983). Sample-size formula for the proportional-hazards regression model. <i>Biometrics, 39</i>(2), 499–503. Survival sample size.</span>
+        <span>Tomczak, M., &amp; Tomczak, E. (2014). The need to report effect size estimates revisited. <i>Trends in Sport Sciences, 21</i>(1), 19–25. Kruskal-Wallis ε².</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">OPEN-SOURCE LICENSES</span>
+        <span>Fonts: Inter, Nunito and Space Grotesk, used under the SIL Open Font License 1.1 (scripts.sil.org/OFL).</span>
+      </div>
+      <span style="font-size: 12px; color: #4B5B6B; text-align: center; padding: 4px 0 8px">© 2026 jcpmvillanueva. All rights reserved.<br>BioStat XIA version 1.0.0</span>
+    </div>
+    <div style="padding: 12px 20px 20px; display: flex; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+      <button onClick="{{ toLanding }}" style="flex: 1; min-height: 52px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">← Back</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPrivacy }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #12263A; color: #FFFFFF; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Privacy policy</span>
+      <span style="font-size: 12px; color: #CBD5E1">Version 1.0.0</span>
+    </div>
+    <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 1.6; color: #1E293B">
+      <span style="font-size: 12px; color: #4B5B6B">Effective date: December 5, 2026</span>
+      <p style="margin: 0">This policy explains how <b>BioStat XIA</b> (the “App”), developed by JCP Villanueva, handles your information. We respect your privacy in line with the Philippine Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+      <b style="font-size: 14px">1. Information we collect</b>
+      <p style="margin: 0">We do not collect, store or share any personal information. The App has no user accounts, no advertising, no analytics and no tracking.</p>
+      <b style="font-size: 14px">2. Information stored on your device</b>
+      <p style="margin: 0">Session titles, variable names, numbers and write-ups you enter are saved only in your phone’s local storage so you can reopen them in History (up to 20 analyses). This data never leaves your device and is not accessible to us. You can delete it anytime with “Clear” in History, or by clearing the App’s data or uninstalling it.</p>
+      <b style="font-size: 14px">3. Internet use</b>
+      <p style="margin: 0">The App works offline. If you tap a “How to do it” link, your phone’s web browser opens a Google search; that search is governed by Google’s own privacy policy. If you tap the feedback email address, your email app opens; any email you choose to send is used only to respond to you and improve the App, and is not shared.</p>
+      <b style="font-size: 14px">4. Children</b>
+      <p style="margin: 0">The App is intended for college students, researchers and health professionals, and is not directed to children under 13.</p>
+      <b style="font-size: 14px">5. Changes to this policy</b>
+      <p style="margin: 0">If this policy changes, the updated version will be posted in the App and on its listing page with a new effective date.</p>
+      <b style="font-size: 14px">6. Contact</b>
+      <p style="margin: 0">Questions about this policy: <a href="mailto:biostatxia26@gmail.com">biostatxia26@gmail.com</a></p>
+    </div>
+    <div style="padding: 12px 20px 20px; display: flex; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
+      <button onClick="{{ toAbout }}" style="flex: 1; min-height: 52px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">← Back to About</button>
+    </div>
+  </sc-if>
+</div></template>
+<noscript>BioStat XIA needs JavaScript turned on.</noscript>
+<script src="preact.min.js"></script>
+<script src="runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { screen: 'landing', dsel: 'desc', title: '', session: null, history: [], open: null, q: '', armClear: false };
+  }
+  load(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
+  save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  componentDidMount() {
+    const upd = { history: this.load('xia_history', []), session: this.load('xia_session', null) };
+    try {
+      const go = localStorage.getItem('xia_goto');
+      if (go) { upd.screen = go; localStorage.removeItem('xia_goto'); if (go === 'title') upd.title = ''; }
+    } catch (e) {}
+    if (upd.session && upd.screen !== 'title') upd.title = upd.session.title;
+    this.setState(upd);
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const sessionTitle = (s.session && s.session.title) || 'Untitled analysis';
+    const storeSession = (extra) => { const ss = { ...(s.session || {}), ...extra }; this.save('xia_session', ss); };
+    const C = 'Comparative.dc.html', D = 'Descriptive.dc.html', R = 'Correlational.dc.html', X = 'Experimental.dc.html', E = 'Epidemiologic.dc.html', AN = 'Analysis.dc.html';
+    const A = (test) => ({ href: AN, flow: 'Analysis', state: { test, step: 0, nm: {}, v: {}, ck: {}, ssf: {}, h1: 'ne' } });
+    const F = (href, flow, state) => ({ href, flow, state: state || {} });
+    const DESIGNS = [
+      { id: 'desc', label: 'Descriptive / survey', sub: 'Describe a group, or compare it with a standard' },
+      { id: 'corr', label: 'Correlational', sub: 'Relationships between variables, and prediction' },
+      { id: 'comp', label: 'Comparative', sub: 'Compare 2 or more groups' },
+      { id: 'exp', label: 'Experimental / quasi-experimental', sub: 'Pretest–posttest, or 3+ time points' },
+      { id: 'epi', label: 'Cohort · Case-control · Cross-sectional', sub: 'Risk, odds, rates and survival' },
+      { id: 'diag', label: 'Diagnostic accuracy / instrument validation', sub: 'Screening tests, cut-offs, agreement, reliability' }
+    ];
+    const GOALS = {
+      desc: [{ name: 'Describe my data', sub: 'Frequency & %, mean & SD, Likert weighted mean, Cochran’s sample size', ...F(D, 'Descriptive') }, { name: 'Compare a mean with a standard', sub: 'One-sample t-test · Wilcoxon', ...A('onet') }, { name: 'Compare a percentage with a standard', sub: 'One-proportion z-test · exact binomial', ...A('oneprop') }],
+      corr: [{ name: 'Relationship between two variables', sub: 'Pearson r · Spearman ρ', ...F(R, 'Correlational') }, { name: 'A yes/no variable with a numeric one', sub: 'Point-biserial correlation', ...A('pbis') }, { name: 'Ranked data or a small sample', sub: 'Kendall’s tau-b', ...A('kendall') }, { name: 'Predict an outcome', sub: 'Simple or multiple linear regression', ...A('linreg') }],
+      comp: [{ name: 'Compare 2 groups (means)', sub: 't-test · Welch · Mann-Whitney U', ...F(C, 'Comparative') }, { name: 'Compare 3 or more groups', sub: 'ANOVA · Welch’s ANOVA · Kruskal-Wallis, with post hoc tests', ...A('anova') }, { name: 'Compare 2 groups (percentages)', sub: 'Two-proportion z-test', ...A('twoprop') }, { name: 'Two factors at once', sub: 'Two-way ANOVA with interaction', ...A('twoway') }, { name: 'Two categorical variables', sub: 'Chi-square · Cramér’s V · exact test', ...A('chirc') }],
+      exp: [{ name: 'Pretest–posttest (with or without control)', sub: 'Paired t · Wilcoxon · independent t · ANCOVA', ...F(X, 'Experimental') }, { name: '3 or more time points', sub: 'Repeated measures ANOVA · Friedman', ...A('rmanova') }],
+      epi: [{ name: 'Exposure and outcome (2 × 2)', sub: 'RR · OR · PR · chi-square · Fisher · McNemar', ...F(E, 'Epidemiologic') }, { name: 'Larger tables', sub: 'Chi-square for r × c · Cramér’s V', ...A('chirc') }, { name: 'Adjust for one confounder', sub: 'Mantel-Haenszel odds ratio', ...A('mh') }, { name: 'Adjust for several factors', sub: 'Binary logistic regression (AOR)', ...A('logreg') }, { name: 'Counts or rates', sub: 'Poisson · negative binomial regression', ...A('poisson') }, { name: 'Time to event', sub: 'Kaplan-Meier curves · log-rank test', ...A('km') }, { name: 'Time to event, adjusted', sub: 'Cox proportional hazards regression', ...A('cox') }],
+      diag: [{ name: 'Accuracy of a screening or diagnostic test', sub: 'Sensitivity · specificity · PPV · NPV · LR', ...A('sens') }, { name: 'Best cut-off of a score', sub: 'ROC curve · AUC · Youden index', ...A('roc') }, { name: 'Agreement between raters', sub: 'Cohen’s · Fleiss’ · weighted kappa', ...A('kappa') }, { name: 'Reliability of a questionnaire', sub: 'Cronbach’s alpha', ...A('alpha') }, { name: 'Reliability of measurements', sub: 'Intraclass correlation (ICC)', ...A('icc') }]
+    };
+    const STATS = [
+      { name: 'ANCOVA', where: 'Experimental · adjusts for pretest', ...F(X, 'Experimental', { base: false, bc: 'ancova' }) },
+      { name: 'Binary logistic regression', where: 'Adjusted odds ratios', ...A('logreg') },
+      { name: 'Bonferroni pairwise comparisons', where: 'After repeated measures ANOVA', ...A('rmanova') },
+      { name: 'Chi-square test (2 × 2)', where: 'Cohort · case-control · cross-sectional', ...F(E, 'Epidemiologic') },
+      { name: 'Chi-square test (larger tables)', where: 'r × c tables, with Cramér’s V', ...A('chirc') },
+      { name: 'Cochran’s sample size formula', where: 'Descriptive / survey', ...F(D, 'Descriptive', { step: 1 }) },
+      { name: 'Cohen’s kappa', where: 'Agreement between two raters', ...A('kappa') },
+      { name: 'Cox proportional hazards regression', where: 'Time to event, adjusted', ...A('cox') },
+      { name: 'Cramér’s V', where: 'Strength of association, r × c tables', ...A('chirc') },
+      { name: 'Cronbach’s alpha', where: 'Questionnaire reliability', ...A('alpha') },
+      { name: 'Dunn’s post hoc test', where: 'After Kruskal-Wallis', ...{ ...A('kruskal'), state: { ...A('kruskal').state, ck: { norm: false } } } },
+      { name: 'Exact binomial test', where: 'Small samples vs a standard %', ...{ ...A('binom'), state: { ...A('binom').state, ck: { np10: false } } } },
+      { name: 'Fisher-Freeman-Halton exact test', where: 'Small counts, larger tables', ...{ ...A('fisherrc'), state: { ...A('fisherrc').state, ck: { exp5: false } } } },
+      { name: 'Fisher’s exact test', where: 'Small counts in a 2 × 2 table', ...F(E, 'Epidemiologic', { exp5: false, choice: 'fisher', v: { a: '6', b: '2', c: '1', d: '8' } }) },
+      { name: 'Fleiss’ kappa', where: 'Agreement among 3+ raters', ...{ ...A('fleiss'), state: { ...A('fleiss').state, ck: { tworaters: false } } } },
+      { name: 'Frequency & percentage', where: 'Descriptive / survey', ...F(D, 'Descriptive', { mode: 'prop' }) },
+      { name: 'Friedman test', where: '3+ time points, non-normal', ...{ ...A('friedman'), state: { ...A('friedman').state, ck: { norm: false } } } },
+      { name: 'Games-Howell post hoc test', where: 'After Welch’s ANOVA', ...{ ...A('welchanova'), state: { ...A('welchanova').state, ck: { eqv: false } } } },
+      { name: 'Independent samples t-test', where: 'Comparative · 2 groups', ...F(C, 'Comparative', { choice: 't' }) },
+      { name: 'Intraclass correlation (ICC)', where: 'Reliability of measurements', ...A('icc') },
+      { name: 'Kaplan-Meier & log-rank test', where: 'Time to event', ...A('km') },
+      { name: 'Kendall’s tau-b', where: 'Ranked data, small samples', ...A('kendall') },
+      { name: 'Kruskal-Wallis H test', where: '3+ groups, non-normal', ...{ ...A('kruskal'), state: { ...A('kruskal').state, ck: { norm: false } } } },
+      { name: 'Likelihood ratios (LR+, LR−)', where: 'Diagnostic accuracy', ...A('sens') },
+      { name: 'Linear regression (simple / multiple)', where: 'Predict an outcome', ...A('linreg') },
+      { name: 'Mann-Whitney U test', where: 'Comparative · non-normal or ranked', ...F(C, 'Comparative', { norm: false, choice: 'mwu' }) },
+      { name: 'Mantel-Haenszel odds ratio', where: 'Adjust for one confounder', ...A('mh') },
+      { name: 'McNemar’s test', where: 'Matched case-control pairs', ...F(E, 'Epidemiologic', { sub: 'cc', indep: false, choice: 'mcnemar' }) },
+      { name: 'Mean & standard deviation', where: 'Descriptive / survey', ...F(D, 'Descriptive', { mode: 'cont', varName: 'Age' }) },
+      { name: 'Median & interquartile range', where: 'Descriptive · skewed data', ...F(D, 'Descriptive', { mode: 'cont', varName: 'Age', sym: false, choice: 'b' }) },
+      { name: 'Median & mode (Likert)', where: 'Descriptive · ordinal items', ...F(D, 'Descriptive', { mode: 'lik', varName: 'Confidence in measuring BP', equal: false, choice: 'b' }) },
+      { name: 'Negative binomial regression', where: 'Overdispersed counts', ...{ ...A('negbin'), state: { ...A('negbin').state, ck: { overd: false } } } },
+      { name: 'Odds ratio', where: 'Case-control', ...F(E, 'Epidemiologic', { sub: 'cc' }) },
+      { name: 'One-proportion z-test', where: 'A percentage vs a standard', ...A('oneprop') },
+      { name: 'One-sample t-test', where: 'A mean vs a standard', ...A('onet') },
+      { name: 'One-sample Wilcoxon test', where: 'A median vs a standard', ...{ ...A('onewil'), state: { ...A('onewil').state, ck: { norm: false } } } },
+      { name: 'One-way ANOVA', where: '3+ groups, with Tukey post hoc', ...A('anova') },
+      { name: 'Paired t-test', where: 'Experimental · pretest vs posttest', ...F(X, 'Experimental') },
+      { name: 'Pearson correlation (r)', where: 'Correlational', ...F(R, 'Correlational') },
+      { name: 'Point-biserial correlation', where: 'Yes/no × numeric variable', ...A('pbis') },
+      { name: 'Poisson regression', where: 'Counts and rates', ...A('poisson') },
+      { name: 'Prevalence ratio', where: 'Cross-sectional', ...F(E, 'Epidemiologic', { sub: 'cross' }) },
+      { name: 'Relative risk', where: 'Cohort', ...F(E, 'Epidemiologic', { sub: 'cohort' }) },
+      { name: 'Repeated measures ANOVA', where: '3+ time points', ...A('rmanova') },
+      { name: 'ROC curve & AUC', where: 'Best cut-off of a score', ...A('roc') },
+      { name: 'Sensitivity, specificity, PPV & NPV', where: 'Diagnostic accuracy', ...A('sens') },
+      { name: 'Spearman rank correlation (ρ)', where: 'Correlational · ranked or non-normal', ...F(R, 'Correlational', { norm: false, choice: 'spearman' }) },
+      { name: 'Tukey’s HSD post hoc test', where: 'After one-way ANOVA', ...A('anova') },
+      { name: 'Two-proportion z-test', where: 'Compare 2 percentages', ...A('twoprop') },
+      { name: 'Two-way ANOVA', where: 'Two factors and interaction', ...A('twoway') },
+      { name: 'Weighted kappa', where: 'Agreement on ordered categories', ...{ ...A('wkappa'), state: { ...A('wkappa').state, ck: { nominal: false } } } },
+      { name: 'Weighted mean (Likert)', where: 'Descriptive · survey items', ...F(D, 'Descriptive', { mode: 'lik', varName: 'Confidence in measuring BP' }) },
+      { name: 'Welch’s ANOVA', where: '3+ groups, unequal variances', ...{ ...A('welchanova'), state: { ...A('welchanova').state, ck: { eqv: false } } } },
+      { name: 'Welch’s t-test', where: 'Comparative · unequal variances', ...F(C, 'Comparative', { eqv: false, choice: 'welch' }) },
+      { name: 'Wilcoxon signed-rank test', where: 'Experimental · non-normal differences', ...F(X, 'Experimental', { normd: false, wc: 'wilcoxon' }) }
+    ].sort((a, b) => a.name.localeCompare(b.name));
+    const go = (t, label) => () => { storeSession({ design: label }); this.save('xia_preset', { flow: t.flow, state: t.state }); };
+    const q = s.q.trim().toLowerCase();
+    const stats = STATS.filter((t) => !q || (t.name + ' ' + t.where).toLowerCase().includes(q)).map((t) => ({
+      ...t, pick: go(t, t.where)
+    }));
+    const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
+    const hist = (s.history || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 20);
+    let lastDate = '';
+    const entries = hist.map((h) => {
+      const dl = fmtDate(h.date), showDate = dl !== lastDate; lastDate = dl;
+      return { ...h, dateLabel: dl.toUpperCase(), showDate, time: fmtTime(h.date), open: s.open === h.id, toggle: () => set({ open: s.open === h.id ? null : h.id }),
+        canEdit: !!(h.flow && h.data), href: (h.flow || 'Main') + '.dc.html',
+        reopen: () => { this.save('xia_session', { id: h.id, title: h.title, design: h.design }); this.save('xia_preset', { flow: h.flow, state: h.data }); } };
+    });
+    return {
+      isLanding: s.screen === 'landing', isTitle: s.screen === 'title', isDesign: s.screen === 'design', isChoose: s.screen === 'choose', isHistory: s.screen === 'history',
+      histCount: hist.length,
+      startStat: () => set({ screen: 'title', title: '' }),
+      openHistory: () => set({ screen: 'history', history: this.load('xia_history', []), armClear: false }),
+      toLanding: () => set({ screen: 'landing', armClear: false }),
+      toAbout: () => set({ screen: 'about' }), toPrivacy: () => set({ screen: 'privacy' }),
+      isAbout: s.screen === 'about', isPrivacy: s.screen === 'privacy',
+      toDesign: () => set({ screen: 'design' }),
+      toChoose: () => set({ screen: 'choose', q: '' }),
+      title: s.title, setTitle: (e) => set({ title: e.target.value }),
+      today: new Date().toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' }),
+      confirmTitle: () => { const ss = { id: Date.now(), title: s.title.trim() || 'Untitled analysis', started: new Date().toISOString() }; this.save('xia_session', ss); try { localStorage.removeItem('xia_preset'); } catch (e) {} set({ session: ss, screen: 'design' }); },
+      sessionTitle,
+      designs: DESIGNS.map((d) => ({ ...d, pick: () => set({ screen: 'goals', dsel: d.id }) })),
+      isGoals: s.screen === 'goals', goalDesign: ((DESIGNS.find((d) => d.id === s.dsel) || DESIGNS[0]).label).toUpperCase(),
+      goals: (GOALS[s.dsel] || GOALS.desc).map((g) => ({ ...g, pick: go(g, (DESIGNS.find((d) => d.id === s.dsel) || DESIGNS[0]).label) })),
+      allCount: STATS.length, q: s.q, setQ: (e) => set({ q: e.target.value }), stats, statCount: stats.length,
+      entries, noHistory: hist.length === 0, hasHistory: hist.length > 0,
+      clearLabel: s.armClear ? 'Tap again to clear' : 'Clear',
+      clearHistory: () => { if (!s.armClear) { set({ armClear: true }); return; } this.save('xia_history', []); set({ history: [], armClear: false, open: null }); }
+    };
+  }
+}
+
+__mount(Component);
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+</script>
+</body>
+</html>
