@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "BioStat XIA",
   "short_name": "BioStat XIA",
   "description": "Biostatistics eXplanatory and Instructional Aide",
@@ -31,6 +32,43 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/screenshot-1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Home: your biostatistics aide"
+    },
+    {
+      "src": "screenshots/screenshot-2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Start from your research design"
+    },
+    {
+      "src": "screenshots/screenshot-3.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Check assumptions and get the right test"
+    },
+    {
+      "src": "screenshots/screenshot-4.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Enter your results in one place"
+    },
+    {
+      "src": "screenshots/screenshot-5.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Get your results table and write-up"
     }
   ]
 }
