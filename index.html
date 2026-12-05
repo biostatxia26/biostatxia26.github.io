@@ -146,7 +146,7 @@ a{color:#0F766E}a:hover{color:#115E59}
   <sc-if value="{{ isAbout }}" hint-placeholder-val="{{ false }}">
     <div style="background: #12263A; color: #FFFFFF; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center">
       <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">About</span>
-      <span style="font-size: 12px; color: #CBD5E1">Version 1.0.0</span>
+      <span style="font-size: 12px; color: #CBD5E1">Version 1.1.0</span>
     </div>
     <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
       <div style="display: flex; flex-direction: column; gap: 4px; padding: 4px 0 6px">
@@ -154,6 +154,12 @@ a{color:#0F766E}a:hover{color:#115E59}
         <span style="font-size: 13px; color: #4B5B6B">Biostatistics eXplanatory and Instructional Aide</span>
       </div>
       <div style="background: #E6F2F1; border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.5; color: #134E4A">Made with Filipino students in mind.<br><b>Mabuhay ang Kabataang Pilipino!</b></div>
+      <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">WHAT’S NEW IN 1.1</span>
+        <b style="font-size: 14px">Compute from my data</b>
+        <span>Download a data template, fill it in Excel, Google Sheets or WPS Office, then upload it or paste your columns. BioStat XIA checks your data, runs the assumption checks, suggests the right test (you decide), and fills in the table, write-up and limitations.</span>
+        <span>Available for every test except logistic, Poisson and negative binomial regression, Cox regression and ANCOVA. For those, type the results from your software.</span>
+      </div>
       <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
         <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">AUTHOR</span>
         <b style="font-size: 15px">Joselito Christian Paulus Villanueva, M.Sc.</b>
@@ -170,11 +176,69 @@ a{color:#0F766E}a:hover{color:#115E59}
       <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55; color: #7C2D12">
         <b style="font-size: 14px">Disclaimer</b>
         <span>BioStat XIA is an educational aid. Its recommendations, sample sizes, tables and write-ups depend entirely on the information you enter. Always verify results with statistical software (e.g., jamovi, SPSS, G*Power) and consult your adviser or a statistician. Do not use it for clinical or treatment decisions. The author and developer are not liable for decisions made using the app.</span>
+        <b style="font-size: 14px; margin-top: 4px">About computed results</b>
+        <span>• <b>Your data, your responsibility.</b> The app reads your file as it is. It flags blanks, typos and unknown labels, but it cannot tell when a wrong value is still a valid number (e.g., 210 typed instead of 120). Clean and double-check your data first.</span>
+        <span>• <b>Assumption checks are guides, not rules.</b> Normality and equal-variance tests miss problems in small samples and flag tiny ones in large samples. Look at your plots and follow your adviser. The app suggests a test; you make the final choice.</span>
+        <span>• <b>Verify before you submit.</b> The computations were checked against R (the engine behind jamovi) on test data, but this app has not been formally validated. Re-run your final analysis in jamovi, SPSS or R and report those values.</span>
+        <span>• <b>Rounding.</b> Values are shown to 2 decimals (p to 3), so the last digit may differ slightly from your software.</span>
+        <span>• <b>Methods differ between programs.</b> Some post hoc tests and options are not jamovi’s defaults (see How the app computes). Use the same method in your software when you compare.</span>
       </div>
       <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
         <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">YOUR PRIVACY</span>
-        <span>No account, no ads, no tracking. Your stat jobs are saved only on this phone and are never sent to us or anyone else. You can delete them anytime in History.</span>
+        <span>No account, no ads, no tracking. Your stat jobs are saved only on this phone and are never sent to us or anyone else. Data files you upload or paste for “Compute from my data” are read on this phone only and are not kept in History. You can delete saved jobs anytime in History.</span>
         <button onClick="{{ toPrivacy }}" style="min-height: 44px; border-radius: 10px; border: 1px solid #0F766E; background: #FFFFFF; color: #0F766E; font: inherit; font-weight: 600">Read the full privacy policy</button>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">HOW THE APP COMPUTES</span>
+        <span>All calculations run on your phone; your data are never uploaded. Methods follow the default settings of R and jamovi unless noted.</span>
+        <span>• <b>Normality:</b> Shapiro-Wilk (Royston’s algorithm). <b>Equal variances:</b> Levene’s test centered on the mean.</span>
+        <span>• <b>t-tests:</b> Student’s and Welch’s; Cohen’s d uses the pooled SD (paired: mean difference ÷ SD of differences).</span>
+        <span>• <b>Rank tests:</b> Mann-Whitney U and Wilcoxon signed-rank give exact p-values when n &lt; 50 with no ties (no zero differences); otherwise a normal approximation with continuity and tie corrections. Effect size r = |z| ÷ √N.</span>
+        <span>• <b>Correlations:</b> Spearman p is exact for small samples without ties (otherwise t-approximation); Kendall’s τb is exact when n &lt; 50 with no ties (otherwise normal approximation).</span>
+        <span>• <b>ANOVA family:</b> Tukey HSD (Tukey-Kramer) and Games-Howell use the studentized range distribution. Kruskal-Wallis is followed by <b>Dunn’s test with Bonferroni correction</b> (jamovi’s default is DSCF).</span>
+        <span>• <b>Two-way ANOVA:</b> Type III sums of squares, partial η².</span>
+        <span>• <b>Repeated measures:</b> Mauchly’s test; Greenhouse-Geisser correction applied automatically when sphericity is violated; Bonferroni-adjusted paired t-tests. Friedman pairs use <b>Bonferroni-adjusted Wilcoxon tests</b> (jamovi uses Durbin-Conover).</span>
+        <span>• <b>Tables:</b> chi-square without continuity correction (as in jamovi); Fisher’s and Fisher-Freeman-Halton exact tests; Mantel-Haenszel χ² with continuity correction; Breslow-Day without Tarone’s adjustment.</span>
+        <span>• <b>Survival:</b> Kaplan-Meier medians and the log-rank test.</span>
+        <span>• <b>ROC:</b> AUC with DeLong 95% CI and p; best cut-off by Youden’s index.</span>
+        <span>• <b>Agreement and reliability:</b> weighted kappa uses <b>quadratic weights</b>; Fleiss’ kappa p uses the large-sample standard error; ICC is ICC(2,1): two-way random effects, absolute agreement, single measurement.</span>
+        <span>• <b>Descriptives:</b> SD with n − 1; quartiles by R’s default method (type 7), which can differ slightly from SPSS.</span>
+        <span>• <b>Missing data:</b> rows with a blank or invalid value in any needed column are left out (listwise) and reported.</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
+        <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">REFERENCES FOR COMPUTATION METHODS</span>
+        <span>R Core Team. (2024). <i>R: A language and environment for statistical computing</i>. R Foundation for Statistical Computing. Used to verify the computations.</span>
+        <span>Shapiro, S. S., &amp; Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). <i>Biometrika, 52</i>(3–4), 591–611.</span>
+        <span>Royston, P. (1995). Remark AS R94: A remark on algorithm AS 181: The W-test for normality. <i>Applied Statistics, 44</i>(4), 547–551.</span>
+        <span>Levene, H. (1960). Robust tests for equality of variances. In I. Olkin (Ed.), <i>Contributions to probability and statistics</i> (pp. 278–292). Stanford University Press.</span>
+        <span>Welch, B. L. (1947). The generalization of “Student’s” problem when several different population variances are involved. <i>Biometrika, 34</i>(1–2), 28–35.</span>
+        <span>Welch, B. L. (1951). On the comparison of several mean values: An alternative approach. <i>Biometrika, 38</i>(3–4), 330–336.</span>
+        <span>Mann, H. B., &amp; Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. <i>Annals of Mathematical Statistics, 18</i>(1), 50–60.</span>
+        <span>Wilcoxon, F. (1945). Individual comparisons by ranking methods. <i>Biometrics Bulletin, 1</i>(6), 80–83.</span>
+        <span>Spearman, C. (1904). The proof and measurement of association between two things. <i>American Journal of Psychology, 15</i>(1), 72–101.</span>
+        <span>Kendall, M. G. (1938). A new measure of rank correlation. <i>Biometrika, 30</i>(1–2), 81–93.</span>
+        <span>Kramer, C. Y. (1956). Extension of multiple range tests to group means with unequal numbers of replications. <i>Biometrics, 12</i>(3), 307–310.</span>
+        <span>Games, P. A., &amp; Howell, J. F. (1976). Pairwise multiple comparison procedures with unequal n’s and/or variances. <i>Journal of Educational Statistics, 1</i>(2), 113–125.</span>
+        <span>Kruskal, W. H., &amp; Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. <i>Journal of the American Statistical Association, 47</i>(260), 583–621.</span>
+        <span>Dunn, O. J. (1964). Multiple comparisons using rank sums. <i>Technometrics, 6</i>(3), 241–252.</span>
+        <span>Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. <i>Journal of the American Statistical Association, 32</i>(200), 675–701.</span>
+        <span>Mauchly, J. W. (1940). Significance test for sphericity of a normal n-variate distribution. <i>Annals of Mathematical Statistics, 11</i>(2), 204–209.</span>
+        <span>Greenhouse, S. W., &amp; Geisser, S. (1959). On methods in the analysis of profile data. <i>Psychometrika, 24</i>(2), 95–112.</span>
+        <span>Freeman, G. H., &amp; Halton, J. H. (1951). Note on an exact treatment of contingency, goodness of fit and other problems of significance. <i>Biometrika, 38</i>(1–2), 141–149.</span>
+        <span>Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. <i>Journal of the American Statistical Association, 22</i>(158), 209–212.</span>
+        <span>Mantel, N., &amp; Haenszel, W. (1959). Statistical aspects of the analysis of data from retrospective studies of disease. <i>Journal of the National Cancer Institute, 22</i>(4), 719–748.</span>
+        <span>Breslow, N. E., &amp; Day, N. E. (1980). <i>Statistical methods in cancer research: Vol. 1. The analysis of case-control studies</i>. IARC.</span>
+        <span>Kaplan, E. L., &amp; Meier, P. (1958). Nonparametric estimation from incomplete observations. <i>Journal of the American Statistical Association, 53</i>(282), 457–481.</span>
+        <span>Mantel, N. (1966). Evaluation of survival data and two new rank order statistics arising in its consideration. <i>Cancer Chemotherapy Reports, 50</i>(3), 163–170.</span>
+        <span>DeLong, E. R., DeLong, D. M., &amp; Clarke-Pearson, D. L. (1988). Comparing the areas under two or more correlated receiver operating characteristic curves: A nonparametric approach. <i>Biometrics, 44</i>(3), 837–845.</span>
+        <span>Youden, W. J. (1950). Index for rating diagnostic tests. <i>Cancer, 3</i>(1), 32–35.</span>
+        <span>Cohen, J. (1968). Weighted kappa: Nominal scale agreement with provision for scaled disagreement or partial credit. <i>Psychological Bulletin, 70</i>(4), 213–220.</span>
+        <span>Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. <i>Psychological Bulletin, 76</i>(5), 378–382.</span>
+        <span>Fleiss, J. L., Cohen, J., &amp; Everitt, B. S. (1969). Large sample standard errors of kappa and weighted kappa. <i>Psychological Bulletin, 72</i>(5), 323–327.</span>
+        <span>Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <i>Psychometrika, 16</i>(3), 297–334.</span>
+        <span>Shrout, P. E., &amp; Fleiss, J. L. (1979). Intraclass correlations: Uses in assessing rater reliability. <i>Psychological Bulletin, 86</i>(2), 420–428.</span>
+        <span>McGraw, K. O., &amp; Wong, S. P. (1996). Forming inferences about some intraclass correlation coefficients. <i>Psychological Methods, 1</i>(1), 30–46.</span>
+        <span>Hyndman, R. J., &amp; Fan, Y. (1996). Sample quantiles in statistical packages. <i>The American Statistician, 50</i>(4), 361–365.</span>
       </div>
       <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.55">
         <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">REFERENCES FOR INTERPRETATION RULES</span>
@@ -192,7 +256,7 @@ a{color:#0F766E}a:hover{color:#115E59}
         <span style="font-size: 12px; font-weight: 700; color: #0F766E; letter-spacing: 0.04em">OPEN-SOURCE LICENSES</span>
         <span>Fonts: Inter, Nunito and Space Grotesk, used under the SIL Open Font License 1.1 (scripts.sil.org/OFL).</span>
       </div>
-      <span style="font-size: 12px; color: #4B5B6B; text-align: center; padding: 4px 0 8px">© 2026 jcpmvillanueva. All rights reserved.<br>BioStat XIA version 1.0.0</span>
+      <span style="font-size: 12px; color: #4B5B6B; text-align: center; padding: 4px 0 8px">© 2026 jcpmvillanueva. All rights reserved.<br>BioStat XIA version 1.1.0</span>
     </div>
     <div style="padding: 12px 20px 20px; display: flex; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
       <button onClick="{{ toLanding }}" style="flex: 1; min-height: 52px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">← Back</button>
@@ -202,22 +266,24 @@ a{color:#0F766E}a:hover{color:#115E59}
   <sc-if value="{{ isPrivacy }}" hint-placeholder-val="{{ false }}">
     <div style="background: #12263A; color: #FFFFFF; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center">
       <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Privacy policy</span>
-      <span style="font-size: 12px; color: #CBD5E1">Version 1.0.0</span>
+      <span style="font-size: 12px; color: #CBD5E1">Version 1.1.0</span>
     </div>
     <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 1.6; color: #1E293B">
-      <span style="font-size: 12px; color: #4B5B6B">Effective date: December 5, 2026</span>
+      <span style="font-size: 12px; color: #4B5B6B">Effective date: December 6, 2026</span>
       <p style="margin: 0">This policy explains how <b>BioStat XIA</b> (the “App”), developed by JCP Villanueva, handles your information. We respect your privacy in line with the Philippine Data Privacy Act of 2012 (Republic Act No. 10173).</p>
       <b style="font-size: 14px">1. Information we collect</b>
       <p style="margin: 0">We do not collect, store or share any personal information. The App has no user accounts, no advertising, no analytics and no tracking.</p>
       <b style="font-size: 14px">2. Information stored on your device</b>
       <p style="margin: 0">Session titles, variable names, numbers and write-ups you enter are saved only in your phone’s local storage so you can reopen them in History (up to 20 analyses). This data never leaves your device and is not accessible to us. You can delete it anytime with “Clear” in History, or by clearing the App’s data or uninstalling it.</p>
-      <b style="font-size: 14px">3. Internet use</b>
+      <b style="font-size: 14px">3. Data files you compute from</b>
+      <p style="margin: 0">When you use “Compute from my data”, the CSV or Excel file you choose (or the columns you paste) is read and analyzed entirely on your phone. It is never uploaded or sent anywhere. The raw data are not saved in History; only your settings and the computed results are saved if you tap Save session. Templates you download are saved by your phone to its Downloads folder.</p>
+      <b style="font-size: 14px">4. Internet use</b>
       <p style="margin: 0">The App works offline. If you tap a “How to do it” link, your phone’s web browser opens a Google search; that search is governed by Google’s own privacy policy. If you tap the feedback email address, your email app opens; any email you choose to send is used only to respond to you and improve the App, and is not shared.</p>
-      <b style="font-size: 14px">4. Children</b>
+      <b style="font-size: 14px">5. Children</b>
       <p style="margin: 0">The App is intended for college students, researchers and health professionals, and is not directed to children under 13.</p>
-      <b style="font-size: 14px">5. Changes to this policy</b>
+      <b style="font-size: 14px">6. Changes to this policy</b>
       <p style="margin: 0">If this policy changes, the updated version will be posted in the App and on its listing page with a new effective date.</p>
-      <b style="font-size: 14px">6. Contact</b>
+      <b style="font-size: 14px">7. Contact</b>
       <p style="margin: 0">Questions about this policy: <a href="mailto:biostatxia26@gmail.com">biostatxia26@gmail.com</a></p>
     </div>
     <div style="padding: 12px 20px 20px; display: flex; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">

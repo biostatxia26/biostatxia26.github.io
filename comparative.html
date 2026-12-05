@@ -165,7 +165,103 @@ a{color:#0F766E}a:hover{color:#115E59}
     </sc-if>
 
     <sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
-      <h1 class="h">Enter your results</h1>
+      <sc-if value="{{ isChoose }}" hint-placeholder-val="{{ true }}">
+        <span class="cap">{{ testNameU }} · STEP 5 OF 6</span>
+        <h1 class="h" style="font-size: 24px">How will you get your results?</h1>
+        <p style="margin: 0; font-size: 14px; color: #4B5B6B; line-height: 1.5">Pick one. Both paths end with the same results table and write-up.</p>
+        <button onClick="{{ pickCompute }}" style="text-align: left; background: #FFFFFF; border: 2px solid #0F766E; border-radius: 14px; padding: 16px; font: inherit; color: #12263A; display: flex; flex-direction: column; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 10px; width: 100%"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18"></path></svg><b style="font-size: 17px; flex: 1">Compute from my data</b><span style="background: #5EEAD4; color: #134E4A; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px">NEW</span></span>
+          <span style="font-size: 14px; line-height: 1.5; color: #334155">Download a ready-made template, fill it in Excel or Google Sheets, upload it back. BioStat XIA checks assumptions and computes everything.</span>
+          <span style="font-size: 13px; font-weight: 600; color: #0F766E">Best for: small to medium datasets, no SPSS needed</span>
+        </button>
+        <button onClick="{{ pickManual }}" style="text-align: left; background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 14px; padding: 16px; font: inherit; color: #12263A; display: flex; flex-direction: column; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 10px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#33506A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg><b style="font-size: 17px">I already ran it in software</b></span>
+          <span style="font-size: 14px; line-height: 1.5; color: #334155">Type the numbers from your jamovi, SPSS or Excel output (means, SDs, t, p).</span>
+          <span style="font-size: 13px; font-weight: 600; color: #4B5B6B">Best for: large datasets, complex models</span>
+        </button>
+        <div class="ok" style="font-size: 13px"><b>Tip:</b> Clean your data first (typos, blanks, reverse-scored items) in your spreadsheet. The app reads it; it doesn’t edit it.</div>
+      </sc-if>
+
+      <sc-if value="{{ isTpl }}" hint-placeholder-val="{{ false }}">
+        <span class="cap">COMPUTE FROM MY DATA · 1 OF 3</span>
+        <h1 class="h" style="font-size: 24px">Your data template</h1>
+        <p style="margin: 0; font-size: 14px; color: #4B5B6B; line-height: 1.5">Built from the names you entered. One row per participant.</p>
+        <div style="border: 1px solid #D5DDE3; border-radius: 12px; overflow: hidden; background: #FFFFFF; font-size: 13px">
+          <div style="display: flex; background: #12263A; color: #FFFFFF; font-weight: 600"><span style="width: 44px; padding: 9px 10px; border-right: 1px solid #33506A">ID</span><span style="flex: 1; padding: 9px 10px; border-right: 1px solid #33506A; overflow-wrap: anywhere">{{ colG }}</span><span style="flex: 1; padding: 9px 10px; overflow-wrap: anywhere">{{ colY }}</span></div>
+          <div style="display: flex; border-bottom: 1px solid #EEF2F5; color: #334155"><span style="width: 44px; padding: 9px 10px">1</span><span style="flex: 1; padding: 9px 10px">{{ g1 }}</span><span style="flex: 1; padding: 9px 10px">{{ ex1 }}</span></div>
+          <div style="display: flex; color: #334155"><span style="width: 44px; padding: 9px 10px">2</span><span style="flex: 1; padding: 9px 10px">{{ g2 }}</span><span style="flex: 1; padding: 9px 10px">{{ ex2 }}</span></div>
+          <div style="background: #FFF7ED; color: #7C2D12; padding: 8px 10px; border-top: 1px solid #FED7AA">Rows 1–2 are examples. Delete them before you upload.</div>
+        </div>
+        <div class="card" style="font-size: 14px; line-height: 1.5">
+          <span class="cap">ALLOWED VALUES</span>
+          <span><b>{{ colG }}:</b> {{ g1 }} or {{ g2 }} (exact spelling)</span>
+          <span><b>{{ colY }}:</b> numbers only, no units</span>
+          <span><b>Blank cells</b> are skipped and reported.</span>
+        </div>
+        <a href="#" onClick="{{ dlCsv }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; background: #0F766E; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>Download CSV template</a>
+        <a href="#" onClick="{{ dlXlsx }}" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; border: 1px solid #0F766E; background: #FFFFFF; color: #0F766E; text-decoration: none; font-weight: 600; font-size: 15px">Download Excel template (with dropdowns)</a>
+        <span style="font-size: 13px; color: #4B5B6B; text-align: center; line-height: 1.5">Saved to Downloads as <b>{{ csvName }}</b>.<br>Open it in Excel, Google Sheets or WPS Office.</span>
+      </sc-if>
+
+      <sc-if value="{{ isUpload }}" hint-placeholder-val="{{ false }}">
+        <span class="cap">COMPUTE FROM MY DATA · 2 OF 3</span>
+        <h1 class="h" style="font-size: 24px">Upload your filled file</h1>
+        <label style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 16px; border: 2px dashed #0F766E; border-radius: 16px; background: #FFFFFF; text-align: center; cursor: pointer">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"></path><path d="M7 9l5-5 5 5"></path><path d="M5 20h14"></path></svg>
+          <b style="font-size: 17px">{{ fileLabel }}</b>
+          <span style="font-size: 13px; color: #4B5B6B">From Downloads, Google Drive or Sheets</span>
+          <span style="display: flex; gap: 8px"><span style="background: #E6F2F1; color: #134E4A; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px">.CSV</span><span style="background: #E6F2F1; color: #134E4A; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px">.XLSX</span></span>
+          <input type="file" accept=".csv,.xlsx,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange="{{ onFile }}" style="position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer">
+        </label>
+        <sc-if value="{{ readErrOn }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ readErr }}</div></sc-if>
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4B5B6B"><span style="flex: 1; height: 1px; background: #D5DDE3"></span>or paste columns<span style="flex: 1; height: 1px; background: #D5DDE3"></span></div>
+        <label class="lbl">Paste from Excel or Google Sheets (with headers)<textarea class="inp" rows="4" value="{{ paste }}" onChange="{{ setPaste }}" placeholder="{{ pasteHint }}" style="font-family: ui-monospace, monospace; font-size: 13px; resize: vertical"></textarea></label>
+        <div class="tip"><b>Using Excel on your phone?</b> It saves as .xlsx by default. That’s fine — BioStat XIA reads both.</div>
+        <span style="font-size: 12px; color: #4B5B6B; display: flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Your file stays on this phone. Nothing is uploaded online.</span>
+      </sc-if>
+
+      <sc-if value="{{ isCheck }}" hint-placeholder-val="{{ false }}">
+        <span class="cap">COMPUTE FROM MY DATA · 3 OF 3</span>
+        <h1 class="h" style="font-size: 24px">Check your data</h1>
+        <span style="font-size: 13px; color: #4B5B6B">{{ dsrc }} · read just now</span>
+        <sc-if value="{{ chkErrOn }}" hint-placeholder-val="{{ false }}"><div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; color: #7C2D12; font-size: 14px; line-height: 1.5"><b>Can’t compute yet.</b> {{ chkErr }}</div></sc-if>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ chkTiles }}" as="t" hint-placeholder-count="3"><div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-size: 12px; color: #4B5B6B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.k }}</span><b style="font-size: 26px">{{ t.v }}</b></div></sc-for>
+        </div>
+        <sc-for list="{{ chkNotes }}" as="n" hint-placeholder-count="1"><div style="background: #E6F2F1; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #134E4A; display: flex; gap: 10px; line-height: 1.45"><span aria-hidden="true" style="font-weight: 700">✓</span><span><b>{{ n.h }}</b> {{ n.t }}</span></div></sc-for>
+        <sc-for list="{{ chkWarns }}" as="n" hint-placeholder-count="1"><div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #7C2D12; display: flex; gap: 10px; line-height: 1.45"><span aria-hidden="true" style="font-weight: 700">!</span><span><b>{{ n.h }}</b> {{ n.t }}</span></div></sc-for>
+        <sc-if value="{{ chkFirstOn }}" hint-placeholder-val="{{ true }}">
+          <div style="border: 1px solid #D5DDE3; border-radius: 12px; background: #FFFFFF; font-size: 14px; overflow: hidden">
+            <div class="cap" style="padding: 10px 14px; border-bottom: 1px solid #EEF2F5">FIRST ROWS</div>
+            <sc-for list="{{ chkFirst }}" as="r" hint-placeholder-count="3"><div style="display: flex; padding: 8px 14px; border-bottom: 1px solid #F1F5F9"><span style="width: 56px">{{ r.a }}</span><span style="flex: 1">{{ r.b }}</span><span style="flex: 1">{{ r.c }}</span></div></sc-for>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px; font-size: 12px; line-height: 1.45; color: #7C2D12; background: #FFF7ED; border-radius: 10px; padding: 10px 12px"><span aria-hidden="true">⚠</span><span>BioStat XIA reads your file as it is. It can’t tell when a wrong value is still a number (e.g., 210 typed instead of 120), so compare the counts and first rows with your data before computing.</span></div>
+      </sc-if>
+
+      <sc-if value="{{ isAssume }}" hint-placeholder-val="{{ false }}">
+        <span class="cap">ASSUMPTION CHECK · {{ testNameU }}</span>
+        <h1 class="h" style="font-size: 24px">{{ aTitle }}</h1>
+        <div class="card" style="gap: 10px">
+          <sc-for list="{{ aRows }}" as="r" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start"><span style="font-size: 14px; line-height: 1.35">{{ r.k }}<br><span style="font-size: 12px; color: #4B5B6B">{{ r.d }}</span></span><span style="{{ r.tagStyle }}">{{ r.tag }}</span></div></sc-for>
+        </div>
+        <div class="ok"><b>What this means</b><br>{{ aMeans }}</div>
+        <button onClick="{{ aSugPick }}" style="text-align: left; background: #FFFFFF; border: 2px solid #0F766E; border-radius: 14px; padding: 14px 16px; font: inherit; color: #12263A; display: flex; flex-direction: column; gap: 6px">
+          <span style="display: flex; align-items: center; gap: 8px; width: 100%"><b style="font-size: 16px; flex: 1">{{ aSugName }}</b><span style="background: #5EEAD4; color: #134E4A; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px">{{ aSugBadge }}</span></span>
+          <span style="font-size: 14px; line-height: 1.45; color: #334155">{{ aSugWhy }}</span>
+        </button>
+        <sc-if value="{{ aHasAlt }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ aAltPick }}" style="text-align: left; background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 14px; padding: 14px 16px; font: inherit; color: #12263A; display: flex; flex-direction: column; gap: 6px">
+            <b style="font-size: 16px">{{ aAltName }}</b>
+            <span style="font-size: 14px; line-height: 1.45; color: #334155">{{ aAltWhy }}</span>
+          </button>
+        </sc-if>
+        <span style="font-size: 13px; color: #4B5B6B">Either way, your write-up will state which test was used and why.</span>
+        <div style="display: flex; gap: 8px; font-size: 12px; line-height: 1.45; color: #7C2D12; background: #FFF7ED; border-radius: 10px; padding: 10px 12px"><span aria-hidden="true">⚠</span><span>Assumption tests are guides, not rules: they can miss problems in small samples and flag tiny ones in large samples. Look at your plots and follow your adviser. The final choice is yours.</span></div>
+      </sc-if>
+
+      <sc-if value="{{ isManual }}" hint-placeholder-val="{{ false }}">
+        <h1 class="h">Enter your results</h1>
       <span style="font-size: 13px; color: #4B5B6B; line-height: 1.45">Copy these from your {{ testName }} output. Values in {{ unitOrDash }}.</span>
       <div class="card">
         <span class="cap">GROUP STATISTICS</span>
@@ -185,10 +281,21 @@ a{color:#0F766E}a:hover{color:#115E59}
         </sc-for>
         <span style="font-size: 12px; color: #4B5B6B">Level of significance: α = {{ alphaTxt }} ({{ tailTxt }}), from step 3.</span>
       </div>
+      <button onClick="{{ pickCompute }}" style="min-height: 44px; border: 0; background: transparent; color: #0F766E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline">Compute from my data instead</button>
+      </sc-if>
     </sc-if>
 
     <sc-if value="{{ s6 }}" hint-placeholder-val="{{ false }}">
       <h1 class="h">What your results mean</h1>
+      <sc-if value="{{ decOn }}" hint-placeholder-val="{{ false }}">
+        <span class="cap">COMPUTED FROM YOUR DATA</span>
+        <div class="card" style="font-size: 14px; line-height: 1.5">
+          <span class="cap">{{ decCap }}</span>
+          <span>{{ decReason }}</span>
+          <span style="font-size: 12px; color: #4B5B6B">This reason is included in your write-up.</span>
+          <span style="font-size: 12px; line-height: 1.45; color: #7C2D12; background: #FFF7ED; border-radius: 8px; padding: 8px 10px">⚠ Educational aid. Computed on this phone and checked against R on test data, but not formally validated. Re-run your final analysis in jamovi, SPSS or R and report those values. Not for clinical decisions.</span>
+        </div>
+      </sc-if>
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
         <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3">
           <div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 10px; padding: 8px; display: flex; flex-direction: column"><span style="font-size: 11px; color: #4B5B6B">{{ t.k }}</span><b style="font-size: 17px">{{ t.v }}</b></div>
@@ -219,6 +326,8 @@ a{color:#0F766E}a:hover{color:#115E59}
       </div>
       <button onClick="{{ copy }}" style="min-height: 48px; background: #FFFFFF; color: #0F766E; border: 2px solid #0F766E; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">{{ copyLabel }}</button>
       <sc-if value="{{ copyManual }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #7C2D12">Copying was blocked here. Press and hold the write-up text above, select it, then choose Copy.</span></sc-if>
+      <a href="#" download="{{ docName }}" onClick="{{ exportDocx }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; background: #12263A; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>Download .docx (table + write-up)</a>
+      <sc-if value="{{ docxMsgOn }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #4B5B6B">{{ docxMsg }}</span></sc-if>
     </sc-if>
   </div>
 
@@ -230,7 +339,7 @@ a{color:#0F766E}a:hover{color:#115E59}
       <a href="Main.dc.html" onClick="{{ goDesign }}" style="display: flex; align-items: center; min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">← Designs</a>
     </sc-if>
     <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
-      <button onClick="{{ back }}" style="min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">Back</button>
+      <button onClick="{{ back }}" style="{{ backStyle }}">{{ backLabel }}</button>
     </sc-if>
     <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
       <button onClick="{{ next }}" style="flex: 1; min-height: 52px; background: #0F766E; color: #FFFFFF; border: 0; border-radius: 12px; font: inherit; font-weight: 600; font-size: 16px">{{ nextLabel }}</button>
@@ -277,6 +386,335 @@ class Component extends DCLogic {
       e.currentTarget.href = URL.createObjectURL(blob);
     } catch (err) { if (e && e.preventDefault) e.preventDefault(); }
   }
+  docxBytes(r) {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const run = (t, o) => { o = o || {}; return '<w:r><w:rPr>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + esc(t) + '</w:t></w:r>'; };
+    const para = (runs, o) => { o = o || {}; return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 120 : o.after) + '" w:line="' + (o.line || 240) + '" w:lineRule="auto"/>' + (o.indent ? '<w:ind w:firstLine="720"/>' : '') + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + runs + '</w:p>'; };
+    const tables = r.tables ? r.tables.map((t, i) => ({ num: t.num || 'Table ' + (i + 1), title: t.title, head: (t.tHead || []).map((h) => h.t), rows: (t.tRows || []).map((x) => x.cells.map((c) => c.t)), note: t.note }))
+      : [{ num: 'Table 1', title: r.tTitle, head: (r.tHead || []).map((h) => h.t), rows: (r.tRows || []).map((x) => x.cells.map((c) => c.t)), note: r.tNote }];
+    const line = (side, sz) => '<w:' + side + ' w:val="single" w:sz="' + sz + '" w:space="0" w:color="000000"/>';
+    const cell = (t, j, top, bottom, bold) => '<w:tc><w:tcPr><w:tcBorders>' + (top ? line('top', top) : '') + (bottom ? line('bottom', bottom) : '') + '</w:tcBorders></w:tcPr>' + para(run(t, { b: bold, sz: 22 }), { after: 40, before: 40, jc: j === 0 ? 'left' : 'center' }) + '</w:tc>';
+    let body = para(run(r.sessionTitle || 'BioStat XIA analysis', { b: true, sz: 28 }), { after: 60 })
+      + para(run([this.designLabel, r.histTest || r.testName, new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })].filter(Boolean).join(' · '), { i: true, sz: 20 }), { after: 240 });
+    tables.forEach((t) => {
+      if (!t.head.length) return;
+      body += para(run(t.num, { b: true }), { keep: true, after: 0, before: 240 }) + para(run(t.title, { i: true }), { keep: true, after: 120 });
+      const n = t.rows.length;
+      body += '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="autofit"/></w:tblPr>'
+        + '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + t.head.map((h, j) => cell(h, j, 12, 6, false)).join('') + '</w:tr>'
+        + t.rows.map((row, ri) => '<w:tr>' + row.map((c, j) => cell(c, j, 0, ri === n - 1 ? 12 : 0, false)).join('') + '</w:tr>').join('')
+        + '</w:tbl>';
+      if (t.note) body += para(run('Note. ', { i: true, sz: 20 }) + run(t.note, { sz: 20 }), { before: 80, after: 240 });
+    });
+    body += para(run(s_fmtLabel(this.state.fmt), { b: true }), { before: 240, after: 120 });
+    String(r.writeup || '').split(/\n\s*\n/).forEach((p) => { body += para(run(p.trim()), { indent: true, line: 480, after: 0 }); });
+    function s_fmtLabel(f) { return f === 'apa' ? 'Results (APA style)' : 'Results and Discussion'; }
+    const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body
+      + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-PH"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
+    const files = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+      ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['word/document.xml', doc],
+      ['word/styles.xml', styles]
+    ];
+    // minimal ZIP (stored, no compression)
+    const enc = new TextEncoder();
+    const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const parts = [], central = []; let offset = 0;
+    const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    files.forEach(([name, text]) => {
+      const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+      const head = [].concat(u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nb.length), u16(0));
+      parts.push(new Uint8Array(head), nb, data);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset))), nb);
+      offset += head.length + nb.length + data.length;
+    });
+    const cdSize = central.reduce((a, b) => a + b.length, 0);
+    const end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cdSize), u32(offset), u16(0)));
+    return new Blob(parts.concat(central, [end]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  exportDocx(e) {
+    try {
+      const blob = this.docxBytes(this.renderVals());
+      e.currentTarget.href = URL.createObjectURL(blob);
+      this.setState({ docx: 'ok' });
+    } catch (err) { if (e && e.preventDefault) e.preventDefault(); this.setState({ docx: 'fail' }); }
+  }
+  xlib() {
+    if (this._xlib) return this._xlib;
+    const gammaln = (x) => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let ser = 1.000000000190015; for (let j = 0; j < 6; j++) ser += c[j] / ++y; return -t + Math.log(2.5066282746310005 * ser / x); };
+    const betacf = (a, b, x) => { const qab = a + b, qap = a + 1, qam = a - 1; let c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-300) d = 1e-300; d = 1 / d; let h = d; for (let m = 1; m <= 300; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-300) d = 1e-300; c = 1 + aa / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; h *= d * c; aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-300) d = 1e-300; c = 1 + aa / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break; } return h; };
+    const ibeta = (x, a, b) => { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; };
+    const gammp = (a, x) => { if (x <= 0) return 0; if (x < a + 1) { let ap = a, sum = 1 / a, del = sum; for (let n = 0; n < 500; n++) { ap += 1; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; } return sum * Math.exp(-x + a * Math.log(x) - gammaln(a)); } let b = x + 1 - a, c = 1e300, d = 1 / b, h = d; for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; } return 1 - Math.exp(-x + a * Math.log(x) - gammaln(a)) * h; };
+    // upper tail of the standard normal, accurate in the tails
+    const pnormU = (z) => { if (z < 0) return 1 - pnormU(-z); const x = z * z / 2; if (x < 1.5) return 0.5 - 0.5 * gammp(0.5, x); let b = x + 0.5, c = 1e300, d = 1 / b, h = d; for (let i = 1; i < 500; i++) { const an = -i * (i - 0.5); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; } return 0.5 * Math.exp(-x + 0.5 * Math.log(x) - gammaln(0.5)) * h; };
+    const pnorm = (z) => 1 - pnormU(z);
+    const qnorm = (p) => { // Wichura AS241
+      const q = p - 0.5; let r, val;
+      if (Math.abs(q) <= 0.425) { r = 0.180625 - q * q; return q * (((((((r * 2509.0809287301226727 + 33430.575583588128105) * r + 67265.770927008700853) * r + 45921.953931549871457) * r + 13731.693765509461125) * r + 1971.5909503065514427) * r + 133.14166789178437745) * r + 3.387132872796366608) / (((((((r * 5226.495278852545925 + 28729.085735721942674) * r + 39307.89580009271061) * r + 21213.794301586595867) * r + 5394.1960214247511077) * r + 687.1870074920579083) * r + 42.313330701600911252) * r + 1); }
+      r = q < 0 ? p : 1 - p; r = Math.sqrt(-Math.log(r));
+      if (r <= 5) { r -= 1.6; val = (((((((r * 7.7454501427834140764e-4 + 0.0227238449892691845833) * r + 0.24178072517745061177) * r + 1.27045825245236838258) * r + 3.64784832476320460504) * r + 5.7694972214606914055) * r + 4.6303378461565452959) * r + 1.42343711074968357734) / (((((((r * 1.05075007164441684324e-9 + 5.475938084995344946e-4) * r + 0.0151986665636164571966) * r + 0.14810397642748007459) * r + 0.68976733498510000455) * r + 1.6763848301838038494) * r + 2.05319162663775882187) * r + 1); }
+      else { r -= 5; val = (((((((r * 2.01033439929228813265e-7 + 2.71155556874348757815e-5) * r + 0.0012426609473880784386) * r + 0.026532189526576123093) * r + 0.29656057182850489123) * r + 1.7848265399172913358) * r + 5.4637849111641143699) * r + 6.6579046435011037772) / (((((((r * 2.04426310338993978564e-15 + 1.4215117583164458887e-7) * r + 1.8463183175100546818e-5) * r + 7.868691311456132591e-4) * r + 0.0148753612908506148525) * r + 0.13692988092273580531) * r + 0.59983220655588793769) * r + 1); }
+      return q < 0 ? -val : val;
+    };
+    const pT2 = (t, df) => ibeta(df / (df + t * t), df / 2, 0.5);
+    const pF = (F, d1, d2) => (F <= 0 ? 1 : ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2));
+    const qt975 = (df) => { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (pT2(m, df) > 0.05) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const poly = (cc, x) => { let ret = cc[0]; if (cc.length > 1) { let p = x * cc[cc.length - 1]; for (let j = cc.length - 2; j > 0; j--) p = (p + cc[j]) * x; ret += p; } return ret; };
+    // Shapiro-Wilk W and p (Royston 1995; same algorithm as R's shapiro.test)
+    const swilk = (xs) => {
+      const x = xs.slice().sort((p, q) => p - q), n = x.length;
+      if (n < 3) return { w: NaN, p: NaN, n };
+      const nn2 = Math.floor(n / 2), a = new Array(nn2 + 1).fill(0), small = 1e-19;
+      const g = [-2.273, 0.459], c1 = [0, 0.221157, -0.147981, -2.07119, 4.434685, -2.706056], c2 = [0, 0.042981, -0.293762, -1.752461, 5.682633, -3.582633];
+      const c3 = [0.544, -0.39978, 0.025054, -6.714e-4], c4 = [1.3822, -0.77857, 0.062767, -0.0020322], c5 = [-1.5861, -0.31082, -0.083751, 0.0038915], c6 = [-0.4803, -0.082676, 0.0030302];
+      const an = n;
+      if (n === 3) a[1] = Math.SQRT1_2;
+      else {
+        const an25 = an + 0.25; let summ2 = 0;
+        for (let i = 1; i <= nn2; i++) { a[i] = qnorm((i - 0.375) / an25); summ2 += a[i] * a[i]; }
+        summ2 *= 2; const ssumm2 = Math.sqrt(summ2), rsn = 1 / Math.sqrt(an), a1 = poly(c1, rsn) - a[1] / ssumm2;
+        let i1, fac;
+        if (n > 5) { i1 = 3; const a2 = -a[2] / ssumm2 + poly(c2, rsn); fac = Math.sqrt((summ2 - 2 * a[1] * a[1] - 2 * a[2] * a[2]) / (1 - 2 * a1 * a1 - 2 * a2 * a2)); a[2] = a2; }
+        else { i1 = 2; fac = Math.sqrt((summ2 - 2 * a[1] * a[1]) / (1 - 2 * a1 * a1)); }
+        a[1] = a1;
+        for (let i = i1; i <= nn2; i++) a[i] /= -fac;
+      }
+      const range = x[n - 1] - x[0];
+      if (range < small) return { w: NaN, p: 0, n, constant: true };
+      let xx = x[0] / range, sx = xx, sa = -a[1];
+      for (let i = 1, j = n - 1; i < n; j--) { const xi = x[i] / range; sx += xi; i++; if (i !== j) sa += Math.sign(i - j) * a[Math.min(i, j)]; xx = xi; }
+      sa /= n; sx /= n;
+      let ssa = 0, ssx = 0, sax = 0;
+      for (let i = 0, j = n - 1; i < n; i++, j--) { const asa = i !== j ? Math.sign(i - j) * a[1 + Math.min(i, j)] - sa : -sa; const xsx = x[i] / range - sx; ssa += asa * asa; ssx += xsx * xsx; sax += asa * xsx; }
+      const ssassx = Math.sqrt(ssa * ssx), w1 = (ssassx - sax) * (ssassx + sax) / (ssa * ssx), w = 1 - w1;
+      if (n === 3) { const pw = 1.90985931710274 * (Math.asin(Math.sqrt(w)) - 1.04719755119660); return { w, p: Math.max(0, pw), n }; }
+      let y = Math.log(w1), m, s;
+      const lx = Math.log(an);
+      if (n <= 11) { const gamma = poly(g, an); if (y >= gamma) return { w, p: 1e-99, n }; y = -Math.log(gamma - y); m = poly(c3, an); s = Math.exp(poly(c4, an)); }
+      else { m = poly(c5, lx); s = Math.exp(poly(c6, lx)); }
+      return { w, p: pnormU((y - m) / s), n };
+    };
+    const mean = (x) => x.reduce((p, q) => p + q, 0) / x.length;
+    const variance = (x) => { const m = mean(x); return x.reduce((p, q) => p + (q - m) * (q - m), 0) / (x.length - 1); };
+    const quant = (xs, pr) => { const x = xs.slice().sort((p, q) => p - q), h = (x.length - 1) * pr, lo = Math.floor(h); return x[lo] + (h - lo) * ((x[Math.min(lo + 1, x.length - 1)]) - x[lo]); };
+    const descr = (x) => { const q1 = quant(x, 0.25), q3 = quant(x, 0.75); return { n: x.length, mean: mean(x), sd: Math.sqrt(variance(x)), median: quant(x, 0.5), q1, q3, iqr: q3 - q1, min: Math.min(...x), max: Math.max(...x) }; };
+    // Levene's test, centred on the mean (classic Levene, as in jamovi's t-test)
+    const levene = (groups) => {
+      const z = groups.map((g) => { const m = mean(g); return g.map((v) => Math.abs(v - m)); });
+      const N = z.reduce((p, g) => p + g.length, 0), k = z.length, zbar = z.reduce((p, g) => p + g.reduce((a, b) => a + b, 0), 0) / N;
+      const ssb = z.reduce((p, g) => p + g.length * Math.pow(mean(g) - zbar, 2), 0), ssw = z.reduce((p, g) => { const m = mean(g); return p + g.reduce((a, v) => a + (v - m) * (v - m), 0); }, 0);
+      const F = (ssb / (k - 1)) / (ssw / (N - k)); return { F, df1: k - 1, df2: N - k, p: pF(F, k - 1, N - k) };
+    };
+    const student = (a, b) => {
+      const n1 = a.length, n2 = b.length, m1 = mean(a), m2 = mean(b), v1 = variance(a), v2 = variance(b), df = n1 + n2 - 2;
+      const sp = Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / df), se = sp * Math.sqrt(1 / n1 + 1 / n2), t = (m1 - m2) / se, tc = qt975(df);
+      return { t, df, p: pT2(t, df), diff: m1 - m2, lo: m1 - m2 - tc * se, hi: m1 - m2 + tc * se, d: (m1 - m2) / sp };
+    };
+    const welch = (a, b) => {
+      const n1 = a.length, n2 = b.length, m1 = mean(a), m2 = mean(b), v1 = variance(a), v2 = variance(b);
+      const se = Math.sqrt(v1 / n1 + v2 / n2), df = Math.pow(v1 / n1 + v2 / n2, 2) / (Math.pow(v1 / n1, 2) / (n1 - 1) + Math.pow(v2 / n2, 2) / (n2 - 1)), t = (m1 - m2) / se, tc = qt975(df);
+      const sp = Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2));
+      return { t, df, p: pT2(t, df), diff: m1 - m2, lo: m1 - m2 - tc * se, hi: m1 - m2 + tc * se, d: (m1 - m2) / sp };
+    };
+    // Mann-Whitney U, following R's wilcox.test defaults (exact if n < 50 and no ties)
+    const mwu = (a, b) => {
+      const n1 = a.length, n2 = b.length, all = a.map((v) => [v, 0]).concat(b.map((v) => [v, 1])).sort((p, q) => p[0] - q[0]);
+      const ranks = new Array(all.length); const ties = [];
+      for (let i = 0; i < all.length;) { let j = i; while (j + 1 < all.length && all[j + 1][0] === all[i][0]) j++; const r = (i + j + 2) / 2; for (let k = i; k <= j; k++) ranks[k] = r; if (j > i) ties.push(j - i + 1); i = j + 1; }
+      let r1 = 0; all.forEach((x, i) => { if (x[1] === 0) r1 += ranks[i]; });
+      const U = r1 - n1 * (n1 + 1) / 2, N = n1 + n2;
+      const tieSum = ties.reduce((p, t) => p + t * t * t - t, 0);
+      const sigma = Math.sqrt((n1 * n2 / 12) * ((N + 1) - tieSum / (N * (N - 1))));
+      const zc = U - n1 * n2 / 2;
+      const zCorr = (zc - Math.sign(zc) * 0.5) / sigma, zPlain = zc / sigma;
+      let p, exact = false;
+      if (n1 < 50 && n2 < 50 && ties.length === 0) {
+        exact = true;
+        // distribution of U by dynamic programming (counts of rank sums)
+        const maxU = n1 * n2; let f = [[1]];
+        // f[m] holds counts for current n; build via generating function product
+        let coef = new Array(maxU + 1).fill(0); coef[0] = 1;
+        // number of ways: Gaussian binomial coefficient [N choose n1]_q
+        const mult = (arr, k) => { const out = arr.slice(); for (let i = k; i < out.length; i++) out[i] -= 0; return out; };
+        coef = new Array(maxU + 1).fill(0); coef[0] = 1;
+        for (let i = 1; i <= n1; i++) {
+          // multiply by (1 - q^(n2 + i)) / (1 - q^i)
+          const num = n2 + i;
+          for (let u = maxU; u >= num; u--) coef[u] -= coef[u - num];
+          for (let u = i; u <= maxU; u++) coef[u] += coef[u - i];
+        }
+        const total = coef.reduce((p, q) => p + q, 0);
+        const cdf = (u) => { let s2 = 0; for (let k = 0; k <= Math.min(u, maxU); k++) s2 += coef[k]; return s2 / total; };
+        const Ur = Math.round(U);
+        const pl = Ur > n1 * n2 / 2 ? 1 - cdf(Ur - 1) : cdf(Ur);
+        p = Math.min(1, 2 * pl);
+      } else {
+        p = Math.min(1, 2 * Math.min(pnorm(zCorr), pnormU(zCorr)));
+      }
+      return { U, p, z: zPlain, exact, r: Math.abs(zPlain) / Math.sqrt(N), rrb: 1 - 2 * U / (n1 * n2), ties: ties.length };
+    };
+    this._xlib = { pnorm, pnormU, qnorm, pT2, pF, swilk, levene, student, welch, mwu, descr, mean };
+    return this._xlib;
+  }
+  zipStore(files) {
+    const enc = new TextEncoder();
+    const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    const parts = [], central = []; let offset = 0;
+    files.forEach(([name, text]) => {
+      const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+      const head = [].concat(u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nb.length), u16(0));
+      parts.push(new Uint8Array(head), nb, data);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset))), nb);
+      offset += head.length + nb.length + data.length;
+    });
+    const cd = central.reduce((p, b) => p + b.length, 0);
+    return parts.concat(central, [new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cd), u32(offset), u16(0)))]);
+  }
+  parseDelimited(text) {
+    text = String(text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+    const first = text.split('\n').find((l) => l.trim()) || '';
+    const counts = { '\t': (first.match(/\t/g) || []).length, ',': (first.match(/,/g) || []).length, ';': (first.match(/;/g) || []).length };
+    const d = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"' && cell === '') q = true;
+      else if (ch === d) { row.push(cell); cell = ''; }
+      else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    while (rows.length && !rows[rows.length - 1].some((c) => String(c).trim() !== '')) rows.pop();
+    rows.delim = d;
+    return rows;
+  }
+  numParse(t, delim) { // accepts 1,234.5 (thousands) and 120,5 (decimal comma, e.g. semicolon files)
+    t = String(t).trim().replace(/^\+/, '');
+    const re = /^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
+    if (re.test(t)) return parseFloat(t);
+    if (delim !== ';' && /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return parseFloat(t.replace(/,/g, ''));
+    if (/^-?\d*,\d+$/.test(t) && (delim === ';' || !/^-?\d{1,3},\d{3}$/.test(t))) return parseFloat(t.replace(',', '.'));
+    return NaN;
+  }
+  swTxt(r) { return r && r.constant ? 'All values are identical (SD = 0), so normality cannot be tested' : 'Shapiro-Wilk W = ' + (r ? r.w.toFixed(3) : '?') + ', ' + (!r || !Number.isFinite(r.p) ? 'p = ?' : r.p < 0.001 ? 'p < .001' : 'p = ' + r.p.toFixed(3).replace(/^0/, '')); }
+  async readXlsx(buf) {
+    const b = new Uint8Array(buf), dv = new DataView(buf);
+    let eocd = -1; for (let i = b.length - 22; i >= Math.max(0, b.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('not a valid .xlsx file');
+    const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true); const entries = {};
+    const dec = new TextDecoder();
+    for (let k = 0; k < count; k++) {
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const name = dec.decode(b.subarray(p + 46, p + 46 + nlen)); entries[name] = { method, csize, off }; p += 46 + nlen + elen + clen;
+    }
+    const get = async (name) => {
+      const e = entries[name]; if (!e) return null;
+      const ln = dv.getUint16(e.off + 26, true), le = dv.getUint16(e.off + 28, true), start = e.off + 30 + ln + le, raw = b.subarray(start, start + e.csize);
+      if (e.method === 0) return dec.decode(raw);
+      const ds = new DecompressionStream('deflate-raw'); const out = new Blob([raw]).stream().pipeThrough(ds);
+      return await new Response(out).text();
+    };
+    const xml = (s) => new DOMParser().parseFromString(s, 'application/xml');
+    const ss = []; const sst = await get('xl/sharedStrings.xml');
+    if (sst) xml(sst).querySelectorAll('si').forEach((si) => ss.push(Array.from(si.querySelectorAll('t')).map((t) => t.textContent).join('')));
+    let sheet = 'xl/worksheets/sheet1.xml';
+    const wb = await get('xl/workbook.xml'), rels = await get('xl/_rels/workbook.xml.rels');
+    if (wb && rels) { const s1 = xml(wb).querySelector('sheet'); const rid = s1 && (s1.getAttribute('r:id') || s1.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id')); const rel = rid && Array.from(xml(rels).querySelectorAll('Relationship')).find((r) => r.getAttribute('Id') === rid); if (rel) { const t = rel.getAttribute('Target'); sheet = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''); } }
+    const sx = await get(sheet); if (!sx) throw new Error('first sheet not found');
+    const rows = [];
+    xml(sx).querySelectorAll('sheetData > row').forEach((r) => {
+      const ri = parseInt(r.getAttribute('r'), 10) - 1; const arr = [];
+      r.querySelectorAll('c').forEach((c, ci) => {
+        const ref = c.getAttribute('r') || ''; const letters = (ref.match(/^[A-Z]+/) || [''])[0];
+        const col = letters ? letters.split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : ci;
+        const t = c.getAttribute('t'), v = c.querySelector('v');
+        let val = '';
+        if (t === 's') val = ss[parseInt(v ? v.textContent : '0', 10)] || '';
+        else if (t === 'inlineStr') val = Array.from(c.querySelectorAll('t')).map((x) => x.textContent).join('');
+        else val = v ? v.textContent : '';
+        arr[col] = val;
+      });
+      rows[isNaN(ri) ? rows.length : ri] = Array.from(arr, (x) => (x == null ? '' : x));
+    });
+    const out = Array.from(rows, (r) => r || []); while (out.length && !out[out.length - 1].some((c) => String(c).trim() !== '')) out.pop(); return out;
+  }
+  xlsxTemplate(headers, examples, lists, numIdx) {
+    const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const colL = (i) => (i >= 26 ? colL(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
+    const cell = (v, r, c) => (typeof v === 'number' ? '<c r="' + colL(c) + r + '"><v>' + v + '</v></c>' : '<c r="' + colL(c) + r + '" t="inlineStr"' + (r === 1 ? ' s="1"' : '') + '><is><t>' + esc(v) + '</t></is></c>');
+    const rowsX = [headers].concat(examples).map((row, i) => '<row r="' + (i + 1) + '">' + row.map((v, c) => cell(v, i + 1, c)).join('') + '</row>').join('');
+    const dvs = lists.map(([c, items]) => '<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Not an allowed value" error="Choose from the list" sqref="' + colL(c) + '2:' + colL(c) + '2000"><formula1>"' + esc(items.join(',')) + '"</formula1></dataValidation>');
+    const nums = (numIdx || headers.map((h, c) => c).filter((c) => !lists.some((l) => l[0] === c) && c > 0)).map((c) => '<dataValidation type="decimal" operator="between" allowBlank="1" showErrorMessage="1" errorTitle="Numbers only" error="Type a number without units" sqref="' + colL(c) + '2:' + colL(c) + '2000"><formula1>-1000000000</formula1><formula2>1000000000</formula2></dataValidation>');
+    const all = dvs.concat(nums);
+    const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + headers.map((h, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + Math.max(10, String(h).length + 4) + '" customWidth="1"/>').join('') + '</cols><sheetData>' + rowsX + '</sheetData>' + (all.length ? '<dataValidations count="' + all.length + '">' + all.join('') + '</dataValidations>' : '') + '</worksheet>';
+    const files = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
+      ['xl/worksheets/sheet1.xml', sheet]
+    ];
+    return new Blob(this.zipStore(files), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  checkTwo(rows, spec) {
+    const norm = (x) => String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const R = { ok: false, error: '', notes: [], warns: [], a: [], b: [], first: [], dataRows: 0 };
+    if (!rows || !rows.length) { R.error = 'No data found. Choose your filled file or paste your columns.'; return R; }
+    let hi = rows.findIndex((r) => r && r.some((c) => String(c).trim() !== ''));
+    const head = rows[hi].map((h) => String(h).trim());
+    const idIdx = head.findIndex((h) => norm(h) === 'id');
+    let gi = head.findIndex((h) => norm(h) === norm(spec.colG) || norm(h) === norm(spec.grpVar));
+    let yi = head.findIndex((h) => norm(h) === norm(spec.colY) || norm(h) === norm(spec.outcome));
+    const others = head.map((h, i) => i).filter((i) => i !== idIdx && head[i] !== '');
+    if (gi < 0 || yi < 0) {
+      if (others.length === 2) { gi = others[0]; yi = others[1]; R.warns.push({ h: 'Columns read by position', t: '“' + head[gi] + '” is used as ' + spec.grpVar + ' and “' + head[yi] + '” as ' + spec.outcome + '. Rename the headers to match the template to be safe.' }); }
+      else { R.error = 'Columns not found. Your file needs the headers ' + spec.colG + ' and ' + spec.colY + ' (as in the template).'; return R; }
+    } else R.notes.push({ h: 'Columns match your setup:', t: head[gi] + ', ' + head[yi] });
+    const G = [spec.g1, spec.g2], Gn = G.map(norm), variants = {}, unknown = {}, blanksY = [], blanksG = [], bad = [];
+    for (let i = hi + 1; i < rows.length; i++) {
+      const row = rows[i] || []; if (!row.some((c) => String(c).trim() !== '')) continue;
+      R.dataRows++;
+      const rn = i + 1, rawG = String(row[gi] == null ? '' : row[gi]), rawY = String(row[yi] == null ? '' : row[yi]).trim();
+      const gk = Gn.indexOf(norm(rawG));
+      if (!rawG.trim()) { blanksG.push(rn); continue; }
+      if (gk < 0) { const k = norm(rawG); (unknown[k] = unknown[k] || { raw: rawG.trim(), rows: [] }).rows.push(rn); continue; }
+      if (rawG !== G[gk]) { const k = rawG; variants[k] = variants[k] || { n: 0, to: G[gk] }; variants[k].n++; }
+      if (rawY === '') { blanksY.push(rn); continue; }
+      const v = this.numParse(rawY, rows.delim);
+      if (isNaN(v)) { const sug = rawY.replace(/[lI|]/g, '1').replace(/[oO]/g, '0').replace(',', '.').replace(/\s+/g, ''); bad.push({ rn, raw: rawY, sug: /^[-+]?(\d+\.?\d*|\.\d+)$/.test(sug) ? sug : '' }); continue; }
+      (gk === 0 ? R.a : R.b).push(v);
+      if (R.first.length < 3) R.first.push([row[idIdx] != null && idIdx >= 0 ? row[idIdx] : rn - 1, G[gk], rawY]);
+    }
+    Object.keys(variants).forEach((k) => R.notes.push({ h: '', t: '“' + k + '” (' + variants[k].n + ' row' + (variants[k].n > 1 ? 's' : '') + ') read as ' + variants[k].to }));
+    bad.slice(0, 5).forEach((x) => R.warns.push({ h: 'Row ' + x.rn + ':', t: '“' + x.raw + '” is not a number — skipped.' + (x.sug ? ' Did you mean ' + x.sug + '?' : '') }));
+    if (bad.length > 5) R.warns.push({ h: '+' + (bad.length - 5) + ' more rows', t: 'with values that are not numbers — skipped.' });
+    const rl = (arr) => (arr.length === 1 ? 'Row ' : 'Rows ') + arr.slice(0, 8).join(', ') + (arr.length > 8 ? ' and ' + (arr.length - 8) + ' more' : '') + ':';
+    if (blanksY.length) R.warns.push({ h: rl(blanksY), t: 'blank ' + spec.outcomeShort + ' — skipped.' });
+    if (blanksG.length) R.warns.push({ h: rl(blanksG), t: 'blank ' + spec.grpVar + ' — skipped.' });
+    const lev = (x, y) => { const d = Array.from({ length: x.length + 1 }, (_, i) => [i]); for (let j = 1; j <= y.length; j++) d[0][j] = j; for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); return d[x.length][y.length]; };
+    Object.keys(unknown).forEach((k) => { const u = unknown[k], ds = Gn.map((g) => lev(k, g)), m = Math.min(...ds), gi2 = ds.indexOf(m); const near = m <= Math.max(2, Math.floor(Gn[gi2].length / 4)) && ds.filter((x) => x === m).length === 1; R.warns.push({ h: rl(u.rows), t: '“' + u.raw + '” is not ' + G[0] + ' or ' + G[1] + ' — skipped.' + (near ? ' Did you mean ' + G[gi2] + '? Fix the spelling in your file, or rename the group in step 1.' : '') }); });
+    R.skipped = R.dataRows - R.a.length - R.b.length;
+    if (R.a.length < 3 || R.b.length < 3) R.error = 'Each group needs at least 3 usable values (now ' + G[0] + ': ' + R.a.length + ', ' + G[1] + ': ' + R.b.length + ').';
+    if (!R.error && R.a.length > 1 && R.b.length > 1 && R.a.every((v) => v === R.a[0]) && R.b.every((v) => v === R.b[0])) R.error = 'All values are identical within each group (' + G[0] + ': ' + R.a[0] + ', ' + G[1] + ': ' + R.b[0] + '), so there is no spread to test. Check your file.';
+    R.ok = !R.error;
+    return R;
+  }
+  async loadFile(f) {
+    if (!f) return;
+    this.setState({ reading: true, readErr: '' });
+    try {
+      const rows = /\.xlsx$/i.test(f.name) ? await this.readXlsx(await f.arrayBuffer()) : this.parseDelimited(await f.text());
+      this.setState({ rawRows: rows, dsrc: f.name, reading: false, readErr: rows.length ? '' : 'The file looks empty.' });
+    } catch (err) { this.setState({ reading: false, readErr: 'Could not read “' + f.name + '”. Save it as .csv or .xlsx and try again.' }); }
+  }
   componentDidMount() {
     try {
       const upd = {};
@@ -295,7 +733,7 @@ class Component extends DCLogic {
     try {
       const r = this.renderVals(), ss = this.state.session || {};
       const data = { ...this.state };
-      ['session', 'copied', 'saved'].forEach((k) => delete data[k]);
+      ['session', 'copied', 'saved', 'rawRows', 'paste', 'reading', 'cres'].forEach((k) => delete data[k]);
       data.step = this.firstStep || 0;
       const entry = { id: ss.id || Date.now(), title: ss.title || 'Untitled analysis', design: this.designLabel, test: r.histTest || r.testName || '', date: new Date().toISOString(), plain: r.plain, writeup: r.writeup, flow: this.flowName, data };
       const h = JSON.parse(localStorage.getItem('xia_history') || '[]').filter((x) => x.id !== entry.id);
@@ -403,6 +841,63 @@ class Component extends DCLogic {
     const decision = belowA && !dirOK
       ? 'which is lower than the ' + s.alpha + ' level of significance; however, the difference is opposite to the predicted direction, so the null hypothesis is not rejected'
       : 'which is ' + (belowA ? 'lower' : 'higher') + ' than the ' + s.alpha + ' level of significance; hence, the null hypothesis is ' + (sig ? 'rejected' : 'not rejected');
+    // ---------- Compute from my data ----------
+    const colName = (x) => String(x || '').trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Column';
+    const colG = colName(s.grpVar || 'Group'), colY = colName((s.outcome || 'Outcome') + (s.unit ? ' ' + s.unit : ''));
+    const entry = s.entry || '', cstep = s.cstep || 'tpl', computing = s.step === 5 && entry === 'compute';
+    const exA = parseFloat(V.m1), exB = parseFloat(V.m2);
+    const ex1 = isNaN(exA) ? '' : String(Math.round(exA)), ex2 = isNaN(exB) ? '' : String(Math.round(exB));
+    const fileBase = (((s.session && s.session.title) || 'BioStat XIA').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'BioStat_XIA') + '_template';
+    const spec = { colG, colY, grpVar: s.grpVar || 'group', outcome: s.outcome || 'outcome', outcomeShort: (s.outcome || 'outcome').toLowerCase(), g1, g2 };
+    const chk = computing && cstep !== 'tpl' && cstep !== 'upload' ? this.checkTwo(s.rawRows, spec) : null;
+    const dl = (make, name) => (e) => { try { e.currentTarget.href = URL.createObjectURL(make()); e.currentTarget.download = name; } catch (err) { if (e.preventDefault) e.preventDefault(); } };
+    const csvCell = (x) => (/[",\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x));
+    const tplRows = [['ID', colG, colY], [1, g1, ex1], [2, g2, ex2]];
+    const f2 = (x) => (isNaN(x) ? '?' : x.toFixed(2)), fp = (p) => (p < 0.001 ? '< .001' : '= ' + p.toFixed(3).replace(/^0/, ''));
+    const C = s.cres || null;
+    let assume = null;
+    if (C) {
+      const nn1 = C.sw1.p >= 0.05, nn2 = C.sw2.p >= 0.05, eq = C.lev.p >= 0.05, normal = nn1 && nn2, small = Math.min(C.n1, C.n2) < 30;
+      const failG = [!nn1 ? g1 : null, !nn2 ? g2 : null].filter(Boolean);
+      const swTxt = (g, r) => (failG.length > 1 ? g + ': ' : '') + (r.constant ? 'all values identical' : 'W = ' + r.w.toFixed(2).replace(/^0/, '') + ', p ' + fp(r.p));
+      const normViol = 'normality was not met in the ' + failG.join(' and ') + ' group' + (failG.length > 1 ? 's' : '') + ' (Shapiro-Wilk ' + [!nn1 ? swTxt(g1, C.sw1) : null, !nn2 ? swTxt(g2, C.sw2) : null].filter(Boolean).join('; ') + ')';
+      const levTxt = 'Levene’s F(' + C.lev.df1 + ', ' + C.lev.df2 + ') = ' + f2(C.lev.F) + ', p ' + fp(C.lev.p);
+      const T = { t: 'Independent samples t-test', welch: 'Welch’s t-test', mwu: 'Mann-Whitney U test' };
+      let sug, alt = null, title, means, sugWhy, altWhy;
+      if (normal && eq) { sug = 't'; title = 'All assumptions were met'; means = 'Both groups look bell-shaped and have similar spread, so the independent samples t-test fits your data.'; sugWhy = 'Compares the two means. All assumptions were met.'; }
+      else if (normal && !eq) { sug = 'welch'; alt = 't'; title = 'One assumption was not met'; means = 'The spread of ' + lc(s.outcome || 'the outcome') + ' differs between the groups, so the standard t-test’s p-value may be off. Welch’s t-test corrects for this.'; sugWhy = 'Compares the means without assuming equal variances.'; altWhy = 'Only if your adviser or protocol requires it. The violation is added to your Limitations.'; }
+      else if (!normal && small) { sug = 'mwu'; alt = eq ? 't' : 'welch'; title = (eq ? 'One assumption was' : 'Two assumptions were') + ' not met'; means = lc(s.outcome || 'The outcome').replace(/^./, (x) => x.toUpperCase()) + ' among ' + failG.join(' and ').toLowerCase() + ' doesn’t follow a bell-shaped curve, and the group is small (under 30), so the t-test’s p-value may not be trustworthy.'; sugWhy = 'Compares the groups without assuming a normal distribution. Reports medians.'; altWhy = 'Only if your adviser or protocol requires it. The violation is added to your Limitations.'; }
+      else { sug = eq ? 't' : 'welch'; alt = 'mwu'; title = (eq ? 'One assumption was' : 'Two assumptions were') + ' not met'; means = 'The data are not perfectly bell-shaped, but each group has 30 or more participants. By the central limit theorem, the ' + (eq ? 't-test' : 'Welch’s t-test') + ' is still reliable. You may switch to the Mann-Whitney U test if you prefer.'; sugWhy = 'Keeps the comparison of means; valid with 30+ per group (central limit theorem).'; altWhy = 'Rank-based alternative that does not assume normality. Reports medians.'; }
+      const reasonOf = (test, kept) => {
+        if (test === 'mwu') return 'Because ' + normViol + (small ? ' and the group' + (failG.length > 1 ? 's had' : ' had') + ' fewer than 30 participants' : '') + ', the Mann-Whitney U test was used.';
+        if (normal && eq) return 'The assumptions of normality (Shapiro-Wilk p > .05 in both groups) and equal variances (' + levTxt + ') were met; hence, the independent samples t-test was used.';
+        const parts = [];
+        if (!normal) parts.push(normViol);
+        if (!eq && test === 't') parts.push('the variances were unequal (' + levTxt + ')');
+        if (test === 'welch' && !eq && !kept) return (parts.length ? 'Although ' + parts.join(' and ') + ', b' : 'B') + 'ecause the variances were unequal (' + levTxt + '), Welch’s t-test was used' + (!normal ? ', which is robust with 30 or more participants per group (central limit theorem)' : '') + '.';
+        if (!normal && !small && !kept) return 'Although ' + normViol + ', the ' + (test === 'welch' ? 'Welch’s t-test' : 'independent samples t-test') + ' was used because each group had at least 30 participants (central limit theorem).';
+        return 'Although ' + parts.join(' and ') + ', the ' + T[test].toLowerCase().replace('welch’s', 'Welch’s') + ' was retained as required by the study protocol.';
+      };
+      const viol = [!normal ? normViol : null, !eq ? 'variances were unequal (' + levTxt + ')' : null].filter(Boolean);
+      const pick = (test, kept) => () => {
+        const d1 = C.d1, d2 = C.d2, R2 = test === 'mwu' ? C.mw : (test === 'welch' ? C.we : C.st);
+        const nv = { ...s.v, n1: String(C.n1), n2: String(C.n2), m1: f2(d1.mean), sd1: f2(d1.sd), m2: f2(d2.mean), sd2: f2(d2.sd), md1: f2(d1.median), iqr1: f2(d1.iqr), md2: f2(d2.median), iqr2: f2(d2.iqr), p: String((s.h1 || 'ne') === 'ne' ? R2.p : (((s.h1 === 'gt') === (test === 'mwu' ? R2.U > C.n1 * C.n2 / 2 : R2.t > 0)) ? R2.p / 2 : 1 - R2.p / 2)) };
+        if (test === 'mwu') Object.assign(nv, { U: String(Math.round(R2.U * 10) / 10), z: f2(R2.z), r: f2(R2.r) });
+        else Object.assign(nv, { t: f2(R2.t), df: test === 'welch' ? f2(R2.df) : String(R2.df), d: f2(R2.d), lo: f2(R2.lo), hi: f2(R2.hi) });
+        set({ v: nv, choice: test, norm: normal, eqv: eq, decision: { test, kept: !!kept, reason: reasonOf(test, kept), limit: test === 'mwu' ? '' : [!normal ? normViol : null, !eq && test === 't' ? 'variances were unequal (' + levTxt + ')' : null].filter(Boolean).join('; '), used: C.n1 + C.n2, total: C.rows, skipped: C.skipped, file: C.file }, step: 6, copied: false, saved: false, docx: '' });
+      };
+      assume = {
+        title, means, rows: [
+          { k: 'Normality · ' + g1 + ' (n = ' + C.n1 + ')', met: nn1, d: C.sw1.constant ? 'All values are identical (SD = 0)' : 'Shapiro-Wilk W = ' + C.sw1.w.toFixed(3) + ', p ' + fp(C.sw1.p) },
+          { k: 'Normality · ' + g2 + ' (n = ' + C.n2 + ')', met: nn2, d: C.sw2.constant ? 'All values are identical (SD = 0)' : 'Shapiro-Wilk W = ' + C.sw2.w.toFixed(3) + ', p ' + fp(C.sw2.p) },
+          { k: 'Equal variances (Levene)', met: eq, d: levTxt }
+        ].map((r) => ({ ...r, tag: r.met ? '✓ Met' : '✕ Not met', tagStyle: 'font-weight: 700; font-size: 14px; white-space: nowrap; color: ' + (r.met ? '#0F766E' : '#B45309') + ';' })),
+        sugName: (sug === 't' && alt === 'mwu' ? 'Keep the independent t-test' : sug === 'welch' && alt === 'mwu' ? 'Keep Welch’s t-test' : 'Use ' + T[sug]), sugWhy, sugPick: pick(sug, false),
+        hasAlt: !!alt, altName: !alt ? '' : alt === 'mwu' ? 'Switch to Mann-Whitney U test' : 'Keep the ' + T[alt].replace('Independent samples', 'independent'), altWhy, altPick: alt ? pick(alt, alt !== 'mwu') : () => {},
+        sugBadge: alt ? 'SUGGESTED' : 'FITS YOUR DATA'
+      };
+    }
+    const D = s.decision && s.decision.test === choice ? s.decision : null;
     let writeup;
     if (s.fmt === 'thesis') {
       writeup = isU
@@ -413,6 +908,7 @@ class Component extends DCLogic {
         ? 'A Mann-Whitney U test showed that ' + out + ' was ' + (sig ? 'significantly ' + dir + ' in ' : 'not significantly different in ') + g1 + ' (Mdn = ' + V.md1 + ', IQR = ' + V.iqr1 + ') ' + (sig ? 'than in ' : 'compared with ') + g2 + ' (Mdn = ' + V.md2 + ', IQR = ' + V.iqr2 + '), U = ' + V.U + ', z = ' + V.z + ', p ' + pTxt + ', r = ' + V.r + '.'
         : (choice === 'welch' ? 'A Welch’s' : 'An independent-samples') + ' t-test showed that ' + g1 + ' (M = ' + V.m1 + ', SD = ' + V.sd1 + ') ' + (sig ? 'had significantly ' + dir + ' ' + out + ' than ' : 'did not differ significantly in ' + out + ' from ') + g2 + ' (M = ' + V.m2 + ', SD = ' + V.sd2 + '), t(' + V.df + ') = ' + V.t + ', p ' + pTxt + ', d = ' + V.d + ', 95% CI [' + V.lo + ', ' + V.hi + '].';
     }
+    if (D && D.reason) writeup = D.reason + ' ' + writeup;
     const tiles = isU
       ? [{ k: 'U', v: V.U }, { k: 'p-value', v: pTxt.replace('= ', '') }, { k: 'Effect (r)', v: V.r }]
       : [{ k: 't (df = ' + V.df + ')', v: V.t }, { k: 'p-value', v: pTxt.replace('= ', '') }, { k: 'Effect (d)', v: V.d }];
@@ -433,6 +929,7 @@ class Component extends DCLogic {
       { b: 'p-value ≠ importance.', t: 'Judge practical meaning from the effect size' + (isU ? '' : ' and 95% CI') + ', not p alone.' },
       { b: 'Generalize with care.', t: 'Results apply only to the population you sampled.' }
     ]);
+    if (D && D.limit) limits.unshift({ b: 'Assumption not fully met.', t: D.limit.charAt(0).toUpperCase() + D.limit.slice(1) + '; interpret the results with caution.' });
     if (!sig) limits.push({ b: 'Not significant ≠ no difference.', t: 'Your sample may have been too small to detect a real difference.' });
 
     const varNoteText = s.dtype === 'nominal' || s.level === 'nominal'
@@ -443,7 +940,7 @@ class Component extends DCLogic {
     return {
       stepNo: s.step,
       sessionTitle: (s.session && s.session.title) || 'Untitled analysis',
-      showDesigns: s.step === 1, isLast: s.step === 6, notLast: s.step < 6,
+      showDesigns: s.step === 1, isLast: s.step === 6, notLast: s.step < 6 && !(s.step === 5 && ((s.entry || '') === '' || ((s.entry === 'compute') && (s.cstep || 'tpl') === 'assume'))),
       goDesign: () => { try { localStorage.setItem('xia_goto', 'design'); } catch (e) {} },
       goNew: () => { try { localStorage.setItem('xia_goto', 'title'); } catch (e) {} },
       saveSession: () => this.saveHist(),
@@ -493,16 +990,49 @@ class Component extends DCLogic {
       writeup, limits,
       wuRows: Math.max(4, Math.ceil(String(writeup).length / 44) + 1), taRef: (el) => { this.ta = el; }, noop: () => {},
       copy: () => this.copyText(writeup), copyLabel: s.copied === 'ok' ? 'Copied ✓' : 'Copy text', copyManual: s.copied === 'manual',
-      docName: (((s.session && s.session.title) || 'BioStat XIA analysis').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'analysis') + '.doc',
-      exportDoc: (e) => this.exportDoc(e),
+      docName: (((s.session && s.session.title) || 'BioStat XIA analysis').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'analysis') + '.docx',
+      exportDocx: (e) => this.exportDocx(e), docxMsg: s.docx === 'ok' ? 'Downloaded ✓ — open it from your Downloads in Word or Google Docs.' : (s.docx === 'fail' ? 'The download was blocked here. Try again in the installed app.' : ''), docxMsgOn: !!s.docx,
       tTitle: 'Comparison of ' + (s.outcome || 'the Outcome') + (s.unit ? ' (' + s.unit + ')' : '') + ' Between ' + g1 + ' and ' + g2,
       tHead: ['Group', 'n', isU ? 'Median' : 'Mean', isU ? 'IQR' : 'SD', isU ? 'U' : 't', 'p'].map((t) => ({ t })),
       tRows: [[g1, V.n1, c1, s1, isU ? V.U : V.t, isNaN(p) ? '?' : (p < 0.001 ? '<.001' : p.toFixed(3).replace(/^0/, ''))], [g2, V.n2, c2, s2, '', '']].map((r) => ({ cells: r.map((t) => ({ t })) })),
       tNote: tableNote,
       canBack: s.step > 1,
-      back: () => set({ step: Math.max(0, s.step - 1), copied: false, saved: false }),
-      next: () => set({ step: s.step < 6 ? s.step + 1 : 0, copied: false, saved: false }),
-      nextLabel: s.step < 6 ? 'Next: ' + STEPS[s.step + 1] : 'Start a new analysis'
+      back: () => {
+        if (s.step === 5 && entry === 'manual') return set({ entry: '' });
+        if (computing) return set(cstep === 'tpl' ? { entry: '' } : { cstep: { upload: 'tpl', check: 'upload', assume: 'check' }[cstep] });
+        set({ step: Math.max(0, s.step - 1), copied: false, saved: false });
+      },
+      backLabel: computing && cstep === 'check' ? 'Fix & re-upload' : (computing && cstep === 'assume' ? '← Back to data check' : 'Back'),
+      backStyle: 'min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px;' + ((s.step === 5 && (entry === '' || (computing && cstep === 'assume'))) ? ' flex: 1;' : ''),
+      next: () => {
+        if (computing && cstep === 'tpl') return set({ cstep: 'upload' });
+        if (computing && cstep === 'upload') {
+          if (s.paste && s.paste.trim() && (!s.rawRows || s.dsrc === 'Pasted data')) return set({ rawRows: this.parseDelimited(s.paste), dsrc: 'Pasted data', cstep: 'check', readErr: '' });
+          if (s.rawRows && s.rawRows.length) return set({ cstep: 'check' });
+          return set({ readErr: 'Choose your filled file or paste your columns first.' });
+        }
+        if (computing && cstep === 'check') {
+          if (!chk || !chk.ok) return set({ cstep: 'upload' });
+          const L = this.xlib();
+          return set({ cstep: 'assume', cres: { n1: chk.a.length, n2: chk.b.length, d1: L.descr(chk.a), d2: L.descr(chk.b), sw1: L.swilk(chk.a), sw2: L.swilk(chk.b), lev: L.levene([chk.a, chk.b]), st: L.student(chk.a, chk.b), we: L.welch(chk.a, chk.b), mw: L.mwu(chk.a, chk.b), rows: chk.dataRows, skipped: chk.skipped, file: s.dsrc } });
+        }
+        set({ step: s.step < 6 ? s.step + 1 : 0, copied: false, saved: false, docx: '' });
+      },
+      nextLabel: computing ? ({ tpl: 'I’ve filled it in →', upload: 'Read my data →', check: chk && chk.ok ? 'Compute (n = ' + (chk.a.length + chk.b.length) + ') →' : 'Fix your file first' }[cstep] || '') : (s.step < 6 ? 'Next: ' + STEPS[s.step + 1] : 'Start a new analysis'),
+      isChoose: s.step === 5 && entry === '', isManual: s.step === 5 && entry === 'manual', isTpl: computing && cstep === 'tpl', isUpload: computing && cstep === 'upload', isCheck: computing && cstep === 'check', isAssume: computing && cstep === 'assume',
+      pickCompute: () => set({ entry: 'compute', cstep: 'tpl' }), pickManual: () => set({ entry: 'manual', decision: null }),
+      testNameU: NAMES[choice].toUpperCase(), colG, colY, ex1, ex2, csvName: fileBase + '.csv',
+      dlCsv: dl(() => new Blob(['﻿' + tplRows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv' }), fileBase + '.csv'),
+      dlXlsx: dl(() => this.xlsxTemplate(tplRows[0], tplRows.slice(1).map((r) => [r[0], r[1], r[2] === '' ? '' : Number(r[2])]), [[1, [g1, g2]]]), fileBase + '.xlsx'),
+      fileLabel: s.reading ? 'Reading…' : (s.dsrc && s.dsrc !== 'Pasted data' ? s.dsrc + ' ✓' : 'Choose file'), onFile: (e) => this.loadFile(e.target.files && e.target.files[0]),
+      readErrOn: !!s.readErr, readErr: s.readErr || '', paste: s.paste || '', setPaste: (e) => set({ paste: e.target.value, rawRows: s.dsrc === 'Pasted data' || !s.dsrc ? null : s.rawRows }), pasteHint: colG + '\t' + colY + '\n' + g1 + '\t' + ex1 + '\n' + g2 + '\t' + ex2,
+      dsrc: s.dsrc || '', chkErrOn: !!(chk && chk.error), chkErr: chk ? chk.error : '',
+      chkTiles: chk ? [{ k: 'Rows used', v: chk.a.length + chk.b.length }, { k: g1, v: chk.a.length }, { k: g2, v: chk.b.length }] : [],
+      chkNotes: chk ? chk.notes : [], chkWarns: chk ? chk.warns : [], chkFirstOn: !!(chk && chk.first.length), chkFirst: chk ? chk.first.map((r) => ({ a: r[0], b: r[1], c: r[2] })) : [],
+      aTitle: assume ? assume.title : '', aRows: assume ? assume.rows : [], aMeans: assume ? assume.means : '',
+      aSugName: assume ? assume.sugName : '', aSugWhy: assume ? assume.sugWhy : '', aSugPick: assume ? assume.sugPick : () => {}, aSugBadge: assume ? assume.sugBadge : '',
+      aHasAlt: !!(assume && assume.hasAlt), aAltName: assume ? assume.altName : '', aAltWhy: assume ? assume.altWhy : '', aAltPick: assume ? assume.altPick : () => {},
+      decOn: !!D, decCap: D ? 'TEST USED · ' + (D.kept ? 'YOUR CHOICE' : 'BASED ON YOUR DATA CHECK') : '', decReason: D ? D.reason + ' Computed from ' + D.used + ' of ' + D.total + ' rows' + (D.skipped ? ' (' + D.skipped + ' skipped)' : '') + '.' + ((s.h1 || 'ne') !== 'ne' ? ' p is one-tailed (directional H₁).' : '') + (D.test === 'mwu' ? ' U is computed for ' + g1 + '; some programs report n₁n₂ − U instead (same p).' : '') : ''
     };
   }
 }

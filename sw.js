@@ -1,4 +1,4 @@
-const CACHE = 'biostat-xia-v1.0.2';
+const CACHE = 'biostat-xia-v1.0.7';
 const FILES = [
  "./",
  "./analysis.html",

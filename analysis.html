@@ -111,6 +111,104 @@ a{color:#0F766E}a:hover{color:#115E59}
       </div>
     </sc-if>
     <sc-if value="{{ isRes }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ isChoose }}" hint-placeholder-val="{{ true }}">
+        <span class="cap">{{ cfdTestU }}</span>
+        <h1 class="h" style="font-size: 24px">How will you get your results?</h1>
+        <p style="margin: 0; font-size: 14px; color: #4B5B6B; line-height: 1.5">Pick one. Both paths end with the same results table and write-up.</p>
+        <button onClick="{{ pickCompute }}" style="text-align: left; background: #FFFFFF; border: 2px solid #0F766E; border-radius: 14px; padding: 16px; font: inherit; color: #12263A; display: flex; flex-direction: column; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 10px; width: 100%"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M3 15h18M9 3v18"></path></svg><b style="font-size: 17px; flex: 1">Compute from my data</b><span style="background: #5EEAD4; color: #134E4A; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px">NEW</span></span>
+          <span style="font-size: 14px; line-height: 1.5; color: #334155">Download a ready-made template, fill it in Excel or Google Sheets, upload it back. BioStat XIA checks assumptions and computes everything.</span>
+          <span style="font-size: 13px; font-weight: 600; color: #0F766E">Best for: small to medium datasets, no SPSS needed</span>
+        </button>
+        <button onClick="{{ pickManual }}" style="text-align: left; background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 14px; padding: 16px; font: inherit; color: #12263A; display: flex; flex-direction: column; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 10px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#33506A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg><b style="font-size: 17px">I already ran it in software</b></span>
+          <span style="font-size: 14px; line-height: 1.5; color: #334155">Type the numbers from your jamovi, SPSS or Excel output.</span>
+          <span style="font-size: 13px; font-weight: 600; color: #4B5B6B">Best for: large datasets, complex models</span>
+        </button>
+        <div class="ok" style="font-size: 13px"><b>Tip:</b> Clean your data first (typos, blanks, reverse-scored items) in your spreadsheet. The app reads it; it doesn’t edit it.</div>
+      </sc-if>
+
+      <sc-if value="{{ isTpl }}" hint-placeholder-val="{{ false }}">
+        <span class="cap">COMPUTE FROM MY DATA · 1 OF 3</span>
+        <h1 class="h" style="font-size: 24px">Your data template</h1>
+        <p style="margin: 0; font-size: 14px; color: #4B5B6B; line-height: 1.5">Built from the names you entered. {{ tplRowsNote }}</p>
+        <div style="border: 1px solid #D5DDE3; border-radius: 12px; overflow: hidden; background: #FFFFFF; font-size: 13px">
+          <div style="overflow-x: auto">
+            <div style="display: flex; background: #12263A; color: #FFFFFF; font-weight: 600; min-width: max-content"><sc-for list="{{ tplHead }}" as="h" hint-placeholder-count="3"><span style="{{ h.st }}">{{ h.t }}</span></sc-for></div>
+            <sc-for list="{{ tplRows }}" as="r" hint-placeholder-count="2"><div style="display: flex; border-bottom: 1px solid #EEF2F5; color: #334155; min-width: max-content"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3"><span style="{{ c.st }}">{{ c.t }}</span></sc-for></div></sc-for>
+          </div>
+          <div style="background: #FFF7ED; color: #7C2D12; padding: 8px 10px; border-top: 1px solid #FED7AA">Rows 1–2 are examples. Delete them before you upload.</div>
+        </div>
+        <div class="card" style="font-size: 14px; line-height: 1.5">
+          <span class="cap">ALLOWED VALUES</span>
+          <sc-for list="{{ allowed }}" as="a" hint-placeholder-count="2"><span><b>{{ a.b }}</b> {{ a.t }}</span></sc-for>
+          <span><b>Blank cells</b> are skipped and reported.</span>
+        </div>
+        <a href="#" onClick="{{ dlCsv }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; background: #0F766E; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>Download CSV template</a>
+        <a href="#" onClick="{{ dlXlsx }}" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; border: 1px solid #0F766E; background: #FFFFFF; color: #0F766E; text-decoration: none; font-weight: 600; font-size: 15px">{{ xlsxLabel }}</a>
+        <span style="font-size: 13px; color: #4B5B6B; text-align: center; line-height: 1.5">Saved to Downloads as <b>{{ csvName }}</b>.<br>Open it in Excel, Google Sheets or WPS Office.</span>
+      </sc-if>
+
+      <sc-if value="{{ isUpload }}" hint-placeholder-val="{{ false }}">
+        <span class="cap">COMPUTE FROM MY DATA · 2 OF 3</span>
+        <h1 class="h" style="font-size: 24px">Upload your filled file</h1>
+        <label style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 16px; border: 2px dashed #0F766E; border-radius: 16px; background: #FFFFFF; text-align: center; cursor: pointer">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"></path><path d="M7 9l5-5 5 5"></path><path d="M5 20h14"></path></svg>
+          <b style="font-size: 17px">{{ fileLabel }}</b>
+          <span style="font-size: 13px; color: #4B5B6B">From Downloads, Google Drive or Sheets</span>
+          <span style="display: flex; gap: 8px"><span style="background: #E6F2F1; color: #134E4A; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px">.CSV</span><span style="background: #E6F2F1; color: #134E4A; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px">.XLSX</span></span>
+          <input type="file" accept=".csv,.xlsx,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange="{{ onFile }}" style="position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer">
+        </label>
+        <sc-if value="{{ readErrOn }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ readErr }}</div></sc-if>
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4B5B6B"><span style="flex: 1; height: 1px; background: #D5DDE3"></span>or paste columns<span style="flex: 1; height: 1px; background: #D5DDE3"></span></div>
+        <label class="lbl">Paste from Excel or Google Sheets (with headers)<textarea class="inp" rows="4" value="{{ paste }}" onChange="{{ setPaste }}" placeholder="{{ pasteHint }}" style="font-family: ui-monospace, monospace; font-size: 13px; resize: vertical"></textarea></label>
+        <div class="tip"><b>Using Excel on your phone?</b> It saves as .xlsx by default. That’s fine — BioStat XIA reads both.</div>
+        <span style="font-size: 12px; color: #4B5B6B; display: flex; gap: 6px; align-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Your file stays on this phone. Nothing is uploaded online.</span>
+      </sc-if>
+
+      <sc-if value="{{ isCheck }}" hint-placeholder-val="{{ false }}">
+        <span class="cap">COMPUTE FROM MY DATA · 3 OF 3</span>
+        <h1 class="h" style="font-size: 24px">Check your data</h1>
+        <span style="font-size: 13px; color: #4B5B6B">{{ dsrc }} · read just now</span>
+        <sc-if value="{{ chkErrOn }}" hint-placeholder-val="{{ false }}"><div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; color: #7C2D12; font-size: 14px; line-height: 1.5"><b>Can’t compute yet.</b> {{ chkErr }}</div></sc-if>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ chkTiles }}" as="t" hint-placeholder-count="3"><div style="background: #FFFFFF; border: 1px solid #D5DDE3; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-size: 12px; color: #4B5B6B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.k }}</span><b style="font-size: 26px">{{ t.v }}</b></div></sc-for>
+        </div>
+        <sc-for list="{{ chkNotes }}" as="n" hint-placeholder-count="1"><div style="background: #E6F2F1; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #134E4A; display: flex; gap: 10px; line-height: 1.45"><span aria-hidden="true" style="font-weight: 700">✓</span><span><b>{{ n.h }}</b> {{ n.t }}</span></div></sc-for>
+        <sc-for list="{{ chkWarns }}" as="n" hint-placeholder-count="1"><div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #7C2D12; display: flex; gap: 10px; line-height: 1.45"><span aria-hidden="true" style="font-weight: 700">!</span><span><b>{{ n.h }}</b> {{ n.t }}</span></div></sc-for>
+        <sc-if value="{{ chkFirstOn }}" hint-placeholder-val="{{ true }}">
+          <div style="border: 1px solid #D5DDE3; border-radius: 12px; background: #FFFFFF; font-size: 14px; overflow: hidden">
+            <div class="cap" style="padding: 10px 14px; border-bottom: 1px solid #EEF2F5">FIRST ROWS</div>
+            <div style="overflow-x: auto">
+              <div style="display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid #F1F5F9; font-size: 12px; color: #4B5B6B; min-width: max-content"><sc-for list="{{ chkHead }}" as="h" hint-placeholder-count="3"><span style="{{ h.st }}">{{ h.t }}</span></sc-for></div>
+              <sc-for list="{{ chkFirst }}" as="r" hint-placeholder-count="3"><div style="display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid #F1F5F9; min-width: max-content"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3"><span style="{{ c.st }}">{{ c.t }}</span></sc-for></div></sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px; font-size: 12px; line-height: 1.45; color: #7C2D12; background: #FFF7ED; border-radius: 10px; padding: 10px 12px"><span aria-hidden="true">⚠</span><span>BioStat XIA reads your file as it is. It can’t tell when a wrong value is still a number (e.g., 210 typed instead of 120), so compare the counts and first rows with your data before computing.</span></div>
+      </sc-if>
+
+      <sc-if value="{{ isAssume }}" hint-placeholder-val="{{ false }}">
+        <span class="cap">ASSUMPTION CHECK · {{ cfdTestU }}</span>
+        <h1 class="h" style="font-size: 24px">{{ aTitle }}</h1>
+        <sc-if value="{{ aRowsOn }}" hint-placeholder-val="{{ true }}">
+          <div class="card" style="gap: 10px">
+            <sc-for list="{{ aRows }}" as="r" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start"><span style="font-size: 14px; line-height: 1.35">{{ r.k }}<br><span style="font-size: 12px; color: #4B5B6B">{{ r.d }}</span></span><span style="{{ r.tagStyle }}">{{ r.tag }}</span></div></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ aMeansOn }}" hint-placeholder-val="{{ true }}"><div class="ok"><b>What this means</b><br>{{ aMeans }}</div></sc-if>
+        <sc-for list="{{ aOpts }}" as="o" hint-placeholder-count="2">
+          <button onClick="{{ o.pick }}" style="{{ o.style }}">
+            <span style="display: flex; align-items: center; gap: 8px; width: 100%"><b style="font-size: 16px; flex: 1">{{ o.name }}</b><sc-if value="{{ o.hasBadge }}" hint-placeholder-val="{{ true }}"><span style="background: #5EEAD4; color: #134E4A; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px">{{ o.badge }}</span></sc-if></span>
+            <span style="font-size: 14px; line-height: 1.45; color: #334155">{{ o.why }}</span>
+          </button>
+        </sc-for>
+        <sc-if value="{{ aOk }}" hint-placeholder-val="{{ true }}">
+        <span style="font-size: 13px; color: #4B5B6B">{{ aFoot }}</span>
+        <div style="display: flex; gap: 8px; font-size: 12px; line-height: 1.45; color: #7C2D12; background: #FFF7ED; border-radius: 10px; padding: 10px 12px"><span aria-hidden="true">⚠</span><span>Assumption tests are guides, not rules: they can miss problems in small samples and flag tiny ones in large samples. Look at your plots and follow your adviser. The final choice is yours.</span></div>
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{ isManual }}" hint-placeholder-val="{{ true }}">
       <h1 class="h">Enter your results</h1>
       <span style="font-size: 13px; color: #4B5B6B; line-height: 1.45">{{ resHelp }}</span>
       <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="2">
@@ -127,9 +225,19 @@ a{color:#0F766E}a:hover{color:#115E59}
       </sc-for>
       <sc-if value="{{ computedOn }}" hint-placeholder-val="{{ false }}"><div class="ok" style="font-size: 13px">{{ computed }}</div></sc-if>
       <sc-if value="{{ warnOn }}" hint-placeholder-val="{{ false }}"><div class="tip">{{ warn }}</div></sc-if>
+      <sc-if value="{{ cfdOn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ pickCompute }}" style="min-height: 44px; border: 0; background: transparent; color: #0F766E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline">Compute from my data instead</button></sc-if>
+      </sc-if>
     </sc-if>
     <sc-if value="{{ isWrite }}" hint-placeholder-val="{{ false }}">
       <h1 class="h">What your results mean</h1>
+      <sc-if value="{{ decOn }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="font-size: 14px; line-height: 1.5">
+          <span class="cap">{{ decCap }}</span>
+          <span>{{ decReason }}</span>
+          <sc-if value="{{ decHasReason }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #4B5B6B">This reason is included in your write-up.</span></sc-if>
+          <span style="font-size: 12px; line-height: 1.45; color: #7C2D12; background: #FFF7ED; border-radius: 8px; padding: 8px 10px">⚠ Educational aid. Computed on this phone and checked against R on test data, but not formally validated. Re-run your final analysis in jamovi, SPSS or R and report those values. Not for clinical decisions.</span>
+        </div>
+      </sc-if>
       <div class="ok"><b>In plain words:</b> {{ plain }}</div>
       <sc-for list="{{ tables }}" as="t" hint-placeholder-count="1">
         <div class="card">
@@ -153,6 +261,8 @@ a{color:#0F766E}a:hover{color:#115E59}
       </div>
       <button onClick="{{ copy }}" style="min-height: 48px; background: #FFFFFF; color: #0F766E; border: 2px solid #0F766E; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">{{ copyLabel }}</button>
       <sc-if value="{{ copyManual }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #7C2D12">Copying was blocked here. Press and hold the write-up text above, select it, then choose Copy.</span></sc-if>
+      <a href="#" download="{{ docName }}" onClick="{{ exportDocx }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; background: #12263A; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>Download .docx (table + write-up)</a>
+      <sc-if value="{{ docxMsgOn }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #4B5B6B">{{ docxMsg }}</span></sc-if>
     </sc-if>
   </div>
   <div style="padding: 12px 20px 20px; display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #E2E8F0; background: #FFFFFF">
@@ -163,7 +273,7 @@ a{color:#0F766E}a:hover{color:#115E59}
       <a href="Main.dc.html" onClick="{{ goDesign }}" style="display: flex; align-items: center; min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none">← Designs</a>
     </sc-if>
     <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
-      <button onClick="{{ back }}" style="min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px">Back</button>
+      <button onClick="{{ back }}" style="{{ backStyle }}">{{ backLabel }}</button>
     </sc-if>
     <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
       <button onClick="{{ next }}" style="flex: 1; min-height: 52px; background: #0F766E; color: #FFFFFF; border: 0; border-radius: 12px; font: inherit; font-weight: 600; font-size: 16px">{{ nextLabel }}</button>
@@ -210,6 +320,772 @@ class Component extends DCLogic {
       e.currentTarget.href = URL.createObjectURL(blob);
     } catch (err) { if (e && e.preventDefault) e.preventDefault(); }
   }
+  docxBytes(r) {
+    const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const run = (t, o) => { o = o || {}; return '<w:r><w:rPr>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + esc(t) + '</w:t></w:r>'; };
+    const para = (runs, o) => { o = o || {}; return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 120 : o.after) + '" w:line="' + (o.line || 240) + '" w:lineRule="auto"/>' + (o.indent ? '<w:ind w:firstLine="720"/>' : '') + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + runs + '</w:p>'; };
+    const tables = r.tables ? r.tables.map((t, i) => ({ num: t.num || 'Table ' + (i + 1), title: t.title, head: (t.tHead || []).map((h) => h.t), rows: (t.tRows || []).map((x) => x.cells.map((c) => c.t)), note: t.note }))
+      : [{ num: 'Table 1', title: r.tTitle, head: (r.tHead || []).map((h) => h.t), rows: (r.tRows || []).map((x) => x.cells.map((c) => c.t)), note: r.tNote }];
+    const line = (side, sz) => '<w:' + side + ' w:val="single" w:sz="' + sz + '" w:space="0" w:color="000000"/>';
+    const cell = (t, j, top, bottom, bold) => '<w:tc><w:tcPr><w:tcBorders>' + (top ? line('top', top) : '') + (bottom ? line('bottom', bottom) : '') + '</w:tcBorders></w:tcPr>' + para(run(t, { b: bold, sz: 22 }), { after: 40, before: 40, jc: j === 0 ? 'left' : 'center' }) + '</w:tc>';
+    let body = para(run(r.sessionTitle || 'BioStat XIA analysis', { b: true, sz: 28 }), { after: 60 })
+      + para(run([this.designLabel, r.histTest || r.testName, new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })].filter(Boolean).join(' · '), { i: true, sz: 20 }), { after: 240 });
+    tables.forEach((t) => {
+      if (!t.head.length) return;
+      body += para(run(t.num, { b: true }), { keep: true, after: 0, before: 240 }) + para(run(t.title, { i: true }), { keep: true, after: 120 });
+      const n = t.rows.length;
+      body += '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="autofit"/></w:tblPr>'
+        + '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + t.head.map((h, j) => cell(h, j, 12, 6, false)).join('') + '</w:tr>'
+        + t.rows.map((row, ri) => '<w:tr>' + row.map((c, j) => cell(c, j, 0, ri === n - 1 ? 12 : 0, false)).join('') + '</w:tr>').join('')
+        + '</w:tbl>';
+      if (t.note) body += para(run('Note. ', { i: true, sz: 20 }) + run(t.note, { sz: 20 }), { before: 80, after: 240 });
+    });
+    body += para(run(s_fmtLabel(this.state.fmt), { b: true }), { before: 240, after: 120 });
+    String(r.writeup || '').split(/\n\s*\n/).forEach((p) => { body += para(run(p.trim()), { indent: true, line: 480, after: 0 }); });
+    function s_fmtLabel(f) { return f === 'apa' ? 'Results (APA style)' : 'Results and Discussion'; }
+    const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body
+      + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-PH"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
+    const files = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+      ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['word/document.xml', doc],
+      ['word/styles.xml', styles]
+    ];
+    // minimal ZIP (stored, no compression)
+    const enc = new TextEncoder();
+    const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const parts = [], central = []; let offset = 0;
+    const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    files.forEach(([name, text]) => {
+      const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+      const head = [].concat(u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nb.length), u16(0));
+      parts.push(new Uint8Array(head), nb, data);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset))), nb);
+      offset += head.length + nb.length + data.length;
+    });
+    const cdSize = central.reduce((a, b) => a + b.length, 0);
+    const end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cdSize), u32(offset), u16(0)));
+    return new Blob(parts.concat(central, [end]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  exportDocx(e) {
+    try {
+      const blob = this.docxBytes(this.renderVals());
+      e.currentTarget.href = URL.createObjectURL(blob);
+      this.setState({ docx: 'ok' });
+    } catch (err) { if (e && e.preventDefault) e.preventDefault(); this.setState({ docx: 'fail' }); }
+  }
+  xlib() {
+    if (this._xlib) return this._xlib;
+    const gammaln = (x) => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let ser = 1.000000000190015; for (let j = 0; j < 6; j++) ser += c[j] / ++y; return -t + Math.log(2.5066282746310005 * ser / x); };
+    const betacf = (a, b, x) => { const qab = a + b, qap = a + 1, qam = a - 1; let c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-300) d = 1e-300; d = 1 / d; let h = d; for (let m = 1; m <= 300; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-300) d = 1e-300; c = 1 + aa / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; h *= d * c; aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-300) d = 1e-300; c = 1 + aa / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break; } return h; };
+    const ibeta = (x, a, b) => { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; };
+    const gammp = (a, x) => { if (x <= 0) return 0; if (x < a + 1) { let ap = a, sum = 1 / a, del = sum; for (let n = 0; n < 500; n++) { ap += 1; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; } return sum * Math.exp(-x + a * Math.log(x) - gammaln(a)); } let b = x + 1 - a, c = 1e300, d = 1 / b, h = d; for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; } return 1 - Math.exp(-x + a * Math.log(x) - gammaln(a)) * h; };
+    // upper tail of the standard normal, accurate in the tails
+    const pnormU = (z) => { if (z < 0) return 1 - pnormU(-z); const x = z * z / 2; if (x < 1.5) return 0.5 - 0.5 * gammp(0.5, x); let b = x + 0.5, c = 1e300, d = 1 / b, h = d; for (let i = 1; i < 500; i++) { const an = -i * (i - 0.5); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; } return 0.5 * Math.exp(-x + 0.5 * Math.log(x) - gammaln(0.5)) * h; };
+    const pnorm = (z) => 1 - pnormU(z);
+    const qnorm = (p) => { // Wichura AS241
+      const q = p - 0.5; let r, val;
+      if (Math.abs(q) <= 0.425) { r = 0.180625 - q * q; return q * (((((((r * 2509.0809287301226727 + 33430.575583588128105) * r + 67265.770927008700853) * r + 45921.953931549871457) * r + 13731.693765509461125) * r + 1971.5909503065514427) * r + 133.14166789178437745) * r + 3.387132872796366608) / (((((((r * 5226.495278852545925 + 28729.085735721942674) * r + 39307.89580009271061) * r + 21213.794301586595867) * r + 5394.1960214247511077) * r + 687.1870074920579083) * r + 42.313330701600911252) * r + 1); }
+      r = q < 0 ? p : 1 - p; r = Math.sqrt(-Math.log(r));
+      if (r <= 5) { r -= 1.6; val = (((((((r * 7.7454501427834140764e-4 + 0.0227238449892691845833) * r + 0.24178072517745061177) * r + 1.27045825245236838258) * r + 3.64784832476320460504) * r + 5.7694972214606914055) * r + 4.6303378461565452959) * r + 1.42343711074968357734) / (((((((r * 1.05075007164441684324e-9 + 5.475938084995344946e-4) * r + 0.0151986665636164571966) * r + 0.14810397642748007459) * r + 0.68976733498510000455) * r + 1.6763848301838038494) * r + 2.05319162663775882187) * r + 1); }
+      else { r -= 5; val = (((((((r * 2.01033439929228813265e-7 + 2.71155556874348757815e-5) * r + 0.0012426609473880784386) * r + 0.026532189526576123093) * r + 0.29656057182850489123) * r + 1.7848265399172913358) * r + 5.4637849111641143699) * r + 6.6579046435011037772) / (((((((r * 2.04426310338993978564e-15 + 1.4215117583164458887e-7) * r + 1.8463183175100546818e-5) * r + 7.868691311456132591e-4) * r + 0.0148753612908506148525) * r + 0.13692988092273580531) * r + 0.59983220655588793769) * r + 1); }
+      return q < 0 ? -val : val;
+    };
+    const pT2 = (t, df) => ibeta(df / (df + t * t), df / 2, 0.5);
+    const pF = (F, d1, d2) => (F <= 0 ? 1 : ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2));
+    const qt975 = (df) => { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (pT2(m, df) > 0.05) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const poly = (cc, x) => { let ret = cc[0]; if (cc.length > 1) { let p = x * cc[cc.length - 1]; for (let j = cc.length - 2; j > 0; j--) p = (p + cc[j]) * x; ret += p; } return ret; };
+    // Shapiro-Wilk W and p (Royston 1995; same algorithm as R's shapiro.test)
+    const swilk = (xs) => {
+      const x = xs.slice().sort((p, q) => p - q), n = x.length;
+      if (n < 3) return { w: NaN, p: NaN, n };
+      const nn2 = Math.floor(n / 2), a = new Array(nn2 + 1).fill(0), small = 1e-19;
+      const g = [-2.273, 0.459], c1 = [0, 0.221157, -0.147981, -2.07119, 4.434685, -2.706056], c2 = [0, 0.042981, -0.293762, -1.752461, 5.682633, -3.582633];
+      const c3 = [0.544, -0.39978, 0.025054, -6.714e-4], c4 = [1.3822, -0.77857, 0.062767, -0.0020322], c5 = [-1.5861, -0.31082, -0.083751, 0.0038915], c6 = [-0.4803, -0.082676, 0.0030302];
+      const an = n;
+      if (n === 3) a[1] = Math.SQRT1_2;
+      else {
+        const an25 = an + 0.25; let summ2 = 0;
+        for (let i = 1; i <= nn2; i++) { a[i] = qnorm((i - 0.375) / an25); summ2 += a[i] * a[i]; }
+        summ2 *= 2; const ssumm2 = Math.sqrt(summ2), rsn = 1 / Math.sqrt(an), a1 = poly(c1, rsn) - a[1] / ssumm2;
+        let i1, fac;
+        if (n > 5) { i1 = 3; const a2 = -a[2] / ssumm2 + poly(c2, rsn); fac = Math.sqrt((summ2 - 2 * a[1] * a[1] - 2 * a[2] * a[2]) / (1 - 2 * a1 * a1 - 2 * a2 * a2)); a[2] = a2; }
+        else { i1 = 2; fac = Math.sqrt((summ2 - 2 * a[1] * a[1]) / (1 - 2 * a1 * a1)); }
+        a[1] = a1;
+        for (let i = i1; i <= nn2; i++) a[i] /= -fac;
+      }
+      const range = x[n - 1] - x[0];
+      if (range < small) return { w: NaN, p: 0, n, constant: true };
+      let xx = x[0] / range, sx = xx, sa = -a[1];
+      for (let i = 1, j = n - 1; i < n; j--) { const xi = x[i] / range; sx += xi; i++; if (i !== j) sa += Math.sign(i - j) * a[Math.min(i, j)]; xx = xi; }
+      sa /= n; sx /= n;
+      let ssa = 0, ssx = 0, sax = 0;
+      for (let i = 0, j = n - 1; i < n; i++, j--) { const asa = i !== j ? Math.sign(i - j) * a[1 + Math.min(i, j)] - sa : -sa; const xsx = x[i] / range - sx; ssa += asa * asa; ssx += xsx * xsx; sax += asa * xsx; }
+      const ssassx = Math.sqrt(ssa * ssx), w1 = (ssassx - sax) * (ssassx + sax) / (ssa * ssx), w = 1 - w1;
+      if (n === 3) { const pw = 1.90985931710274 * (Math.asin(Math.sqrt(w)) - 1.04719755119660); return { w, p: Math.max(0, pw), n }; }
+      let y = Math.log(w1), m, s;
+      const lx = Math.log(an);
+      if (n <= 11) { const gamma = poly(g, an); if (y >= gamma) return { w, p: 1e-99, n }; y = -Math.log(gamma - y); m = poly(c3, an); s = Math.exp(poly(c4, an)); }
+      else { m = poly(c5, lx); s = Math.exp(poly(c6, lx)); }
+      return { w, p: pnormU((y - m) / s), n };
+    };
+    const mean = (x) => x.reduce((p, q) => p + q, 0) / x.length;
+    const variance = (x) => { const m = mean(x); return x.reduce((p, q) => p + (q - m) * (q - m), 0) / (x.length - 1); };
+    const quant = (xs, pr) => { const x = xs.slice().sort((p, q) => p - q), h = (x.length - 1) * pr, lo = Math.floor(h); return x[lo] + (h - lo) * ((x[Math.min(lo + 1, x.length - 1)]) - x[lo]); };
+    const descr = (x) => { const q1 = quant(x, 0.25), q3 = quant(x, 0.75); return { n: x.length, mean: mean(x), sd: Math.sqrt(variance(x)), median: quant(x, 0.5), q1, q3, iqr: q3 - q1, min: Math.min(...x), max: Math.max(...x) }; };
+    // Levene's test, centred on the mean (classic Levene, as in jamovi's t-test)
+    const levene = (groups) => {
+      const z = groups.map((g) => { const m = mean(g); return g.map((v) => Math.abs(v - m)); });
+      const N = z.reduce((p, g) => p + g.length, 0), k = z.length, zbar = z.reduce((p, g) => p + g.reduce((a, b) => a + b, 0), 0) / N;
+      const ssb = z.reduce((p, g) => p + g.length * Math.pow(mean(g) - zbar, 2), 0), ssw = z.reduce((p, g) => { const m = mean(g); return p + g.reduce((a, v) => a + (v - m) * (v - m), 0); }, 0);
+      const F = (ssb / (k - 1)) / (ssw / (N - k)); return { F, df1: k - 1, df2: N - k, p: pF(F, k - 1, N - k) };
+    };
+    const student = (a, b) => {
+      const n1 = a.length, n2 = b.length, m1 = mean(a), m2 = mean(b), v1 = variance(a), v2 = variance(b), df = n1 + n2 - 2;
+      const sp = Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / df), se = sp * Math.sqrt(1 / n1 + 1 / n2), t = (m1 - m2) / se, tc = qt975(df);
+      return { t, df, p: pT2(t, df), diff: m1 - m2, lo: m1 - m2 - tc * se, hi: m1 - m2 + tc * se, d: (m1 - m2) / sp };
+    };
+    const welch = (a, b) => {
+      const n1 = a.length, n2 = b.length, m1 = mean(a), m2 = mean(b), v1 = variance(a), v2 = variance(b);
+      const se = Math.sqrt(v1 / n1 + v2 / n2), df = Math.pow(v1 / n1 + v2 / n2, 2) / (Math.pow(v1 / n1, 2) / (n1 - 1) + Math.pow(v2 / n2, 2) / (n2 - 1)), t = (m1 - m2) / se, tc = qt975(df);
+      const sp = Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2));
+      return { t, df, p: pT2(t, df), diff: m1 - m2, lo: m1 - m2 - tc * se, hi: m1 - m2 + tc * se, d: (m1 - m2) / sp };
+    };
+    // Mann-Whitney U, following R's wilcox.test defaults (exact if n < 50 and no ties)
+    const mwu = (a, b) => {
+      const n1 = a.length, n2 = b.length, all = a.map((v) => [v, 0]).concat(b.map((v) => [v, 1])).sort((p, q) => p[0] - q[0]);
+      const ranks = new Array(all.length); const ties = [];
+      for (let i = 0; i < all.length;) { let j = i; while (j + 1 < all.length && all[j + 1][0] === all[i][0]) j++; const r = (i + j + 2) / 2; for (let k = i; k <= j; k++) ranks[k] = r; if (j > i) ties.push(j - i + 1); i = j + 1; }
+      let r1 = 0; all.forEach((x, i) => { if (x[1] === 0) r1 += ranks[i]; });
+      const U = r1 - n1 * (n1 + 1) / 2, N = n1 + n2;
+      const tieSum = ties.reduce((p, t) => p + t * t * t - t, 0);
+      const sigma = Math.sqrt((n1 * n2 / 12) * ((N + 1) - tieSum / (N * (N - 1))));
+      const zc = U - n1 * n2 / 2;
+      const zCorr = (zc - Math.sign(zc) * 0.5) / sigma, zPlain = zc / sigma;
+      let p, exact = false;
+      if (n1 < 50 && n2 < 50 && ties.length === 0) {
+        exact = true;
+        // distribution of U by dynamic programming (counts of rank sums)
+        const maxU = n1 * n2; let f = [[1]];
+        // f[m] holds counts for current n; build via generating function product
+        let coef = new Array(maxU + 1).fill(0); coef[0] = 1;
+        // number of ways: Gaussian binomial coefficient [N choose n1]_q
+        const mult = (arr, k) => { const out = arr.slice(); for (let i = k; i < out.length; i++) out[i] -= 0; return out; };
+        coef = new Array(maxU + 1).fill(0); coef[0] = 1;
+        for (let i = 1; i <= n1; i++) {
+          // multiply by (1 - q^(n2 + i)) / (1 - q^i)
+          const num = n2 + i;
+          for (let u = maxU; u >= num; u--) coef[u] -= coef[u - num];
+          for (let u = i; u <= maxU; u++) coef[u] += coef[u - i];
+        }
+        const total = coef.reduce((p, q) => p + q, 0);
+        const cdf = (u) => { let s2 = 0; for (let k = 0; k <= Math.min(u, maxU); k++) s2 += coef[k]; return s2 / total; };
+        const Ur = Math.round(U);
+        const pl = Ur > n1 * n2 / 2 ? 1 - cdf(Ur - 1) : cdf(Ur);
+        p = Math.min(1, 2 * pl);
+      } else {
+        p = Math.min(1, 2 * Math.min(pnorm(zCorr), pnormU(zCorr)));
+      }
+      return { U, p, z: zPlain, exact, r: Math.abs(zPlain) / Math.sqrt(N), rrb: 1 - 2 * U / (n1 * n2), ties: ties.length };
+    };
+    this._xlib = { pnorm, pnormU, qnorm, pT2, pF, swilk, levene, student, welch, mwu, descr, mean };
+    return this._xlib;
+  }
+  xs() {
+    if (this._xs) return this._xs;
+    const L = this.xlib(), { pnorm, pnormU, qnorm, pT2, pF, swilk, levene, mean, descr } = L;
+    const sum = (a) => a.reduce((p, q) => p + q, 0);
+    const variance = (x) => { const m = mean(x); return x.reduce((p, q) => p + (q - m) * (q - m), 0) / (x.length - 1); };
+    const sd = (x) => Math.sqrt(variance(x));
+    // accurate log-gamma (Lanczos, g = 7)
+    const LG = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    const lgamma = (x) => { if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x); x -= 1; let a = LG[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += LG[i] / (x + i); return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a); };
+    const lfact = (n) => lgamma(n + 1);
+    // regularized gamma for chi-square
+    const gammp = (a, x) => { if (x <= 0) return 0; if (x < a + 1) { let ap = a, s2 = 1 / a, del = s2; for (let n = 0; n < 1000; n++) { ap += 1; del *= x / ap; s2 += del; if (Math.abs(del) < Math.abs(s2) * 1e-16) break; } return s2 * Math.exp(-x + a * Math.log(x) - lgamma(a)); } return 1 - gammq(a, x); };
+    const gammq = (a, x) => { if (x < a + 1) return 1 - gammp(a, x); let b = x + 1 - a, c = 1e300, d = 1 / b, h = d; for (let i = 1; i < 1000; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; } return Math.exp(-x + a * Math.log(x) - lgamma(a)) * h; };
+    const pchisqU = (x, df) => (x <= 0 ? 1 : gammq(df / 2, x / 2));
+    const pT1U = (t, df) => (t >= 0 ? pT2(t, df) / 2 : 1 - pT2(-t, df) / 2); // P(T > t)
+    const qt = (p, df) => { // upper-tail quantile: P(T > q) = p
+      let lo = -1e4, hi = 1e4; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (pT1U(m, df) > p) lo = m; else hi = m; } return (lo + hi) / 2;
+    };
+    // ---------- studentized range (port of R's ptukey) ----------
+    const wprob = (w, rr, cc) => {
+      const nleg = 12, ihalf = 6, C1 = -30, C2 = -50, C3 = 60, bb = 8, wlar = 3, wincr1 = 2, wincr2 = 3;
+      const xleg = [0.981560634246719250690549090149, 0.904117256370474856678465866119, 0.769902674194304687036893833213, 0.587317954286617447296702418941, 0.367831498998180193752691536644, 0.125233408511468915472441369464];
+      const aleg = [0.047175336386511827194615961485, 0.106939325995318430960254718194, 0.160078328543346226334652529543, 0.203167426723065921749064455810, 0.233492536538354808760849898925, 0.249147045813402785000562436043];
+      const qsqz = w * 0.5;
+      if (qsqz >= bb) return 1;
+      let pr_w = 2 * pnorm(qsqz) - 1;
+      pr_w = pr_w >= Math.exp(C2 / cc) ? Math.pow(pr_w, cc) : 0;
+      const wincr = w > wlar ? wincr1 : wincr2;
+      let blb = qsqz; const binc = (bb - qsqz) / wincr; let bub = blb + binc, einsum = 0; const cc1 = cc - 1;
+      for (let wi = 1; wi <= wincr; wi++) {
+        let elsum = 0; const a = 0.5 * (bub + blb), b = 0.5 * (bub - blb);
+        for (let jj = 1; jj <= nleg; jj++) {
+          let j, xx;
+          if (ihalf < jj) { j = nleg - jj + 1; xx = xleg[j - 1]; } else { j = jj; xx = -xleg[j - 1]; }
+          const c = b * xx, ac = a + c, qexpo = ac * ac;
+          if (qexpo > C3) break;
+          const pplus = 2 * pnorm(ac), pminus = 2 * pnorm(ac - w);
+          let rinsum = pplus * 0.5 - pminus * 0.5;
+          if (rinsum >= Math.exp(C1 / cc1)) { rinsum = aleg[j - 1] * Math.exp(-(0.5 * qexpo)) * Math.pow(rinsum, cc1); elsum += rinsum; }
+        }
+        elsum *= (2 * b * cc) / Math.sqrt(2 * Math.PI);
+        einsum += elsum; blb = bub; bub += binc;
+      }
+      pr_w += einsum;
+      if (pr_w <= Math.exp(C1 / rr)) return 0;
+      pr_w = Math.pow(pr_w, rr);
+      return pr_w >= 1 ? 1 : pr_w;
+    };
+    const ptukey = (q, cc, df) => { // lower tail P(Q <= q), one range
+      const rr = 1, nlegq = 16, ihalfq = 8, eps1 = -30, eps2 = 1e-14;
+      const xlegq = [0.989400934991649932596154173450, 0.944575023073232576077988415535, 0.865631202387831743880467897712, 0.755404408355003033895101194847, 0.617876244402643748446671764049, 0.458016777657227386342419442984, 0.281603550779258913230460501460, 0.950125098376374401853193354250e-1];
+      const alegq = [0.271524594117540948517805724560e-1, 0.622535239386478928628438369944e-1, 0.951585116824927848099251076022e-1, 0.124628971255533872052476282192, 0.149595988816576732081501730547, 0.169156519395002538189312079030, 0.182603415044923588866763667969, 0.189450610455068496285396723208];
+      if (q <= 0) return 0;
+      if (df > 25000) return wprob(q, rr, cc);
+      const f2 = df * 0.5; let f2lf = f2 * Math.log(df) - df * Math.LN2 - lgamma(f2); const f21 = f2 - 1, ff4 = df * 0.25;
+      const ulen = df <= 100 ? 1 : df <= 800 ? 0.5 : df <= 5000 ? 0.25 : 0.125;
+      f2lf += Math.log(ulen);
+      let ans = 0, otsum = 0;
+      for (let i = 1; i <= 50; i++) {
+        otsum = 0; const twa1 = (2 * i - 1) * ulen;
+        for (let jj = 1; jj <= nlegq; jj++) {
+          let j, t1;
+          if (ihalfq < jj) { j = jj - ihalfq - 1; t1 = f2lf + f21 * Math.log(twa1 + xlegq[j] * ulen) - (xlegq[j] * ulen + twa1) * ff4; }
+          else { j = jj - 1; t1 = f2lf + f21 * Math.log(twa1 - xlegq[j] * ulen) + (xlegq[j] * ulen - twa1) * ff4; }
+          if (t1 >= eps1) {
+            const qsqz = ihalfq < jj ? q * Math.sqrt((xlegq[j] * ulen + twa1) * 0.5) : q * Math.sqrt((-(xlegq[j] * ulen) + twa1) * 0.5);
+            otsum += wprob(qsqz, rr, cc) * alegq[j] * Math.exp(t1);
+          }
+        }
+        if (i * ulen >= 1 && otsum <= eps2) break;
+        ans += otsum;
+      }
+      return Math.min(1, ans);
+    };
+    const ptukeyU = (q, k, df) => Math.max(0, 1 - ptukey(q, k, df));
+    // ---------- ranks ----------
+    const rank = (x) => { const idx = x.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]), r = new Array(x.length), ties = []; for (let i = 0; i < idx.length;) { let j = i; while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++; for (let k = i; k <= j; k++) r[idx[k][1]] = (i + j + 2) / 2; if (j > i) ties.push(j - i + 1); i = j + 1; } return { r, ties }; };
+    const pairs = (k) => { const out = []; for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) out.push([i, j]); return out; };
+    // ---------- one-way ANOVA family ----------
+    const anova1 = (G) => {
+      const k = G.length, ns = G.map((g) => g.length), N = sum(ns), ms = G.map(mean), vs = G.map(variance), GM = sum(G.map(sum)) / N;
+      const SSB = sum(ns.map((n, i) => n * (ms[i] - GM) ** 2)), SSW = sum(ns.map((n, i) => (n - 1) * vs[i])), df1 = k - 1, df2 = N - k, MSE = SSW / df2, F = (SSB / df1) / MSE;
+      const tukey = pairs(k).map(([i, j]) => { const q = Math.abs(ms[i] - ms[j]) / Math.sqrt(MSE / 2 * (1 / ns[i] + 1 / ns[j])); return { i, j, diff: ms[i] - ms[j], p: ptukeyU(q, k, df2) }; });
+      return { F, df1, df2, p: pF(F, df1, df2), eta2: SSB / (SSB + SSW), tukey };
+    };
+    const welchAnova = (G) => {
+      const k = G.length, ns = G.map((g) => g.length), ms = G.map(mean), vs = G.map(variance), w = ns.map((n, i) => n / vs[i]), W = sum(w), Mw = sum(w.map((x, i) => x * ms[i])) / W;
+      const A = sum(w.map((x, i) => x * (ms[i] - Mw) ** 2)) / (k - 1), tmp = sum(w.map((x, i) => (1 - x / W) ** 2 / (ns[i] - 1)));
+      const F = A / (1 + 2 * (k - 2) / (k * k - 1) * tmp), df1 = k - 1, df2 = (k * k - 1) / (3 * tmp);
+      const gh = pairs(k).map(([i, j]) => { const a = vs[i] / ns[i], b = vs[j] / ns[j], q = Math.abs(ms[i] - ms[j]) / Math.sqrt((a + b) / 2), df = (a + b) ** 2 / (a * a / (ns[i] - 1) + b * b / (ns[j] - 1)); return { i, j, diff: ms[i] - ms[j], p: ptukeyU(q, k, df) }; });
+      return { F, df1, df2, p: pF(F, df1, df2), gh };
+    };
+    const kruskal = (G) => {
+      const all = [].concat(...G), N = all.length, k = G.length, R = rank(all), ns = G.map((g) => g.length);
+      let off = 0; const Rs = G.map((g) => { const s2 = sum(R.r.slice(off, off + g.length)); off += g.length; return s2; });
+      const T = sum(R.ties.map((t) => t * t * t - t));
+      const H = (12 / (N * (N + 1)) * sum(Rs.map((r, i) => r * r / ns[i])) - 3 * (N + 1)) / (1 - T / (N * N * N - N));
+      const m = k * (k - 1) / 2;
+      const dunn = pairs(k).map(([i, j]) => { const se = Math.sqrt((N * (N + 1) / 12 - T / (12 * (N - 1))) * (1 / ns[i] + 1 / ns[j])), z = (Rs[i] / ns[i] - Rs[j] / ns[j]) / se; return { i, j, z, p: Math.min(1, 2 * pnormU(Math.abs(z)) * m) }; });
+      return { H, df: k - 1, p: pchisqU(H, k - 1), e2: H / (N - 1), dunn };
+    };
+    // ---------- linear algebra ----------
+    const inv = (A) => { const n = A.length, M = A.map((r, i) => r.concat(Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)))); for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (Math.abs(M[p][c]) < 1e-12) return null; [M[c], M[p]] = [M[p], M[c]]; const d = M[c][c]; for (let j = 0; j < 2 * n; j++) M[c][j] /= d; for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c]; if (f) for (let j = 0; j < 2 * n; j++) M[r][j] -= f * M[c][j]; } } return M.map((r) => r.slice(n)); };
+    const det = (A) => { const n = A.length, M = A.map((r) => r.slice()); let d = 1; for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (Math.abs(M[p][c]) < 1e-300) return 0; if (p !== c) { [M[c], M[p]] = [M[p], M[c]]; d = -d; } d *= M[c][c]; for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; for (let j = c; j < n; j++) M[r][j] -= f * M[c][j]; } } return d; };
+    const ols = (X, y) => { const p = X[0].length, XtX = Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_, j) => sum(X.map((r) => r[i] * r[j])))), Xty = Array.from({ length: p }, (_, i) => sum(X.map((r, k) => r[i] * y[k]))), XI = inv(XtX); if (!XI) return null; const b = XI.map((r) => sum(r.map((v, j) => v * Xty[j]))), fit = X.map((r) => sum(r.map((v, j) => v * b[j]))), rss = sum(y.map((v, i) => (v - fit[i]) ** 2)); return { b, XI, rss, fit }; };
+    const linreg = (y, Xs) => { // Xs: array of predictor columns
+      const n = y.length, p = Xs.length, X = y.map((_, i) => [1].concat(Xs.map((c) => c[i]))), f = ols(X, y); if (!f) return null;
+      const df2 = n - p - 1, mse = f.rss / df2, my = mean(y), tss = sum(y.map((v) => (v - my) ** 2)), R2 = 1 - f.rss / tss, F = ((tss - f.rss) / p) / mse, sy = sd(y);
+      const coefs = Xs.map((c, j) => { const b = f.b[j + 1], se = Math.sqrt(mse * f.XI[j + 1][j + 1]), t = b / se; return { b, se, t, p: pT2(t, df2), beta: b * sd(c) / sy }; });
+      return { R2, aR2: 1 - (1 - R2) * (n - 1) / df2, F, df1: p, df2, p: pF(F, p, df2), coefs, b0: f.b[0] };
+    };
+    // ---------- two-way ANOVA (type III, sum-to-zero contrasts) ----------
+    const anova2 = (A, B, y) => {
+      const la = [...new Set(A)], lb = [...new Set(B)], a = la.length, b = lb.length, n = y.length;
+      const code = (lv, v) => lv.slice(0, -1).map((l) => (v === l ? 1 : v === lv[lv.length - 1] ? -1 : 0));
+      const ca = A.map((v) => code(la, v)), cb = B.map((v) => code(lb, v)), cab = ca.map((r, i) => [].concat(...r.map((x) => cb[i].map((z) => x * z))));
+      const build = (useA, useB, useAB) => y.map((_, i) => [1].concat(useA ? ca[i] : [], useB ? cb[i] : [], useAB ? cab[i] : []));
+      const full = ols(build(1, 1, 1), y); if (!full) return null;
+      const dfe = n - a * b, mse = full.rss / dfe;
+      const term = (X, df) => { const f = ols(X, y), ss = f.rss - full.rss, F = (ss / df) / mse; return { ss, df, F, p: pF(F, df, dfe), pe: ss / (ss + full.rss) }; };
+      return { A: term(build(0, 1, 1), a - 1), B: term(build(1, 0, 1), b - 1), AB: term(build(1, 1, 0), (a - 1) * (b - 1)), dfe, resid: y.map((v, i) => v - full.fit[i]) };
+    };
+    // ---------- paired / repeated measures ----------
+    const pairedT = (x, y) => { const d = x.map((v, i) => v - y[i]), n = d.length, m = mean(d), s = sd(d), t = m / (s / Math.sqrt(n)); return { t, df: n - 1, p: pT2(t, n - 1), md: m, sdd: s, dz: m / s }; };
+    const csignrank = (n) => { const u = n * (n + 1) / 2, w = new Array(u + 1).fill(0); w[0] = 1; for (let k = 1; k <= n; k++) for (let s2 = u; s2 >= k; s2--) w[s2] += w[s2 - k]; return w; };
+    const signrank = (d0) => { // R wilcox.test(x) one-sample / paired
+      const zeros = d0.some((v) => v === 0), d = d0.filter((v) => v !== 0), n = d.length;
+      if (n === 0) return { V: 0, p: 1, z: 0, n: 0, r: 0 };
+      const R = rank(d.map(Math.abs)), V = sum(d.map((v, i) => (v > 0 ? R.r[i] : 0))), ties = R.ties.length > 0;
+      const sig = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24 - sum(R.ties.map((t) => t * t * t - t)) / 48), z0 = V - n * (n + 1) / 4, z = z0 / sig;
+      let p, exact = false;
+      if (n < 50 && !ties && !zeros) { exact = true; const w = csignrank(n), tot = Math.pow(2, n), cdf = (q) => { let s2 = 0; for (let k = 0; k <= Math.min(q, w.length - 1); k++) s2 += w[k]; return s2 / tot; }; const Vr = Math.round(V); p = Math.min(1, 2 * (V > n * (n + 1) / 4 ? 1 - cdf(Vr - 1) : cdf(Vr))); }
+      else { const zc = (z0 - Math.sign(z0) * 0.5) / sig; p = Math.min(1, 2 * Math.min(pnorm(zc), pnormU(zc))); }
+      return { V, p, z, n, exact, r: Math.abs(z) / Math.sqrt(n) };
+    };
+    const helmert = (k) => { const C = []; for (let j = 1; j < k; j++) { const c = Array(k).fill(0); for (let i = 0; i < j; i++) c[i] = 1; c[j] = -j; const nrm = Math.sqrt(sum(c.map((v) => v * v))); C.push(c.map((v) => v / nrm)); } return C; };
+    const rmanova = (W) => { // W: n rows × k columns
+      const n = W.length, k = W[0].length, GM = mean([].concat(...W)), cm = Array.from({ length: k }, (_, j) => mean(W.map((r) => r[j]))), rm = W.map(mean);
+      const SSt = n * sum(cm.map((m) => (m - GM) ** 2)), SSs = k * sum(rm.map((m) => (m - GM) ** 2)), SStot = sum([].concat(...W).map((v) => (v - GM) ** 2)), SSe = SStot - SSt - SSs;
+      const df1 = k - 1, df2 = (k - 1) * (n - 1), F = (SSt / df1) / (SSe / df2);
+      // sphericity (Mauchly, as R's mauchly.test) and Greenhouse-Geisser epsilon
+      const C = helmert(k), p = k - 1, Y = W.map((r) => C.map((c) => sum(c.map((v, j) => v * r[j])))), ym = C.map((_, a) => mean(Y.map((r) => r[a])));
+      const S = C.map((_, a) => C.map((_, b) => sum(Y.map((r) => (r[a] - ym[a]) * (r[b] - ym[b]))) / (n - 1)));
+      const tr = sum(S.map((r, i) => r[i])), tr2 = sum(S.map((r) => sum(r.map((v) => v * v)))), eps = tr * tr / (p * tr2);
+      let mW = 1, mp = 1;
+      if (p >= 2) { const nn = n - 1, logW = Math.log(det(S)) - p * Math.log(tr / p), rho = 1 - (2 * p * p + p + 2) / (6 * p * nn), w2 = (p + 2) * (p - 1) * (p - 2) * (2 * p ** 3 + 6 * p * p + 3 * k + 2) / (288 * (nn * p * rho) ** 2), zz = -nn * rho * logW, f = p * (p + 1) / 2 - 1, P1 = pchisqU(zz, f), P2 = pchisqU(zz, f + 4); mW = Math.exp(logW); mp = P1 + w2 * (P2 - P1); }
+      const m = k * (k - 1) / 2;
+      const pw = pairs(k).map(([i, j]) => { const r = pairedT(W.map((x) => x[i]), W.map((x) => x[j])); return { i, j, t: r.t, p: Math.min(1, r.p * m) }; });
+      return { F, df1, df2, p: pF(F, df1, df2), gg: { df1: df1 * eps, df2: df2 * eps, p: pF(F, df1 * eps, df2 * eps), eps }, peta: SSt / (SSt + SSe), mauchW: mW, mauchP: mp, pw };
+    };
+    const friedman = (W) => {
+      const n = W.length, k = W[0].length; let T = 0; const R = W.map((r) => { const q = rank(r); T += sum(q.ties.map((t) => t * t * t - t)); return q.r; });
+      const Rj = Array.from({ length: k }, (_, j) => sum(R.map((r) => r[j])));
+      const chi = 12 * sum(Rj.map((r) => (r - n * (k + 1) / 2) ** 2)) / (n * k * (k + 1) - T / (k - 1));
+      const m = k * (k - 1) / 2;
+      const pw = pairs(k).map(([i, j]) => { const r = signrank(W.map((x) => x[i] - x[j])); return { i, j, p: Math.min(1, r.p * m) }; });
+      return { chi, df: k - 1, p: pchisqU(chi, k - 1), W: chi / (n * (k - 1)), pw };
+    };
+    // ---------- contingency tables ----------
+    const chisq = (O) => { // r x c, Pearson without continuity correction (r x c), as R chisq.test
+      const r = O.length, c = O[0].length, rs = O.map(sum), cs = O[0].map((_, j) => sum(O.map((x) => x[j]))), N = sum(rs);
+      const E = O.map((_, i) => cs.map((cj) => rs[i] * cj / N)); let chi = 0; O.forEach((row, i) => row.forEach((o, j) => { chi += (o - E[i][j]) ** 2 / E[i][j]; }));
+      const df = (r - 1) * (c - 1), low = [].concat(...E).filter((e) => e < 5).length, minE = Math.min(...[].concat(...E));
+      return { chi, df, p: pchisqU(chi, df), E, N, low, cells: r * c, minE, V: Math.sqrt(chi / (N * (Math.min(r, c) - 1))) };
+    };
+    const fisherRC = (O, limit) => { // exact p for r x c (sum of tables with prob <= observed), as R fisher.test
+      const r = O.length, c = O[0].length, rs = O.map(sum), cs = O[0].map((_, j) => sum(O.map((x) => x[j]))), N = sum(rs);
+      const K = sum(rs.map(lfact)) + sum(cs.map(lfact)) - lfact(N), lp = (T) => K - sum([].concat(...T).map(lfact));
+      const pobs = lp(O), tol = 1e-7; let ptot = 0, count = 0, stop = false; limit = limit || 4e6;
+      const cell = new Array(r * c).fill(0), rem = rs.slice();
+      const go = (j, colsLeft) => { // fill column j
+        if (stop) return;
+        if (j === c - 1) { let l = K; for (let i = 0; i < r; i++) { cell[i * c + j] = rem[i]; } let s2 = 0; for (let q = 0; q < r * c; q++) s2 += lfact(cell[q]); l -= s2; if (l <= pobs + tol * Math.abs(pobs) + 1e-12) ptot += Math.exp(l); if (++count > limit) stop = true; return; }
+        const need = cs[j]; let restCap = 0; for (let i = 0; i < r; i++) restCap += rem[i];
+        const fill = (i, left) => {
+          if (stop) return;
+          if (i === r - 1) { if (left > rem[i]) return; cell[i * c + j] = left; rem[i] -= left; go(j + 1); rem[i] += left; return; }
+          let after = 0; for (let q = i + 1; q < r; q++) after += rem[q];
+          for (let v = Math.max(0, left - after); v <= Math.min(rem[i], left); v++) { cell[i * c + j] = v; rem[i] -= v; fill(i + 1, left - v); rem[i] += v; }
+        };
+        fill(0, need);
+      };
+      go(0);
+      return stop ? { p: NaN, tooBig: true } : { p: Math.min(1, ptot) };
+    };
+    const fisher2 = (a, b, c, d) => fisherRC([[a, b], [c, d]]).p;
+    // ---------- binomial ----------
+    const dbinomL = (x, n, p) => lfact(n) - lfact(x) - lfact(n - x) + x * Math.log(p) + (n - x) * Math.log(1 - p);
+    const binomTest = (x, n, p0) => { // two-sided as R binom.test
+      const d = Math.exp(dbinomL(x, n, p0)), rel = 1 + 1e-7; let s2 = 0; for (let k = 0; k <= n; k++) { const v = Math.exp(dbinomL(k, n, p0)); if (v <= d * rel) s2 += v; } return Math.min(1, s2);
+    };
+    // ---------- correlation ----------
+    const pearson = (x, y) => { const n = x.length, mx = mean(x), my = mean(y); let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; } const r = sxy / Math.sqrt(sxx * syy), t = r * Math.sqrt((n - 2) / (1 - r * r)), z = Math.atanh(r), se = 1 / Math.sqrt(n - 3), zc = qnorm(0.975); return { r, n, t, df: n - 2, p: pT2(t, n - 2), lo: Math.tanh(z - zc * se), hi: Math.tanh(z + zc * se) }; };
+    const prho = (n, is, lower) => { // R prho (AS 89): P(S >= is) upper or P(S < is) lower
+      let pv = lower ? 0 : 1; if (n <= 1 || is <= 0) return pv; const n3 = n * (n * n - 1) / 3; if (is > n3) return 1 - pv;
+      if (n <= 9) {
+        let nfac = 1; const l = []; for (let i = 1; i <= n; i++) { nfac *= i; l[i - 1] = i; }
+        let ifr;
+        if (is === n3) ifr = 1; else { ifr = 0; for (let m = 0; m < nfac; m++) { let ise = 0; for (let i = 0; i < n; i++) { const n1 = i + 1 - l[i]; ise += n1 * n1; } if (is <= ise) ifr++; let n1 = n, mt; do { mt = l[0]; for (let i = 1; i < n1; i++) l[i - 1] = l[i]; n1--; l[n1] = mt; } while (mt === n1 + 1 && n1 > 1); } }
+        return (lower ? nfac - ifr : ifr) / nfac;
+      }
+      const c1 = 0.2274, c2 = 0.2531, c3 = 0.1745, c4 = 0.0758, c5 = 0.1033, c6 = 0.3932, c7 = 0.0879, c8 = 0.0151, c9 = 0.0072, c10 = 0.0831, c11 = 0.0131, c12 = 4.6e-4;
+      const b = 1 / n, x = (6 * (is - 1) * b / (n * n - 1) - 1) * Math.sqrt(1 / b - 1); let y = x * x;
+      const u = x * b * (c1 + b * (c2 + c3 * b) + y * (-c4 + b * (c5 + c6 * b) - y * b * (c7 + c8 * b - y * (c9 - c10 * b + y * b * (c11 - c12 * y)))));
+      y = u / Math.exp(y / 2); pv = y + (lower ? pnorm(-x) * 0 + (1 - pnormU(x)) - 0 : pnormU(x));
+      if (lower) pv = -y + pnorm(x);
+      return Math.max(0, Math.min(1, pv));
+    };
+    const spearman = (x, y) => {
+      const n = x.length, rx = rank(x), ry = rank(y), r = pearson(rx.r, ry.r).r, ties = rx.ties.length > 0 || ry.ties.length > 0;
+      let p, exact = false;
+      if (n <= 1290 && !ties) { exact = true; const q = (n * n * n - n) * (1 - r) / 6; const ps = (qq, lower) => prho(n, Math.round(qq) + 2 * (lower ? 1 : 0), lower); const pp = q > (n * n * n - n) / 6 ? ps(q, false) : ps(q, true); p = Math.min(1, 2 * pp); }
+      else { const t = r / Math.sqrt((1 - r * r) / (n - 2)); p = pT2(t, n - 2); }
+      return { rho: r, n, p, exact };
+    };
+    const ckendallTable = (n) => { // counts of permutations by number of inversions
+      let w = [1]; for (let m = 2; m <= n; m++) { const nw = new Array(w.length + m - 1).fill(0); for (let i = 0; i < w.length; i++) for (let j = 0; j < m; j++) nw[i + j] += w[i]; w = nw; } return w;
+    };
+    const kendall = (x, y) => {
+      const n = x.length; let S = 0, tx = 0, ty = 0, T0 = n * (n - 1) / 2;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const a = Math.sign(x[i] - x[j]), b = Math.sign(y[i] - y[j]); S += a * b; }
+      const tieCounts = (v) => { const m = {}; v.forEach((q) => { m[q] = (m[q] || 0) + 1; }); return Object.values(m).filter((t) => t > 1); };
+      const xt = tieCounts(x), yt = tieCounts(y), T1 = sum(xt.map((t) => t * (t - 1) / 2)), T2 = sum(yt.map((t) => t * (t - 1) / 2));
+      const tau = S / Math.sqrt((T0 - T1) * (T0 - T2));
+      let p, exact = false;
+      if (n < 50 && !xt.length && !yt.length) {
+        exact = true; const w = ckendallTable(n), tot = sum(w), q = Math.round((tau + 1) * n * (n - 1) / 4); // q = number of concordant pairs
+        const pk = (qq) => { let s2 = 0; for (let k = 0; k <= Math.min(qq, w.length - 1); k++) s2 += w[k]; return s2 / tot; };
+        p = Math.min(1, 2 * (q > n * (n - 1) / 4 ? 1 - pk(q - 1) : pk(q)));
+      } else {
+        const v0 = n * (n - 1) * (2 * n + 5), vt = sum(xt.map((t) => t * (t - 1) * (2 * t + 5))), vu = sum(yt.map((t) => t * (t - 1) * (2 * t + 5)));
+        const v1 = sum(xt.map((t) => t * (t - 1))) * sum(yt.map((t) => t * (t - 1))), v2 = sum(xt.map((t) => t * (t - 1) * (t - 2))) * sum(yt.map((t) => t * (t - 1) * (t - 2)));
+        const varS = (v0 - vt - vu) / 18 + v1 / (2 * n * (n - 1)) + v2 / (9 * n * (n - 1) * (n - 2)), Sb = tau * Math.sqrt((T0 - T1) * (T0 - T2)), z = Sb / Math.sqrt(varS);
+        p = Math.min(1, 2 * Math.min(pnorm(z), pnormU(z)));
+      }
+      return { tau, n, p, exact };
+    };
+    // ---------- Mantel-Haenszel (R mantelhaen.test, 2 x 2 x K, continuity corrected) + Breslow-Day ----------
+    const mh = (T) => { // T: array of [a, b, c, d] (exposed+, exposed-, unexposed+, unexposed-)
+      let sa = 0, se = 0, sv = 0, R = 0, S = 0, PR = 0, PSQR = 0, QS = 0;
+      T.forEach(([a, b, c, d]) => { const n = a + b + c + d; if (n < 2) return; const m1 = a + b, n1 = a + c, m0 = c + d, n0 = b + d; sa += a; se += m1 * n1 / n; sv += m1 * m0 * n1 * n0 / (n * n * (n - 1)); const r = a * d / n, s2 = b * c / n, p = (a + d) / n, q = (b + c) / n; R += r; S += s2; PR += p * r; PSQR += p * s2 + q * r; QS += q * s2; });
+      const delta = sa - se, yates = Math.abs(delta) >= 0.5 ? 0.5 : 0, chi = (Math.abs(delta) - yates) ** 2 / sv, or = R / S;
+      const sdl = Math.sqrt(PR / (2 * R * R) + PSQR / (2 * R * S) + QS / (2 * S * S)), zc = qnorm(0.975);
+      // Breslow-Day (without Tarone's correction)
+      let bd = 0; T.forEach(([a, b, c, d]) => { const m1 = a + b, n1 = a + c, n = a + b + c + d, n0 = b + d; const A = 1 - or, B = or * (m1 + n1) + (n - m1 - n1) * 1 + 0, C = -or * m1 * n1; // solve (Ea)(n - m1 - n1 + Ea) = or (m1 - Ea)(n1 - Ea)
+        const qa = 1 - or, qb = (n - m1 - n1) + or * (m1 + n1), qc = -or * m1 * n1; let Ea;
+        if (Math.abs(qa) < 1e-12) Ea = -qc / qb; else { const disc = Math.sqrt(qb * qb - 4 * qa * qc), r1 = (-qb + disc) / (2 * qa), r2 = (-qb - disc) / (2 * qa), lo = Math.max(0, m1 + n1 - n), hi = Math.min(m1, n1); Ea = r1 >= lo - 1e-9 && r1 <= hi + 1e-9 ? r1 : r2; }
+        const v = 1 / (1 / Ea + 1 / (m1 - Ea) + 1 / (n1 - Ea) + 1 / (n - m1 - n1 + Ea)); bd += (a - Ea) ** 2 / v; });
+      return { chi, p: pchisqU(chi, 1), or, lo: Math.exp(Math.log(or) - zc * sdl), hi: Math.exp(Math.log(or) + zc * sdl), bd, bdp: pchisqU(bd, T.length - 1) };
+    };
+    // ---------- survival ----------
+    const kmMedian = (t, e) => { // as R survfit: smallest time with S <= 0.5 (midpoint rule when S = 0.5 exactly)
+      const times = [...new Set(t.filter((_, i) => e[i] === 1))].sort((a, b) => a - b); let S = 1;
+      for (let k = 0; k < times.length; k++) { const tt = times[k], atRisk = t.filter((v) => v >= tt).length, d = t.filter((v, i) => v === tt && e[i] === 1).length; S *= 1 - d / atRisk;
+        if (Math.abs(S - 0.5) < 1e-12) { const later = t.filter((v) => v > tt).length ? [...new Set(t.filter((v) => v > tt))].sort((a, b) => a - b) : []; const nextEv = times[k + 1]; return nextEv != null ? (tt + nextEv) / 2 : tt; }
+        if (S < 0.5) return tt; }
+      return null;
+    };
+    const logrank = (t, e, g, G) => { // survdiff rho = 0
+      const k = G.length, times = [...new Set(t.filter((_, i) => e[i] === 1))].sort((a, b) => a - b), O = Array(k).fill(0), E = Array(k).fill(0), V = Array.from({ length: k }, () => Array(k).fill(0));
+      times.forEach((tt) => { const n = Array(k).fill(0), d = Array(k).fill(0); t.forEach((v, i) => { if (v >= tt) n[g[i]]++; if (v === tt && e[i] === 1) d[g[i]]++; }); const N = sum(n), D = sum(d); if (N < 1) return;
+        for (let a = 0; a < k; a++) { O[a] += d[a]; E[a] += D * n[a] / N; if (N > 1) for (let b = 0; b < k; b++) V[a][b] += D * (N - D) / (N - 1) * (n[a] / N) * ((a === b ? 1 : 0) - n[b] / N); } });
+      const idx = Array.from({ length: k - 1 }, (_, i) => i), Vi = inv(idx.map((a) => idx.map((b) => V[a][b]))), u = idx.map((a) => O[a] - E[a]);
+      const chi = Vi ? sum(idx.map((a) => u[a] * sum(idx.map((b) => Vi[a][b] * u[b])))) : NaN;
+      return { chi, df: k - 1, p: pchisqU(chi, k - 1), O, E };
+    };
+    // ---------- diagnostic / ROC ----------
+    const roc = (score, pos) => { // pos: 1/0; higher score = condition (flipped automatically if AUC < .5)
+      const P = score.filter((_, i) => pos[i] === 1), Nn = score.filter((_, i) => pos[i] === 0), m = P.length, n = Nn.length;
+      const psi = (x, y) => (x > y ? 1 : x === y ? 0.5 : 0);
+      let V10 = P.map((x) => mean(Nn.map((y) => psi(x, y)))), V01 = Nn.map((y) => mean(P.map((x) => psi(x, y)))), auc = mean(V10), flip = false;
+      if (auc < 0.5) { flip = true; auc = 1 - auc; V10 = V10.map((v) => 1 - v); V01 = V01.map((v) => 1 - v); }
+      const S10 = variance(V10), S01 = variance(V01), se = Math.sqrt(S10 / m + S01 / n), zc = qnorm(0.975), z = (auc - 0.5) / se;
+      const sgn = flip ? -1 : 1, cands = [...new Set(score)].sort((a, b) => (a - b) * sgn); let best = null;
+      cands.forEach((cut) => { const isPos = (v) => (flip ? v <= cut : v >= cut), sens = P.filter(isPos).length / m, spec = Nn.filter((v) => !isPos(v)).length / n, J = sens + spec - 1; if (!best || J > best.J + 1e-12) best = { cut, sens, spec, J }; });
+      return { auc, se, lo: Math.max(0, auc - zc * se), hi: Math.min(1, auc + zc * se), p: 2 * pnormU(Math.abs(z)), npos: m, nneg: n, flip, ...best };
+    };
+    // ---------- agreement ----------
+    const fleiss = (M, cats) => { // M: subjects x raters (category labels)
+      const n = M.length, m = M[0].length, nij = M.map((r) => cats.map((c) => r.filter((v) => v === c).length));
+      const pj = cats.map((_, j) => sum(nij.map((r) => r[j])) / (n * m)), Pi = nij.map((r) => (sum(r.map((v) => v * v)) - m) / (m * (m - 1)));
+      const pbar = mean(Pi), pe = sum(pj.map((p) => p * p)), kap = (pbar - pe) / (1 - pe), A = sum(pj.map((p) => p * (1 - p)));
+      const v = (2 / (A * A * (n * m * (m - 1)))) * (A * A - sum(pj.map((p) => p * (1 - p) * (1 - 2 * p)))), z = kap / Math.sqrt(v);
+      return { kap, z, p: 2 * pnormU(Math.abs(z)), n, k: m };
+    };
+    const wkappa = (x, y, cats) => { // quadratic weights; Fleiss-Cohen-Everitt variances
+      const k = cats.length, idx = (v) => cats.indexOf(v), N = x.length, P = Array.from({ length: k }, () => Array(k).fill(0));
+      x.forEach((v, i) => { P[idx(v)][idx(y[i])] += 1 / N; });
+      const W = P.map((_, i) => P.map((__, j) => 1 - ((i - j) / (k - 1)) ** 2)), pr = P.map(sum), pc = P[0].map((_, j) => sum(P.map((r) => r[j])));
+      let po = 0, pe = 0; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) { po += W[i][j] * P[i][j]; pe += W[i][j] * pr[i] * pc[j]; }
+      const kap = (po - pe) / (1 - pe), wi = pr.map((_, i) => sum(pc.map((c, j) => W[i][j] * c))), wj = pc.map((_, j) => sum(pr.map((r, i) => W[i][j] * r)));
+      let s1 = 0, s0 = 0; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) { s1 += P[i][j] * (W[i][j] * (1 - pe) - (wi[i] + wj[j]) * (1 - po)) ** 2; s0 += pr[i] * pc[j] * (W[i][j] - (wi[i] + wj[j])) ** 2; }
+      const se = Math.sqrt((s1 - (po * pe - 2 * pe + po) ** 2) / (N * (1 - pe) ** 4)), se0 = Math.sqrt((s0 - pe * pe) / (N * (1 - pe) ** 2)), zc = qnorm(0.975), z = kap / se0;
+      return { kap, lo: kap - zc * se, hi: kap + zc * se, z, p: 2 * pnormU(Math.abs(z)), n: N };
+    };
+    const kappa2 = (a, b, c, d) => { const N = a + b + c + d, po = (a + d) / N, pe = ((a + b) * (a + c) + (c + d) * (b + d)) / (N * N); return (po - pe) / (1 - pe); };
+    const alpha = (M) => { // respondents x items
+      const k = M[0].length, n = M.length, items = Array.from({ length: k }, (_, j) => M.map((r) => r[j])), tot = M.map(sum);
+      const a = (cols) => { const kk = cols.length, vs = sum(cols.map(variance)), t = M.map((_, i) => sum(cols.map((c) => c[i]))); return kk / (kk - 1) * (1 - vs / variance(t)); };
+      const rdrop = items.map((c, j) => pearson(c, tot.map((t, i) => t - c[i])).r), adel = items.map((_, j) => a(items.filter((__, q) => q !== j)));
+      return { a: a(items), n, k, rdrop, adel, itr: Math.min(...rdrop), aid: Math.max(...adel) };
+    };
+    const icc21 = (M) => { // two-way random, absolute agreement, single measures (Shrout & Fleiss ICC(2,1))
+      const n = M.length, k = M[0].length, GM = mean([].concat(...M)), rm = M.map(mean), cm = Array.from({ length: k }, (_, j) => mean(M.map((r) => r[j])));
+      const SSR = k * sum(rm.map((m) => (m - GM) ** 2)), SSC = n * sum(cm.map((m) => (m - GM) ** 2)), SST = sum([].concat(...M).map((v) => (v - GM) ** 2)), SSE = SST - SSR - SSC;
+      const MSR = SSR / (n - 1), MSC = SSC / (k - 1), MSE = SSE / ((n - 1) * (k - 1));
+      const icc = (MSR - MSE) / (MSR + (k - 1) * MSE + k * (MSC - MSE) / n), F = MSR / MSE, df1 = n - 1, df2 = (n - 1) * (k - 1);
+      // CI as in psych::ICC / McGraw & Wong
+      const Fj = MSC / MSE, vn = (k - 1) * (n - 1) * (k * icc * Fj + n * (1 + (k - 1) * icc) - k * icc) ** 2, vd = (n - 1) * k * k * icc * icc * Fj * Fj + (n * (1 + (k - 1) * icc) - k * icc) ** 2, v = vn / vd;
+      const qF = (p, a, b) => { let lo = 0, hi = 1e4; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (pF(m, a, b) > p) lo = m; else hi = m; } return (lo + hi) / 2; };
+      const F1 = qF(0.025, n - 1, v), F2 = qF(0.025, v, n - 1);
+      const lo = n * (MSR - F1 * MSE) / (F1 * (k * MSC + (k * n - k - n) * MSE) + n * MSR), hi = n * (F2 * MSR - MSE) / (k * MSC + (k * n - k - n) * MSE + n * F2 * MSR);
+      return { icc, lo, hi, F, df1, df2, p: pF(F, df1, df2), n, k };
+    };
+    this._xs = Object.assign({}, L, { sum, variance, sd, lgamma, pchisqU, pT1U, qt, ptukey, ptukeyU, rank, pairs, anova1, welchAnova, kruskal, linreg, anova2, pairedT, signrank, rmanova, friedman, chisq, fisherRC, fisher2, binomTest, pearson, spearman, kendall, mh, kmMedian, logrank, roc, fleiss, wkappa, kappa2, alpha, icc21 });
+    return this._xs;
+  }
+  zipStore(files) {
+    const enc = new TextEncoder();
+    const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    const parts = [], central = []; let offset = 0;
+    files.forEach(([name, text]) => {
+      const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+      const head = [].concat(u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nb.length), u16(0));
+      parts.push(new Uint8Array(head), nb, data);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset))), nb);
+      offset += head.length + nb.length + data.length;
+    });
+    const cd = central.reduce((p, b) => p + b.length, 0);
+    return parts.concat(central, [new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cd), u32(offset), u16(0)))]);
+  }
+  parseDelimited(text) {
+    text = String(text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+    const first = text.split('\n').find((l) => l.trim()) || '';
+    const counts = { '\t': (first.match(/\t/g) || []).length, ',': (first.match(/,/g) || []).length, ';': (first.match(/;/g) || []).length };
+    const d = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"' && cell === '') q = true;
+      else if (ch === d) { row.push(cell); cell = ''; }
+      else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    while (rows.length && !rows[rows.length - 1].some((c) => String(c).trim() !== '')) rows.pop();
+    rows.delim = d;
+    return rows;
+  }
+  numParse(t, delim) { // accepts 1,234.5 (thousands) and 120,5 (decimal comma, e.g. semicolon files)
+    t = String(t).trim().replace(/^\+/, '');
+    const re = /^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
+    if (re.test(t)) return parseFloat(t);
+    if (delim !== ';' && /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return parseFloat(t.replace(/,/g, ''));
+    if (/^-?\d*,\d+$/.test(t) && (delim === ';' || !/^-?\d{1,3},\d{3}$/.test(t))) return parseFloat(t.replace(',', '.'));
+    return NaN;
+  }
+  swTxt(r) { return r && r.constant ? 'All values are identical (SD = 0), so normality cannot be tested' : 'Shapiro-Wilk W = ' + (r ? r.w.toFixed(3) : '?') + ', ' + (!r || !Number.isFinite(r.p) ? 'p = ?' : r.p < 0.001 ? 'p < .001' : 'p = ' + r.p.toFixed(3).replace(/^0/, '')); }
+  async readXlsx(buf) {
+    const b = new Uint8Array(buf), dv = new DataView(buf);
+    let eocd = -1; for (let i = b.length - 22; i >= Math.max(0, b.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('not a valid .xlsx file');
+    const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true); const entries = {};
+    const dec = new TextDecoder();
+    for (let k = 0; k < count; k++) {
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const name = dec.decode(b.subarray(p + 46, p + 46 + nlen)); entries[name] = { method, csize, off }; p += 46 + nlen + elen + clen;
+    }
+    const get = async (name) => {
+      const e = entries[name]; if (!e) return null;
+      const ln = dv.getUint16(e.off + 26, true), le = dv.getUint16(e.off + 28, true), start = e.off + 30 + ln + le, raw = b.subarray(start, start + e.csize);
+      if (e.method === 0) return dec.decode(raw);
+      const ds = new DecompressionStream('deflate-raw'); const out = new Blob([raw]).stream().pipeThrough(ds);
+      return await new Response(out).text();
+    };
+    const xml = (s) => new DOMParser().parseFromString(s, 'application/xml');
+    const ss = []; const sst = await get('xl/sharedStrings.xml');
+    if (sst) xml(sst).querySelectorAll('si').forEach((si) => ss.push(Array.from(si.querySelectorAll('t')).map((t) => t.textContent).join('')));
+    let sheet = 'xl/worksheets/sheet1.xml';
+    const wb = await get('xl/workbook.xml'), rels = await get('xl/_rels/workbook.xml.rels');
+    if (wb && rels) { const s1 = xml(wb).querySelector('sheet'); const rid = s1 && (s1.getAttribute('r:id') || s1.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id')); const rel = rid && Array.from(xml(rels).querySelectorAll('Relationship')).find((r) => r.getAttribute('Id') === rid); if (rel) { const t = rel.getAttribute('Target'); sheet = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''); } }
+    const sx = await get(sheet); if (!sx) throw new Error('first sheet not found');
+    const rows = [];
+    xml(sx).querySelectorAll('sheetData > row').forEach((r) => {
+      const ri = parseInt(r.getAttribute('r'), 10) - 1; const arr = [];
+      r.querySelectorAll('c').forEach((c, ci) => {
+        const ref = c.getAttribute('r') || ''; const letters = (ref.match(/^[A-Z]+/) || [''])[0];
+        const col = letters ? letters.split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : ci;
+        const t = c.getAttribute('t'), v = c.querySelector('v');
+        let val = '';
+        if (t === 's') val = ss[parseInt(v ? v.textContent : '0', 10)] || '';
+        else if (t === 'inlineStr') val = Array.from(c.querySelectorAll('t')).map((x) => x.textContent).join('');
+        else val = v ? v.textContent : '';
+        arr[col] = val;
+      });
+      rows[isNaN(ri) ? rows.length : ri] = Array.from(arr, (x) => (x == null ? '' : x));
+    });
+    const out = Array.from(rows, (r) => r || []); while (out.length && !out[out.length - 1].some((c) => String(c).trim() !== '')) out.pop(); return out;
+  }
+  xlsxTemplate(headers, examples, lists, numIdx) {
+    const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const colL = (i) => (i >= 26 ? colL(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
+    const cell = (v, r, c) => (typeof v === 'number' ? '<c r="' + colL(c) + r + '"><v>' + v + '</v></c>' : '<c r="' + colL(c) + r + '" t="inlineStr"' + (r === 1 ? ' s="1"' : '') + '><is><t>' + esc(v) + '</t></is></c>');
+    const rowsX = [headers].concat(examples).map((row, i) => '<row r="' + (i + 1) + '">' + row.map((v, c) => cell(v, i + 1, c)).join('') + '</row>').join('');
+    const dvs = lists.map(([c, items]) => '<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Not an allowed value" error="Choose from the list" sqref="' + colL(c) + '2:' + colL(c) + '2000"><formula1>"' + esc(items.join(',')) + '"</formula1></dataValidation>');
+    const nums = (numIdx || headers.map((h, c) => c).filter((c) => !lists.some((l) => l[0] === c) && c > 0)).map((c) => '<dataValidation type="decimal" operator="between" allowBlank="1" showErrorMessage="1" errorTitle="Numbers only" error="Type a number without units" sqref="' + colL(c) + '2:' + colL(c) + '2000"><formula1>-1000000000</formula1><formula2>1000000000</formula2></dataValidation>');
+    const all = dvs.concat(nums);
+    const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + headers.map((h, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + Math.max(10, String(h).length + 4) + '" customWidth="1"/>').join('') + '</cols><sheetData>' + rowsX + '</sheetData>' + (all.length ? '<dataValidations count="' + all.length + '">' + all.join('') + '</dataValidations>' : '') + '</worksheet>';
+    const files = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
+      ['xl/worksheets/sheet1.xml', sheet]
+    ];
+    return new Blob(this.zipStore(files), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  async loadFile(f) {
+    if (!f) return;
+    this.setState({ reading: true, readErr: '' });
+    try {
+      const rows = /\.xlsx$/i.test(f.name) ? await this.readXlsx(await f.arrayBuffer()) : this.parseDelimited(await f.text());
+      this.setState({ rawRows: rows, dsrc: f.name, reading: false, readErr: rows.length ? '' : 'The file looks empty.' });
+    } catch (err) { this.setState({ reading: false, readErr: 'Could not read “' + f.name + '”. Save it as .csv or .xlsx and try again.' }); }
+  }
+  // Generic data check: spec.cols = [{ h, kind: 'num' | 'cat', levels, alias, label }]
+  checkData(rows, spec) {
+    const norm = (x) => String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9]/g, '');
+    let C = spec.cols; const R = { ok: false, error: '', notes: [], warns: [], cols: [], first: [], dataRows: 0, used: 0, skipped: 0, ids: [], heads: C.map((c) => c.h) };
+    if (!rows || !rows.length) { R.error = 'No data found. Choose your filled file or paste your columns.'; return R; }
+    const hi = rows.findIndex((r) => r && r.some((c) => String(c).trim() !== ''));
+    if (hi < 0) { R.error = 'No data found. Choose your filled file or paste your columns.'; return R; }
+    const head = rows[hi].map((h) => String(h == null ? '' : h).trim()), idIdx = head.findIndex((h) => norm(h) === 'id');
+    if (spec.wide) {
+      C = head.map((h, i) => ({ h, i })).filter((x) => x.i !== idIdx && x.h !== '').map((x) => Object.assign({}, spec.wide, { h: x.h }));
+      R.heads = C.map((c) => c.h);
+      if (C.length < (spec.wide.minCols || 2)) { R.error = 'At least ' + (spec.wide.minCols || 2) + ' ' + (spec.wide.what || 'columns') + ' are needed (found ' + C.length + ').'; return R; }
+      if (C.length > (spec.wide.maxCols || 60)) { R.error = 'Too many columns (' + C.length + '). The limit is ' + (spec.wide.maxCols || 60) + '.'; return R; }
+    }
+    R.cols = C.map(() => []);
+    let idx = spec.wide ? head.map((h, i) => i).filter((i) => i !== idIdx && head[i] !== '') : C.map((c) => head.findIndex((h, i) => i !== idIdx && (norm(h) === norm(c.h) || (c.label && norm(h) === norm(c.label)))));
+    const missing = C.filter((_, i) => idx[i] < 0);
+    if (missing.length) {
+      const others = head.map((h, i) => i).filter((i) => i !== idIdx && head[i] !== '');
+      if (others.length === C.length) { idx = others; R.warns.push({ h: 'Columns read by position', t: 'Headers did not match, so the columns were read in template order (' + C.map((c, i) => '“' + head[idx[i]] + '” as ' + c.h).slice(0, 4).join(', ') + (C.length > 4 ? ', …' : '') + '). Rename the headers to match the template to be safe.' }); }
+      else { R.error = 'Column' + (missing.length > 1 ? 's' : '') + ' not found: ' + missing.map((c) => c.h).slice(0, 6).join(', ') + (missing.length > 6 ? ', …' : '') + '. Use the headers from the template.'; return R; }
+    } else R.notes.push({ h: 'Columns match your setup:', t: C.map((c) => c.h).slice(0, 6).join(', ') + (C.length > 6 ? ' and ' + (C.length - 6) + ' more' : '') });
+    const lev = (x, y) => { const d = Array.from({ length: x.length + 1 }, (_, i) => [i]); for (let j = 1; j <= y.length; j++) d[0][j] = j; for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); return d[x.length][y.length]; };
+    const variants = {}, unknown = {}, blanks = C.map(() => []), bad = [];
+    const numRe = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
+    for (let i = hi + 1; i < rows.length; i++) {
+      const row = rows[i] || []; if (!row.some((c) => String(c == null ? '' : c).trim() !== '')) continue;
+      R.dataRows++; const rn = i + 1, vals = [], disp = []; let okRow = true;
+      C.forEach((c, j) => {
+        if (!okRow) return;
+        const raw = String(row[idx[j]] == null ? '' : row[idx[j]]), t = raw.trim();
+        if (t === '') { blanks[j].push(rn); okRow = false; return; }
+        if (c.kind === 'num') {
+          const v = this.numParse(t, rows.delim);
+          if (isNaN(v)) { const sug = t.replace(/[lI|]/g, '1').replace(/[oO]/g, '0').replace(',', '.').replace(/\s+/g, ''); bad.push({ rn, col: c.h, raw: t, sug: numRe.test(sug) ? sug : '' }); okRow = false; return; }
+          if (c.min != null && v < c.min || c.max != null && v > c.max) { bad.push({ rn, col: c.h, raw: t, sug: '', range: true, c }); okRow = false; return; }
+          vals.push(v); disp.push(t);
+        } else {
+          const L = c.levels, Ln = L.map(norm), al = c.alias || {}, key = norm(t); let k = Ln.indexOf(key);
+          if (k < 0 && al[key] != null) k = L.indexOf(al[key]);
+          if (k < 0 && typeof c.free === 'function') { const v = c.free(t); if (v != null) { vals.push(v); disp.push(t); return; } }
+          if (k < 0) { const u = unknown[c.h + '|' + key] = unknown[c.h + '|' + key] || { col: c.h, raw: t, rows: [], c }; u.rows.push(rn); okRow = false; return; }
+          if (t !== L[k] && al[key] == null) { const vk = c.h + '|' + t; variants[vk] = variants[vk] || { raw: t, to: L[k], n: 0 }; variants[vk].n++; }
+          vals.push(L[k]); disp.push(L[k]);
+        }
+      });
+      if (!okRow) continue;
+      vals.forEach((v, j) => R.cols[j].push(v)); R.used++; R.ids.push(idIdx >= 0 && row[idIdx] != null && String(row[idIdx]).trim() !== '' ? row[idIdx] : rn - 1);
+      if (R.first.length < 3) R.first.push([R.ids[R.ids.length - 1]].concat(disp));
+    }
+    const rl = (arr) => (arr.length === 1 ? 'Row ' : 'Rows ') + arr.slice(0, 8).join(', ') + (arr.length > 8 ? ' and ' + (arr.length - 8) + ' more' : '') + ':';
+    Object.keys(variants).forEach((k) => R.notes.push({ h: '', t: '“' + variants[k].raw + '” (' + variants[k].n + ' row' + (variants[k].n > 1 ? 's' : '') + ') read as ' + variants[k].to }));
+    bad.slice(0, 5).forEach((x) => R.warns.push({ h: 'Row ' + x.rn + ':', t: x.range ? '“' + x.raw + '” in ' + x.col + ' is outside ' + x.c.min + '–' + x.c.max + ' — skipped.' : '“' + x.raw + '” in ' + x.col + ' is not a number — skipped.' + (x.sug ? ' Did you mean ' + x.sug + '?' : '') }));
+    if (bad.length > 5) R.warns.push({ h: '+' + (bad.length - 5) + ' more rows', t: 'with values that are not numbers — skipped.' });
+    blanks.forEach((b, j) => { if (b.length) R.warns.push({ h: rl(b), t: 'blank ' + C[j].h + ' — skipped.' }); });
+    Object.keys(unknown).forEach((k) => {
+      const u = unknown[k], L = u.c.levels, Ln = L.map(norm), key = norm(u.raw), ds = Ln.map((g) => lev(key, g)), m = Math.min(...ds), gi = ds.indexOf(m);
+      const near = L.length && m <= Math.max(2, Math.floor(Ln[gi].length / 4)) && ds.filter((x) => x === m).length === 1;
+      R.warns.push({ h: rl(u.rows), t: '“' + u.raw + '” is not an allowed value of ' + u.col + ' (' + L.slice(0, 6).join(', ') + ') — skipped.' + (near ? ' Did you mean ' + L[gi] + '? Fix the spelling in your file, or rename it in setup.' : '') });
+    });
+    R.skipped = R.dataRows - R.used;
+    const minN = spec.minN || 3;
+    if (R.used < minN) R.error = 'At least ' + minN + ' complete rows are needed (now ' + R.used + ').';
+    else if (spec.minPer) { const c = spec.minPer.col, L = C[c].levels, need = spec.minPer.n || 2, few = L.filter((l) => R.cols[c].filter((v) => v === l).length < need); if (few.length) R.error = 'Each ' + C[c].h + ' needs at least ' + need + ' rows (' + L.map((l) => l + ': ' + R.cols[c].filter((v) => v === l).length).join(', ') + ').'; }
+    if (!R.error) { const j = C.findIndex((c, k) => c.kind === 'num' && !c.allowConst && R.cols[k].length > 1 && R.cols[k].every((v) => v === R.cols[k][0])); if (j >= 0) R.error = 'All values in ' + C[j].h + ' are the same (' + R.cols[j][0] + '), so there is nothing to analyze. Check that column' + (spec.wide ? ', or remove it' : '') + '.'; }
+    if (!R.error && spec.validate) R.error = spec.validate(R) || '';
+    R.ok = !R.error;
+    return R;
+  }
+  // Wire the "Compute from my data" screens into a step. r = page holes, spec = compute spec (or null), resIdx = results step, lastIdx = write-up step
+  cfd(r, spec, resIdx, lastIdx) {
+    const s = this.state, set = (o) => this.setState(o);
+    const onRes = s.step === resIdx, entry = s.centry || '', cstep = s.cstep || 'tpl';
+    const D = s.decision && spec && s.decision.key === spec.key && (!spec.cur || s.decision.sel === undefined || spec.cur(s) === s.decision.sel) ? s.decision : null;
+    const out = { cfdOn: !!spec, isManual: onRes && (!spec || entry === 'manual'), isChoose: onRes && !!spec && entry === '', isTpl: false, isUpload: false, isCheck: false, isAssume: false };
+    out.pickCompute = () => set({ centry: 'compute', cstep: 'tpl' });
+    out.pickManual = () => set({ centry: 'manual', decision: null });
+    out.backLabel = 'Back'; out.backStyle = 'min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px;';
+    // decision card + write-up prefix
+    out.decOn = !!D && s.step === lastIdx;
+    if (D) {
+      out.decCap = 'TEST USED · ' + (D.kept ? 'YOUR CHOICE' : (D.auto ? 'COMPUTED' : 'BASED ON YOUR DATA CHECK'));
+      out.decReason = (D.reason ? D.reason + ' ' : '') + 'Computed from ' + D.used + ' of ' + D.total + ' rows' + (D.skipped ? ' (' + D.skipped + ' skipped)' : '') + '.' + (D.extra ? ' ' + D.extra : '');
+      if (D.reason && r.writeup != null) { r.writeup = D.reason + ' ' + r.writeup; r.copy = () => this.copyText(r.writeup); }
+      if (D.limit && r.limits) r.limits = [{ b: 'Assumption not fully met.', t: D.limit.charAt(0).toUpperCase() + D.limit.slice(1) + '; interpret the results with caution.' }].concat(r.limits);
+      out.decHasReason = !!D.reason;
+    } else { out.decCap = ''; out.decReason = ''; out.decHasReason = false; }
+    if (!spec || !onRes) return Object.assign(r, out);
+    const computing = entry === 'compute', C = spec.cols;
+    const fileBase = this.colName((s.session && s.session.title) || '', 'BioStat_XIA') + '_template';
+    const csvCell = (v) => { const t = String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const head = ['ID'].concat(C.map((c) => c.h)), exRows = [0, 1].map((i) => [i + 1].concat(C.map((c) => (c.ex ? c.ex[i % c.ex.length] : (c.levels ? c.levels[i % c.levels.length] : '')))));
+    const dl = (make, name) => (e) => { try { const url = URL.createObjectURL(make()); const a = e.currentTarget; a.href = url; a.download = name; } catch (err) { if (e && e.preventDefault) e.preventDefault(); } };
+    Object.assign(out, {
+      isTpl: computing && cstep === 'tpl', isUpload: computing && cstep === 'upload', isCheck: computing && cstep === 'check', isAssume: computing && cstep === 'assume',
+      cfdTestU: (spec.title || '').toUpperCase(), csvName: fileBase + '.csv', xlsxLabel: C.some((c) => c.levels && c.levels.length && c.levels.length <= 12 && !c.noList) && !spec.wide ? 'Download Excel template (with dropdowns)' : 'Download Excel template',
+      tplHead: head.map((t, i) => ({ t, st: i === 0 ? 'flex: 0 0 40px; padding: 9px 8px;' : 'flex: 1 0 104px; padding: 9px 8px; overflow-wrap: anywhere;' })),
+      tplRows: exRows.map((row) => ({ cells: row.map((t, i) => ({ t: String(t), st: i === 0 ? 'flex: 0 0 40px; padding: 9px 8px;' : 'flex: 1 0 104px; padding: 9px 8px; overflow-wrap: anywhere;' })) })),
+      tplRowsNote: spec.rowsNote || 'One row per participant.',
+      allowed: (spec.wide && spec.wide.allowAll ? [{ h: spec.wide.allowAll, kind: spec.wide.kind, levels: spec.wide.levels, allowTxt: spec.wide.allowTxt }] : C).map((c) => ({ b: c.h + ':', t: c.allowTxt || (c.kind === 'num' ? 'numbers only, no units' + (c.min != null ? ' (' + c.min + '–' + c.max + ')' : '') : c.levels.join(' or ') + ' (exact spelling)') })).concat((spec.allowExtra || []).map((t) => ({ b: '', t }))),
+      dlCsv: dl(() => new Blob(['﻿' + [head].concat(exRows).map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv' }), fileBase + '.csv'),
+      dlXlsx: dl(() => this.xlsxTemplate(head, exRows.map((row) => row.map((v) => (v !== '' && !isNaN(Number(v)) && typeof v !== 'boolean' ? Number(v) : v))), C.map((c, i) => [i + 1, c.levels]).filter((x) => x[1] && x[1].length && x[1].length <= 12 && !C[x[0] - 1].noList), C.map((c, i) => (c.kind === 'num' ? i + 1 : -1)).filter((i) => i > 0)), fileBase + '.xlsx'),
+      fileLabel: s.reading ? 'Reading…' : (s.dsrc && s.dsrc !== 'Pasted data' ? s.dsrc + ' ✓' : 'Choose file'), onFile: (e) => this.loadFile(e.target.files && e.target.files[0]),
+      readErrOn: !!s.readErr, readErr: s.readErr || '', paste: s.paste || '', setPaste: (e) => set({ paste: e.target.value, rawRows: s.dsrc === 'Pasted data' || !s.dsrc ? null : s.rawRows }),
+      pasteHint: head.slice(1).join('\t') + '\n' + exRows.map((row) => row.slice(1).join('\t')).join('\n'), dsrc: s.dsrc || ''
+    });
+    // data check (memoised)
+    let chk = null;
+    if (computing && (cstep === 'check' || cstep === 'assume')) {
+      const m = this._chkMemo;
+      if (m && m.rows === s.rawRows && m.key === spec.sig) chk = m.res; else { chk = this.checkData(s.rawRows, spec); this._chkMemo = { rows: s.rawRows, key: spec.sig, res: chk }; }
+    }
+    const tiles = chk ? (spec.tiles && chk.ok ? spec.tiles(chk) : [{ k: 'Rows used', v: chk.used }, { k: 'Skipped', v: chk.skipped }, { k: 'Columns', v: chk.heads.length }]) : [];
+    Object.assign(out, {
+      chkErrOn: !!(chk && chk.error), chkErr: chk ? chk.error : '', chkTiles: tiles.slice(0, 3),
+      chkNotes: chk ? chk.notes : [], chkWarns: chk ? chk.warns : [], chkFirstOn: !!(chk && chk.first.length),
+      chkHead: (chk ? ['ID'].concat(chk.heads) : head).map((t, i) => ({ t, st: i === 0 ? 'flex: 0 0 44px;' : 'flex: 1 0 90px; overflow-wrap: anywhere;' })),
+      chkFirst: chk ? chk.first.map((row) => ({ cells: row.map((t, i) => ({ t: String(t), st: i === 0 ? 'flex: 0 0 44px;' : 'flex: 1 0 90px; overflow-wrap: anywhere;' })) })) : []
+    });
+    // analysis (memoised on data + spec signature)
+    let A = null;
+    const getA = () => { const m = this._anMemo; if (m && m.chk === chk && m.key === spec.sig) return m.res; let res; try { res = spec.analyze(chk); } catch (err) { res = { error: 'Could not compute: ' + (err && err.message ? err.message : err) }; } this._anMemo = { chk, key: spec.sig, res }; return res; };
+    const decide = (o) => () => { const patch = o.apply ? o.apply() : {}; const base = { sel: spec.cur ? spec.cur(Object.assign({}, s, patch)) : undefined, key: spec.key, reason: o.reason || '', limit: o.limit || '', kept: !!o.kept, auto: !!o.auto, extra: o.extra || '', used: chk.used, total: chk.dataRows, skipped: chk.skipped }; set(Object.assign({}, patch, { decision: base, step: lastIdx, copied: false, saved: false, docx: '' })); };
+    if (computing && cstep === 'assume' && chk && chk.ok) A = getA();
+    const tagSt = (met) => 'font-weight: 700; font-size: 14px; white-space: nowrap; color: ' + (met === true ? '#0F766E' : met === false ? '#B45309' : '#4B5B6B') + ';';
+    Object.assign(out, {
+      aTitle: A ? (A.error ? 'Could not compute' : A.title) : '', aMeans: A ? (A.error || A.means || '') : '', aMeansOn: !!(A && (A.error || A.means)),
+      aRows: A && A.rows ? A.rows.map((x) => ({ k: x.k, d: x.d || '', tag: x.met === true ? '✓ Met' : x.met === false ? '✕ Not met' : (x.tag || 'Info'), tagStyle: tagSt(x.met) })) : [], aRowsOn: !!(A && A.rows && A.rows.length),
+      aOpts: A && A.opts ? A.opts.map((o, i) => ({ name: o.name, why: o.why || '', badge: o.badge || (i === 0 ? (A.opts.length > 1 ? 'SUGGESTED' : 'FITS YOUR DATA') : ''), hasBadge: !!(o.badge || i === 0), pick: decide(o), style: 'text-align: left; background: #FFFFFF; border: ' + (i === 0 ? '2px solid #0F766E' : '1px solid #D5DDE3') + '; border-radius: 14px; padding: 14px 16px; font: inherit; color: #12263A; display: flex; flex-direction: column; gap: 6px; width: 100%;' })) : [],
+      aOk: !!(A && !A.error), aFoot: A && A.opts && A.opts.length > 1 ? 'Either way, your write-up will state which test was used and why.' : 'Your write-up will state how the results were computed.'
+    });
+    // footer navigation on the results step
+    out.back = () => {
+      if (entry === 'manual') return set({ centry: '' });
+      if (computing) return set(cstep === 'tpl' ? { centry: '' } : { cstep: { upload: 'tpl', check: 'upload', assume: 'check' }[cstep] });
+      set({ step: Math.max(0, s.step - 1), copied: false, saved: false });
+    };
+    out.backLabel = computing && cstep === 'check' ? 'Fix & re-upload' : (computing && cstep === 'assume' ? '← Back to data check' : 'Back');
+    if (entry === '' || (computing && cstep === 'assume')) { out.notLast = false; out.backStyle += ' flex: 1;'; }
+    out.canBack = true;
+    if (computing) {
+      out.next = () => {
+        if (cstep === 'tpl') return set({ cstep: 'upload' });
+        if (cstep === 'upload') {
+          if (s.paste && s.paste.trim() && (!s.rawRows || s.dsrc === 'Pasted data')) return set({ rawRows: this.parseDelimited(s.paste), dsrc: 'Pasted data', cstep: 'check', readErr: '' });
+          if (s.rawRows && s.rawRows.length) return set({ cstep: 'check' });
+          return set({ readErr: 'Choose your filled file or paste your columns first.' });
+        }
+        if (cstep === 'check') {
+          if (!chk || !chk.ok) return set({ cstep: 'upload' });
+          const res = getA();
+          if (res && !res.error && res.direct) return decide(Object.assign({ auto: true }, res.direct))();
+          return set({ cstep: 'assume' });
+        }
+      };
+      out.nextLabel = { tpl: 'I’ve filled it in →', upload: 'Read my data →', check: chk && chk.ok ? 'Compute (n = ' + chk.used + ') →' : 'Fix your file first' }[cstep] || '';
+    }
+    return Object.assign(r, out);
+  }
+  colName(x, fb) { const t = String(x || '').trim().replace(/\(.*?\)/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); return t || fb || 'Value'; }
+  fx(x, d) { if (!Number.isFinite(x)) return ''; const a = Math.abs(x), r = Number(Math.round(Number(a.toPrecision(12) + 'e' + d)) + 'e-' + d); return (x < 0 && r !== 0 ? '-' : '') + r.toFixed(d); }
+  fp(p) { return !Number.isFinite(p) ? '' : (p < 1e-4 ? p.toExponential(3) : String(Math.round(p * 1e6) / 1e6)); }
+  pTxt(p) { return !Number.isFinite(p) ? 'p = ?' : (p < 0.001 ? 'p < .001' : 'p = ' + p.toFixed(3).replace(/^0/, '')); }
   componentDidMount() {
     try {
       const upd = {};
@@ -228,7 +1104,7 @@ class Component extends DCLogic {
     try {
       const r = this.renderVals(), ss = this.state.session || {};
       const data = { ...this.state };
-      ['session', 'copied', 'saved'].forEach((k) => delete data[k]);
+      ['session', 'copied', 'saved', 'rawRows', 'paste', 'reading', 'readErr', 'dsrc', 'centry', 'cstep'].forEach((k) => delete data[k]);
       data.step = this.firstStep || 0;
       const entry = { id: ss.id || Date.now(), title: ss.title || 'Untitled analysis', design: this.designLabel, test: r.histTest || r.testName || '', date: new Date().toISOString(), plain: r.plain, writeup: r.writeup, flow: this.flowName, data };
       const h = JSON.parse(localStorage.getItem('xia_history') || '[]').filter((x) => x.id !== entry.id);
@@ -285,15 +1161,15 @@ class Component extends DCLogic {
       const r = {
         stepNo: s.step + 1,
         sessionTitle: (s.session && s.session.title) || 'Untitled analysis',
-        chips: STEPS.map((n, i) => ({ label: (i + 1) + '. ' + n, go: () => set({ step: i, copied: false, saved: false }), style: 'flex-shrink: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 12px; border: 0; ' + (i === s.step ? 'background: #5EEAD4; color: #12263A; font-weight: 700;' : 'background: #1E3A52; color: #CBD5E1;') })),
+        chips: STEPS.map((n, i) => ({ label: (i + 1) + '. ' + n, go: () => set({ step: i, copied: false, saved: false, docx: '' }), style: 'flex-shrink: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 12px; border: 0; ' + (i === s.step ? 'background: #5EEAD4; color: #12263A; font-weight: 700;' : 'background: #1E3A52; color: #CBD5E1;') })),
         showDesigns: s.step === 0, isLast: s.step === STEPS.length - 1, notLast: s.step < STEPS.length - 1,
         goDesign: flag('design'), goNew: flag('title'),
         saveSession: () => this.saveHist(),
         saveLabel: s.saved ? 'Saved to History · tap to update' : 'Save session',
         saveStyle: 'flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 700; ' + (s.saved ? 'background: #E6F2F1; color: #134E4A; border: 2px solid #0F766E;' : 'background: #B45309; color: #FFFFFF; border: 0;'),
-        canBack: s.step > 0,
+        canBack: s.step > 0, backLabel: 'Back', backStyle: 'min-height: 52px; padding: 0 16px; background: #FFFFFF; color: #12263A; border: 1px solid #D5DDE3; border-radius: 12px; font: inherit; font-weight: 600; font-size: 15px;',
         back: () => set({ step: Math.max(0, s.step - 1), copied: false, saved: false }),
-        next: () => set({ step: s.step < STEPS.length - 1 ? s.step + 1 : 0, copied: false, saved: false }),
+        next: () => set({ step: s.step < STEPS.length - 1 ? s.step + 1 : 0, copied: false, saved: false, docx: '' }),
         nextLabel: s.step < STEPS.length - 1 ? 'Next: ' + STEPS[s.step + 1] : 'Start a new analysis'
       };
       STEPS.forEach((_, i) => { r['s' + i] = s.step === i; });
@@ -301,8 +1177,8 @@ class Component extends DCLogic {
     };
     const finish = (writeup) => ({ fmtOpts, writeup, wuRows: Math.max(4, Math.ceil(String(writeup).length / 44) + 1), taRef: (el) => { this.ta = el; }, noop: () => {},
       copy: () => this.copyText(writeup), copyLabel: s.copied === 'ok' ? 'Copied ✓' : 'Copy text', copyManual: s.copied === 'manual',
-      docName: (((s.session && s.session.title) || 'BioStat XIA analysis').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'analysis') + '.doc',
-      exportDoc: (e) => this.exportDoc(e) });
+      docName: (((s.session && s.session.title) || 'BioStat XIA analysis').replace(/[^A-Za-z0-9 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'analysis') + '.docx',
+      exportDocx: (e) => this.exportDocx(e), docxMsg: s.docx === 'ok' ? 'Downloaded ✓ — open it from your Downloads in Word or Google Docs.' : (s.docx === 'fail' ? 'The download was blocked here. Try again in the installed app.' : ''), docxMsgOn: !!s.docx });
     // ---------- distributions ----------
     const gammaln = (x) => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let ser = 1.000000000190015; for (let j = 0; j < 6; j++) ser += c[j] / ++y; return -t + Math.log(2.5066282746310005 * ser / x); };
     const betacf = (a, b, x) => { let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d; for (let m = 1; m <= 200; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c; aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; } return h; };
@@ -608,7 +1484,7 @@ class Component extends DCLogic {
         const line = (e) => (NN(e[4]) < alphaNum ? 'a significant ' : 'no significant ') + (e[0] === 'AB' ? '' : 'main effect of ') + e[1] + ', F(' + VV(e[3]) + ', ' + VV('dfe') + ') = ' + VV(e[2]) + ', p ' + p3(NN(e[4])) + ', partial η² = ' + VV(e[5]);
         const inter = NN('pab') < alphaNum;
         R.plain = c.N('fa') + (NN('pa') < alphaNum ? ' has' : ' does not have') + ' a significant effect on ' + out + '; ' + B + (NN('pb') < alphaNum ? ' has' : ' does not have') + ' a significant effect. ' + (inter ? 'They interact: the effect of ' + A + ' depends on ' + B + '.' : 'They do not interact: each factor’s effect is about the same at every level of the other.');
-        R.thesis = 'Table 1 shows that there was ' + line(eff[0]) + '. There was also ' + line(eff[1]) + '. Finally, there was ' + line(eff[2]) + '. ' + (inter ? 'Since the interaction is significant, the effect of ' + A + ' on ' + out + ' depends on ' + B + '; simple effects should be examined.' : 'Since the interaction is not significant, the main effects can be interpreted on their own.');
+        R.thesis = 'Table 1 shows that there was ' + line(eff[0]) + '. ' + ((NN('pa') < alphaNum) === (NN('pb') < alphaNum) ? 'There was also ' : 'On the other hand, there was ') + line(eff[1]) + '. Finally, there was ' + line(eff[2]) + '. ' + (inter ? 'Since the interaction is significant, the effect of ' + A + ' on ' + out + ' depends on ' + B + '; simple effects should be examined.' : 'Since the interaction is not significant, the main effects can be interpreted on their own.');
         R.apa = 'A two-way ANOVA showed ' + line(eff[0]) + '; ' + line(eff[1]) + '; and ' + line(eff[2]) + '.';
         R.limits = [notCause, { b: 'Interaction first.', t: 'If the interaction is significant, main effects alone can mislead.' }, { b: 'Cell sizes.', t: 'Small or unequal cells reduce power and make results less stable.' }, pImp, gen];
         R.sigP = Math.min(NN('pa'), NN('pb'), NN('pab'));
@@ -863,7 +1739,7 @@ class Component extends DCLogic {
         R.sections.push(sec('ICC OUTPUT', [], [['Subjects (n)', ['n']], ['ICC', ['icc']], ['95% CI low', ['lo']], ['95% CI high', ['hi']], ['F', ['F']], ['df1', ['df1']], ['df2', ['df2']], ['p-value', ['p']]]));
         const v = NN('icc'), lab = v < 0.5 ? 'poor' : v < 0.75 ? 'moderate' : v < 0.9 ? 'good' : 'excellent', p = NN('p');
         R.tables.push(T('Reliability of ' + c.N('what') + ' Across ' + c.N('raters'), ['Statistic', 'Value'], [['ICC', VV('icc')], ['95% CI', VV('lo') + '–' + VV('hi')], ['F (df1, df2)', VV('F') + ' (' + VV('df1') + ', ' + VV('df2') + ')'], ['p', pCell(p)], ['Reliability', lab]], 'Two-way random effects, absolute agreement. Interpretation: Koo & Li (2016).'));
-        R.plain = c.N('what') + ' measurements by ' + c.N('raters') + ' are ' + lab + 'ly consistent (ICC = ' + VV('icc') + ').';
+        R.plain = c.N('what') + ' measurements by ' + c.N('raters') + ' show ' + lab + ' consistency (ICC = ' + VV('icc') + ').';
         R.thesis = 'Table 1 shows that the intraclass correlation coefficient for ' + c.lcN('what') + ' across ' + c.N('raters') + ' was ' + VV('icc') + ' (95% CI: ' + VV('lo') + ' to ' + VV('hi') + '), F(' + VV('df1') + ', ' + VV('df2') + ') = ' + VV('F') + ', p ' + p3(p) + '. Based on Koo and Li (2016), this indicates ' + lab + ' reliability.';
         R.apa = 'Reliability of ' + c.lcN('what') + ' across ' + c.N('raters') + ' was ' + lab + ', ICC = ' + VV('icc') + ', 95% CI [' + VV('lo') + ', ' + VV('hi') + '], F(' + VV('df1') + ', ' + VV('df2') + ') = ' + VV('F') + ', p ' + p3(p) + '.';
         R.limits = [{ b: 'Model choice matters.', t: 'Different ICC models give different values; state the one used.' }, { b: 'Range of subjects.', t: 'A narrow range of true values lowers the ICC.' }, gen];
@@ -943,7 +1819,215 @@ class Component extends DCLogic {
     const switchMsg = rec !== first ? 'Check failed: ' + failTo.label.toLowerCase() + '. ' + F.members[rec].why : 'All checks pass, so the main test is appropriate.';
     const SS = F.ss ? ssCalc(F.ss, c) : null;
     const h1opts = hyp ? hyp.opts : [];
-    return Object.assign(nav(STEPS), finish(R.writeup), {
+    // ---------- Compute from my data (analysis tests) ----------
+    const cspec0 = (() => {
+      const fx = (x, d) => this.fx(x, d), fp = (p) => this.fp(p), pT = (p) => this.pTxt(p), cn = (x, fb) => this.colName(x, fb), X = () => this.xs();
+      const pre = (tid, o) => { const r = {}; Object.keys(o).forEach((k) => { r[tid + '.' + k] = o[k]; }); return r; };
+      const put = (tid, o, extra) => () => Object.assign({ test: tid, v: { ...(s.v || {}), ...pre(tid, o) } }, extra || {});
+      const ck = (o) => ({ ck: { ...(s.ck || {}), ...o } });
+      const yn = { yes: 'Yes', y: 'Yes', '1': 'Yes', true: 'Yes', oo: 'Yes', meron: 'Yes', positive: 'Yes', pos: 'Yes', '+': 'Yes', no: 'No', n: 'No', '0': 'No', false: 'No', hindi: 'No', wala: 'No', negative: 'No', neg: 'No', '-': 'No' };
+      const YN = (h, label, ex) => ({ h, label, kind: 'cat', levels: ['Yes', 'No'], alias: yn, allowTxt: 'Yes or No (1/0 also accepted)', ex: ex || ['Yes', 'No'] });
+      const PN = (h, label, ex) => ({ h, label, kind: 'cat', levels: ['Positive', 'Negative'], alias: { ...yn, yes: 'Positive', y: 'Positive', '1': 'Positive', pos: 'Positive', '+': 'Positive', no: 'Negative', n: 'Negative', '0': 'Negative', neg: 'Negative', '-': 'Negative' }, allowTxt: 'Positive or Negative (+/−, 1/0 also accepted)', ex: ex || ['Positive', 'Negative'] });
+      const NUM = (h, label, ex, extra) => Object.assign({ h, label, kind: 'num', ex: ex || ['12', '15'] }, extra || {});
+      const unitH = (name, unit, fb) => cn(name, fb) + (unit ? '_' + cn(unit) : '');
+      const swRow = (k, x) => { if (x.length < 3) return { k, d: 'Too few values', met: null, tag: 'n/a' }; const r = X().swilk(x); return { k, d: this.swTxt(r) + ' (n = ' + x.length + ')', met: r.p >= 0.05, p: r.p }; };
+      const byG = (R, gi, yi, L) => L.map((g) => R.cols[yi].filter((_, i) => R.cols[gi][i] === g));
+      const tilesG = (L, gi) => (R) => [{ k: 'Rows used', v: R.used }].concat(L.slice(0, 2).map((g) => ({ k: g, v: R.cols[gi].filter((x) => x === g).length })));
+      const pairsP = (P, list) => { const o = {}; list.forEach((q) => { o['p' + q.i + '-' + q.j] = fp(q.p); }); return o; };
+      const keptReason = (name) => ' the ' + name + ' was retained as required by the study protocol.';
+      const famTitle = M.name;
+      // ===== 3+ groups =====
+      if (famKey === 'anova') {
+        const G = c.G;
+        return { key: 'anova', sig: 'anova|' + G.join('|'), title: famTitle, cols: [{ h: cn(c.N('grp'), 'Group'), label: c.N('grp'), kind: 'cat', levels: G, ex: G }, NUM(unitH(c.N('out'), c.N('unit'), 'Outcome'), c.N('out'), ['128', '121'])],
+          minPer: { col: 0, n: 3 }, tiles: tilesG(G, 0),
+          analyze: (R) => {
+            const L = X(), Y = byG(R, 0, 1, G), a = L.anova1(Y), w = L.welchAnova(Y), k = L.kruskal(Y), lev = L.levene(Y);
+            const sws = Y.map((y, i) => swRow('Normality · ' + G[i], y)), normal = sws.every((r) => r.met !== false), eq = lev.p >= 0.05, small = Math.min(...Y.map((y) => y.length)) < 30;
+            const rows = sws.concat([{ k: 'Equal variances (Levene)', d: 'F(' + lev.df1 + ', ' + lev.df2 + ') = ' + lev.F.toFixed(2) + ', ' + pT(lev.p), met: eq }]);
+            const ds = Y.map((y) => L.descr(y)), failG = G.filter((_, i) => sws[i].met === false);
+            const base = {}; Y.forEach((y, i) => { base['n' + i] = String(y.length); base['m' + i] = fx(ds[i].mean, 2); base['s' + i] = fx(ds[i].sd, 2); });
+            const kb = {}; Y.forEach((y, i) => { kb['n' + i] = String(y.length); kb['m' + i] = fx(ds[i].median, 2); kb['s' + i] = fx(ds[i].iqr, 2); });
+            const O = {
+              anova: { name: 'One-way ANOVA + Tukey', why: 'Compares the group means; Tukey shows which pairs differ.', apply: put('anova', { ...base, ...pairsP(G, a.tukey) }, ck({ norm: normal, eqv: eq })) },
+              welchanova: { name: 'Welch’s ANOVA + Games-Howell', why: 'Compares means without assuming equal variances.', apply: put('welchanova', { ...base, ...pairsP(G, w.gh) }, ck({ norm: normal, eqv: eq })) },
+              kruskal: { name: 'Kruskal-Wallis H + Dunn (Bonferroni)', why: 'Uses ranks; no normality needed. Reports medians.', apply: put('kruskal', { ...kb, H: fx(k.H, 2), df: String(k.df), p: fp(k.p), e2: fx(k.e2, 2), ...pairsP(G, k.dunn) }, ck({ norm: normal, eqv: eq })) }
+            };
+            const levT = 'Levene’s F(' + lev.df1 + ', ' + lev.df2 + ') = ' + lev.F.toFixed(2) + ', ' + pT(lev.p), normV = 'normality was not met in the ' + failG.join(', ') + ' group' + (failG.length > 1 ? 's' : '') + ' (Shapiro-Wilk p < .05)';
+            let sug, alt, title, means;
+            const zeroVar = Y.some((y) => L.variance(y) === 0);
+            if (zeroVar) { const zg = G.filter((_, i) => L.variance(Y[i]) === 0); sug = 'kruskal'; alt = 'anova'; title = 'Assumptions were not met'; means = 'All values are identical in the ' + zg.join(', ') + ' group' + (zg.length > 1 ? 's' : '') + ', so normality cannot hold and Welch’s ANOVA cannot be computed. The Kruskal-Wallis test is the safer choice.'; O.kruskal.reason = 'Because all values were identical in the ' + zg.join(', ') + ' group' + (zg.length > 1 ? 's' : '') + ' (SD = 0), the Kruskal-Wallis test with Dunn’s post hoc test (Bonferroni-adjusted) was used.'; Object.assign(O.anova, { name: 'Keep one-way ANOVA + Tukey', why: 'Only if your adviser or protocol requires it. The violation is added to your Limitations.', kept: true, limit: 'all values were identical in the ' + zg.join(', ') + ' group', reason: 'Although all values were identical in the ' + zg.join(', ') + ' group,' + keptReason('one-way ANOVA') }); }
+            else if (normal && eq) { sug = 'anova'; alt = 'kruskal'; title = 'All assumptions were met'; means = 'All groups look bell-shaped with similar spread, so one-way ANOVA fits your data.'; O.anova.reason = 'The assumptions of normality (Shapiro-Wilk p > .05 in all groups) and equal variances (' + levT + ') were met; hence, one-way ANOVA with Tukey’s post hoc test was used.'; O.kruskal.reason = 'The Kruskal-Wallis test with Dunn’s post hoc test (Bonferroni-adjusted) was used.'; O.kruskal.why += ' Also acceptable.'; }
+            else if (normal && !eq) { sug = 'welchanova'; alt = 'anova'; title = 'One assumption was not met'; means = 'The spread differs between groups, so the standard ANOVA p-value may be off. Welch’s ANOVA corrects for this.'; O.welchanova.reason = 'Because the variances were unequal (' + levT + '), Welch’s ANOVA with the Games-Howell post hoc test was used.'; Object.assign(O.anova, { name: 'Keep one-way ANOVA + Tukey', why: 'Only if your adviser or protocol requires it. The violation is added to your Limitations.', kept: true, limit: 'the variances were unequal (' + levT + ')', reason: 'Although the variances were unequal (' + levT + '),' + keptReason('one-way ANOVA') }); }
+            else if (small) { sug = 'kruskal'; alt = eq ? 'anova' : 'welchanova'; title = (eq ? 'One assumption was' : 'Two assumptions were') + ' not met'; means = 'At least one group is not bell-shaped and the groups are small (under 30), so the ANOVA p-value may not be trustworthy.'; O.kruskal.reason = 'Because ' + normV + ' and the groups had fewer than 30 participants, the Kruskal-Wallis test with Dunn’s post hoc test (Bonferroni-adjusted) was used.'; Object.assign(O[alt], { name: 'Keep ' + O[alt].name, why: 'Only if your adviser or protocol requires it. The violation is added to your Limitations.', kept: true, limit: normV + (eq ? '' : ' and the variances were unequal'), reason: 'Although ' + normV + ',' + keptReason(alt === 'anova' ? 'one-way ANOVA' : 'Welch’s ANOVA') }); }
+            else { sug = eq ? 'anova' : 'welchanova'; alt = 'kruskal'; title = (eq ? 'One assumption was' : 'Two assumptions were') + ' not met'; means = 'The data are not perfectly bell-shaped, but each group has 30 or more participants, so by the central limit theorem the ' + (eq ? 'ANOVA' : 'Welch’s ANOVA') + ' is still reliable. You may switch to Kruskal-Wallis if you prefer.'; O[sug].reason = 'Although ' + normV + ', ' + (eq ? 'one-way ANOVA' : 'Welch’s ANOVA (' + levT + ')') + ' was used because each group had at least 30 participants (central limit theorem).'; O[sug].limit = ''; O.kruskal.reason = 'Because ' + normV + ', the Kruskal-Wallis test with Dunn’s post hoc test (Bonferroni-adjusted) was used.'; O.kruskal.name = 'Switch to Kruskal-Wallis H + Dunn'; }
+            return { title, rows, means, opts: [O[sug], O[alt]] };
+          } };
+      }
+      if (famKey === 'twoway') {
+        const LA = c.lst('la').slice(0, 4), LB = c.lst('lb').slice(0, 4);
+        return { key: 'twoway', sig: 'tw|' + LA.join('|') + '|' + LB.join('|'), title: famTitle, cols: [{ h: cn(c.N('fa'), 'Factor_A'), label: c.N('fa'), kind: 'cat', levels: LA, ex: LA }, { h: cn(c.N('fb'), 'Factor_B'), label: c.N('fb'), kind: 'cat', levels: LB, ex: LB }, NUM(unitH(c.N('out'), c.N('unit'), 'Outcome'), c.N('out'), ['128', '121'])],
+          validate: (R) => { const miss = []; LA.forEach((a) => LB.forEach((b) => { if (R.cols[0].filter((x, i) => x === a && R.cols[1][i] === b).length < 2) miss.push(a + ' × ' + b); })); return miss.length ? 'Each combination needs at least 2 participants (too few: ' + miss.join(', ') + ').' : ''; },
+          analyze: (R) => {
+            const L = X(), r = L.anova2(R.cols[0], R.cols[1], R.cols[2]); if (!r) return { error: 'The design could not be estimated. Check that every combination of the two factors has data.' };
+            const cells = []; LA.forEach((a) => LB.forEach((b) => cells.push(R.cols[2].filter((_, i) => R.cols[0][i] === a && R.cols[1][i] === b))));
+            const lev = L.levene(cells), sw = L.swilk(r.resid), okN = sw.p >= 0.05, okE = lev.p >= 0.05;
+            const o = { Fa: fx(r.A.F, 2), dfa: String(r.A.df), pa: fp(r.A.p), ea: fx(r.A.pe, 2), Fb: fx(r.B.F, 2), dfb: String(r.B.df), pb: fp(r.B.p), eb: fx(r.B.pe, 2), Fab: fx(r.AB.F, 2), dfab: String(r.AB.df), pab: fp(r.AB.p), eab: fx(r.AB.pe, 2), dfe: String(r.dfe) };
+            const lim = [!okN ? 'residuals were not normally distributed (Shapiro-Wilk ' + pT(sw.p) + ')' : null, !okE ? 'variances were unequal across cells (Levene ' + pT(lev.p) + ')' : null].filter(Boolean).join(' and ');
+            return { title: lim ? 'Some checks were not met' : 'All assumptions were met', rows: [{ k: 'Residuals roughly normal', d: this.swTxt(sw), met: okN }, { k: 'Equal variances across cells (Levene)', d: 'F(' + lev.df1 + ', ' + lev.df2 + ') = ' + lev.F.toFixed(2) + ', ' + pT(lev.p), met: okE }], means: lim ? 'Two-way ANOVA is fairly robust, especially with similar cell sizes. The issue is added to your Limitations.' : 'Your data fit two-way ANOVA.',
+              opts: [{ name: 'Use two-way ANOVA (Type III)', why: 'Main effects of each factor and their interaction.', apply: put('twoway', o, ck({ normres: okN, eqv: okE })), reason: 'A two-way ANOVA with Type III sums of squares was used' + (lim ? '' : ' (residuals approximately normal; equal variances across cells)') + '.', limit: lim }] };
+          } };
+      }
+      if (famKey === 'rm') {
+        const TP = c.T;
+        return { key: 'rm', sig: 'rm|' + TP.join('|'), title: famTitle, validate: (R) => (R.used <= TP.length + 1 ? 'You need more participants than time points (now ' + R.used + ' participants, ' + TP.length + ' time points).' : ''), rowsNote: 'One row per participant; one column per time point.', cols: TP.map((t, i) => NUM(cn(t, 'Time_' + (i + 1)), t, [String(12 + i * 3), String(11 + i * 2)])),
+          analyze: (R) => {
+            const L = X(), W = R.cols[0].map((_, i) => R.cols.map((col) => col[i])), n = W.length, rm = L.rmanova(W), fr = L.friedman(W);
+            const sws = R.cols.map((x, i) => swRow('Normality · ' + TP[i], x)), normal = sws.every((r) => r.met !== false), small = n < 30, sphOK = TP.length < 3 || rm.mauchP >= 0.05;
+            const rows = sws.concat(TP.length >= 3 ? [{ k: 'Sphericity (Mauchly)', d: 'W = ' + rm.mauchW.toFixed(3) + ', ' + pT(rm.mauchP) + '; Greenhouse-Geisser ε = ' + rm.gg.eps.toFixed(3), met: sphOK }] : []);
+            const ds = R.cols.map((x) => L.descr(x)), mb = {}, fb = {}; ds.forEach((d, i) => { mb['m' + i] = fx(d.mean, 2); mb['s' + i] = fx(d.sd, 2); fb['m' + i] = fx(d.median, 2); fb['s' + i] = fx(d.iqr, 2); });
+            const useGG = !sphOK, F = { F: fx(rm.F, 2), df1: useGG ? fx(rm.gg.df1, 2) : String(rm.df1), df2: useGG ? fx(rm.gg.df2, 2) : String(rm.df2), p: fp(useGG ? rm.gg.p : rm.p), eta: fx(rm.peta, 2) };
+            const failT = TP.filter((_, i) => sws[i].met === false), normV = 'normality was not met at ' + failT.join(', ') + ' (Shapiro-Wilk p < .05)';
+            const Orm = { name: 'Repeated measures ANOVA' + (useGG ? ' (Greenhouse-Geisser)' : ''), why: 'Compares the means across time points' + (useGG ? ', with df corrected for sphericity.' : '.'), apply: put('rmanova', { n: String(n), ...mb, ...F, ...pairsP(TP, rm.pw) }, ck({ norm: normal, sph: sphOK })) };
+            const Ofr = { name: 'Friedman test', why: 'Uses ranks; no normality needed. Reports medians.', apply: put('friedman', { n: String(n), ...fb, chi: fx(fr.chi, 2), df: String(fr.df), p: fp(fr.p), W: fx(fr.W, 2), ...pairsP(TP, fr.pw) }, ck({ norm: normal, sph: sphOK })) };
+            const ggTxt = useGG ? ' Because sphericity was violated (Mauchly’s ' + pT(rm.mauchP) + '), the Greenhouse-Geisser correction was applied (ε = ' + rm.gg.eps.toFixed(2) + ').' : '';
+            if (normal || !small) { Orm.reason = (normal ? 'Scores were approximately normal at each time point (Shapiro-Wilk p > .05)' : 'Although ' + normV + ', each time point had 30 or more participants (central limit theorem)') + '; hence, repeated measures ANOVA was used.' + ggTxt + ' Pairwise comparisons used Bonferroni-adjusted paired t-tests.'; Ofr.reason = 'The Friedman test was used, with Bonferroni-adjusted Wilcoxon signed-rank tests for pairwise comparisons.'; if (!normal) Ofr.name = 'Switch to the Friedman test'; else Ofr.why += ' Also acceptable.';
+              return { title: normal && sphOK ? 'All assumptions were met' : 'Some checks were not met', rows, means: normal ? (sphOK ? 'Your data fit repeated measures ANOVA.' : 'Sphericity is violated, so the Greenhouse-Geisser corrected df and p are used automatically.') : 'Not perfectly normal, but n ≥ 30, so repeated measures ANOVA is still reliable.', opts: [Orm, Ofr] }; }
+            Ofr.reason = 'Because ' + normV + ' and there were fewer than 30 participants, the Friedman test was used, with Bonferroni-adjusted Wilcoxon signed-rank tests for pairwise comparisons.';
+            Object.assign(Orm, { name: 'Keep repeated measures ANOVA', why: 'Only if your adviser or protocol requires it. The violation is added to your Limitations.', kept: true, limit: normV, reason: 'Although ' + normV + ', repeated measures ANOVA was retained as required by the study protocol.' + ggTxt });
+            return { title: 'One assumption was not met', rows, means: 'Scores are not bell-shaped at every time point and n is under 30, so the Friedman test is safer.', opts: [Ofr, Orm] };
+          } };
+      }
+      if (famKey === 'chirc') {
+        const RL = c.lst('rl').slice(0, 4), CL = c.lst('cl').slice(0, 4);
+        return { key: 'chirc', sig: 'chi|' + RL.join('|') + '|' + CL.join('|'), title: famTitle, cols: [{ h: cn(c.N('rv'), 'Row'), label: c.N('rv'), kind: 'cat', levels: RL, ex: RL }, { h: cn(c.N('cv'), 'Column'), label: c.N('cv'), kind: 'cat', levels: CL, ex: CL }],
+          analyze: (R) => {
+            const L = X(), O = RL.map((r) => CL.map((cc) => R.cols[0].filter((x, i) => x === r && R.cols[1][i] === cc).length));
+            if (O.some((r) => r.every((v) => v === 0)) || CL.some((_, j) => O.every((r) => r[j] === 0))) return { error: 'A whole row or column of the table is empty. Remove unused categories in setup.' };
+            const ch = L.chisq(O), cnt = {}; RL.forEach((_, i) => CL.forEach((_, j) => { cnt['c' + i + j] = String(O[i][j]); }));
+            const ok = ch.low / ch.cells <= 0.2 && ch.minE >= 1, fi = ok ? null : L.fisherRC(O);
+            const rows = [{ k: 'Expected counts large enough', d: ch.low + ' of ' + ch.cells + ' cells below 5; smallest = ' + ch.minE.toFixed(2), met: ok }];
+            const Oc = { name: 'Use the chi-square test', why: 'Standard test for a contingency table.', apply: put('chirc', cnt, ck({ exp5: ok })) };
+            if (ok) return { title: 'All assumptions were met', rows, means: 'The expected counts are large enough for the chi-square test.', opts: [Object.assign(Oc, { reason: 'No more than 20% of the expected counts were below 5 and none were below 1; hence, the chi-square test was used.' })] };
+            if (fi.tooBig) return { title: 'One assumption was not met', rows, means: 'Some expected counts are small, but the table is too large for an exact test on a phone. Run the Fisher-Freeman-Halton test in jamovi (Exact option) or SPSS, or merge small categories.', opts: [Object.assign(Oc, { name: 'Keep the chi-square test', kept: true, limit: ch.low + ' of ' + ch.cells + ' expected counts were below 5', reason: 'Although some expected counts were below 5, the chi-square test was used.' })] };
+            const Of = { name: 'Use the Fisher-Freeman-Halton exact test', why: 'Exact p-value, so small counts are fine.', apply: put('fisherrc', { ...cnt, p: fp(fi.p) }, ck({ exp5: ok })), reason: 'Because ' + ch.low + ' of ' + ch.cells + ' expected counts were below 5, the Fisher-Freeman-Halton exact test was used.' };
+            return { title: 'One assumption was not met', rows, means: 'Too many expected counts are small, so the chi-square p-value is unreliable.', opts: [Of, Object.assign(Oc, { name: 'Keep the chi-square test', why: 'Only if your adviser or protocol requires it. The violation is added to your Limitations.', kept: true, limit: ch.low + ' of ' + ch.cells + ' expected counts were below 5', reason: 'Although ' + ch.low + ' of ' + ch.cells + ' expected counts were below 5, the chi-square test was retained as required by the study protocol.' })] };
+          } };
+      }
+      if (famKey === 'onet') {
+        const std = parseFloat(c.N('std'));
+        return { key: 'onet', sig: 'onet|' + std, title: famTitle, cols: [NUM(unitH(c.N('out'), c.N('unit'), 'Outcome'), c.N('out'), ['2310', '1980'])],
+          analyze: (R) => {
+            const L = X(), x = R.cols[0], d = L.descr(x), sw = swRow('Normality', x), normal = sw.met !== false, small = x.length < 30, w = L.signrank(x.map((v) => v - std));
+            const Ot = { name: 'One-sample t-test', why: 'Compares the mean with the standard (' + std + ').', apply: put('onet', { n: String(x.length), m: fx(d.mean, 2), sd: fx(d.sd, 2) }, ck({ norm: normal })) };
+            const Ow = { name: 'Wilcoxon signed-rank test', why: 'Compares the median with the standard; no normality needed.', apply: put('onewil', { n: String(x.length), md: fx(d.median, 2), iqr: fx(d.iqr, 2), W: String(w.V), z: fx(w.z, 2), p: fp(w.p), r: fx(w.r, 2) }, ck({ norm: normal })) };
+            const rows = [sw];
+            if (normal || !small) { Ot.reason = normal ? 'The data were approximately normal (Shapiro-Wilk p > .05); hence, the one-sample t-test was used.' : 'Although the data were not normally distributed, the one-sample t-test was used because n ≥ 30 (central limit theorem).'; Ow.reason = 'The Wilcoxon signed-rank test was used.'; return { title: normal ? 'All assumptions were met' : 'One check was not met', rows, means: normal ? 'Your data fit the one-sample t-test.' : 'Not normal, but n ≥ 30, so the t-test is still reliable.', opts: [Ot, Ow] }; }
+            Ow.reason = 'Because the data were not normally distributed (Shapiro-Wilk ' + pT(sw.p) + ') and n < 30, the Wilcoxon signed-rank test was used.';
+            return { title: 'One assumption was not met', rows, means: 'The data are not bell-shaped and n is under 30, so the Wilcoxon test is safer.', opts: [Ow, Object.assign(Ot, { name: 'Keep the one-sample t-test', why: 'Only if your adviser requires it. The violation is added to your Limitations.', kept: true, limit: 'the data were not normally distributed (Shapiro-Wilk ' + pT(sw.p) + ')', reason: 'Although the data were not normally distributed,' + keptReason('one-sample t-test') })] };
+          } };
+      }
+      if (famKey === 'oneprop') {
+        const p0 = parseFloat(c.N('std')) / 100;
+        return { key: 'oneprop', sig: 'op|' + p0, title: famTitle, cols: [YN(cn(c.N('oc'), 'Characteristic'), c.N('oc'))],
+          analyze: (R) => {
+            const n = R.used, x = R.cols[0].filter((v) => v === 'Yes').length, ok = n * p0 >= 10 && n * (1 - p0) >= 10;
+            const o = { n: String(n), x: String(x) }, rows = [{ k: 'Large enough sample', d: 'n × p₀ = ' + (n * p0).toFixed(1) + ', n × (1 − p₀) = ' + (n * (1 - p0)).toFixed(1), met: ok }];
+            const Oz = { name: 'One-proportion z-test', why: 'Compares your proportion with ' + c.N('std') + '%.', apply: put('oneprop', o, ck({ np10: ok })) }, Ob = { name: 'Exact binomial test', why: 'Exact, so it works with small samples.', apply: put('binom', o, ck({ np10: ok })) };
+            if (ok) return { title: 'All assumptions were met', rows, means: 'The sample is large enough for the z-test.', opts: [Object.assign(Oz, { reason: 'Because n × p₀ and n × (1 − p₀) were both at least 10, the one-proportion z-test was used.' }), Object.assign(Ob, { why: Ob.why + ' Also acceptable.', reason: 'The exact binomial test was used.' })] };
+            return { title: 'One assumption was not met', rows, means: 'The sample is too small for the z-test approximation.', opts: [Object.assign(Ob, { reason: 'Because n × p₀ or n × (1 − p₀) was below 10, the exact binomial test was used.' }), Object.assign(Oz, { name: 'Keep the z-test', kept: true, limit: 'n × p₀ or n × (1 − p₀) was below 10', reason: 'Although the sample was small, the one-proportion z-test was retained as required by the study protocol.' })] };
+          } };
+      }
+      if (famKey === 'twoprop') {
+        const g1 = c.N('g1'), g2 = c.N('g2');
+        return { key: 'twoprop', sig: 'tp|' + g1 + '|' + g2, title: famTitle, cols: [{ h: cn(c.N('grp'), 'Group'), label: c.N('grp'), kind: 'cat', levels: [g1, g2], ex: [g1, g2] }, YN(cn(c.N('oc'), 'Characteristic'), c.N('oc'))], minPer: { col: 0, n: 2 }, tiles: tilesG([g1, g2], 0),
+          analyze: (R) => {
+            const k = (g, y) => R.cols[0].filter((v, i) => v === g && R.cols[1][i] === y).length, x1 = k(g1, 'Yes'), n1 = x1 + k(g1, 'No'), x2 = k(g2, 'Yes'), n2 = x2 + k(g2, 'No'), N = n1 + n2, X1 = x1 + x2;
+            const E = Math.min(n1 * X1, n1 * (N - X1), n2 * X1, n2 * (N - X1)) / N, ok = E >= 5;
+            return { title: ok ? 'All assumptions were met' : 'One check was not met', rows: [{ k: 'Expected counts ≥ 5', d: 'Smallest expected count = ' + E.toFixed(2), met: ok }], means: ok ? 'Counts are large enough for the two-proportion z-test.' : 'Some expected counts are below 5. The z-test may be inaccurate; Fisher’s exact test (Choose stat → Fisher’s exact test) is safer.',
+              opts: [{ name: 'Two-proportion z-test', why: 'Compares the two percentages.', apply: put('twoprop', { x1: String(x1), n1: String(n1), x2: String(x2), n2: String(n2) }, ck({ exp5: ok })), reason: ok ? 'All expected counts were at least 5; hence, the two-proportion z-test was used.' : '', limit: ok ? '' : 'an expected count was below 5 (smallest = ' + E.toFixed(2) + '), so the z-test may be inaccurate' }] };
+          } };
+      }
+      if (famKey === 'reg') {
+        const P = c.P;
+        return { key: 'reg', sig: 'reg|' + P.join('|'), title: famTitle, cols: [NUM(unitH(c.N('y'), c.N('unit'), 'Outcome'), c.N('y'), ['132', '118'])].concat(P.map((x, i) => NUM(cn(x, 'X' + (i + 1)), x, ['45', '38'], { allowTxt: 'numbers only (code yes/no as 1/0)' }))), minN: P.length + 3,
+          analyze: (R) => {
+            const L = X(), y = R.cols[0], Xs = R.cols.slice(1), r = L.linreg(y, Xs); if (!r) return { error: 'The predictors are perfectly related (or one never changes), so the model cannot be estimated. Remove or recode one predictor.' };
+            const o = { R2: fx(r.R2, 2), aR2: fx(r.aR2, 2), F: fx(r.F, 2), df1: String(r.df1), df2: String(r.df2), p: fp(r.p) }; r.coefs.forEach((q, i) => { o['b' + i] = fx(q.b, 3); o['se' + i] = fx(q.se, 3); o['be' + i] = fx(q.beta, 2); o['p' + i] = fp(q.p); });
+            const fit = y.map((_, i) => r.b0 + r.coefs.reduce((a, q, j) => a + q.b * Xs[j][i], 0)), res = y.map((v, i) => v - fit[i]), sw = L.swilk(res);
+            const vif = Xs.length > 1 ? Xs.map((xj, j) => { const rr = L.linreg(xj, Xs.filter((_, q) => q !== j)); return rr ? 1 / (1 - rr.R2) : Infinity; }) : [1];
+            const maxV = Math.max(...vif), okN = sw.p >= 0.05 || y.length >= 30, okV = maxV < 10, per = y.length / P.length;
+            const lim = [!okN ? 'residuals were not normally distributed (Shapiro-Wilk ' + pT(sw.p) + ')' : null, !okV ? 'multicollinearity was present (VIF up to ' + maxV.toFixed(1) + ')' : null, per < 10 ? 'there were fewer than 10 participants per predictor' : null].filter(Boolean).join('; ');
+            const rows = [{ k: 'Residuals roughly normal', d: this.swTxt(sw) + (sw.p < 0.05 && y.length >= 30 ? ' (n ≥ 30, acceptable)' : ''), met: okN }, { k: 'No multicollinearity', d: P.length > 1 ? 'Highest VIF = ' + maxV.toFixed(2) + ' (should be < 10)' : 'Only one predictor', met: okV }, { k: 'Participants per predictor', d: per.toFixed(1) + ' (10 or more recommended)', met: per >= 10 }, { k: 'Linearity and constant spread', d: 'Check scatter and residual plots; not tested here', met: null, tag: 'Check' }];
+            return { title: lim ? 'Some checks were not met' : 'Checks were met', rows, means: lim ? 'The model is computed; the issues are added to your Limitations.' : 'Your data fit linear regression.', opts: [{ name: 'Use linear regression', why: 'Effect of each predictor, holding the others constant.', apply: put('linreg', o, ck({ normres: okN, multicol: okV })), reason: 'Multiple linear regression (ordinary least squares) was used' + (lim ? '' : '; residuals were approximately normal and there was no multicollinearity (VIF < 10)') + '.', limit: lim }] };
+          } };
+      }
+      if (famKey === 'pbis') {
+        return { key: 'pbis', sig: 'pbis', title: famTitle, cols: [{ h: cn(c.N('x'), 'X'), label: c.N('x'), kind: 'cat', levels: ['1', '0'], alias: { yes: '1', no: '0', y: '1', n: '0' }, allowTxt: '1 or 0 (yes/no also accepted)', ex: ['1', '0'] }, NUM(cn(c.N('y'), 'Y'), c.N('y'), ['132', '120'])], minPer: { col: 0, n: 2 },
+          analyze: (R) => {
+            const L = X(), x = R.cols[0].map(Number), y = R.cols[1], r = L.pearson(x, y), g1 = y.filter((_, i) => x[i] === 1), g0 = y.filter((_, i) => x[i] === 0), s1 = swRow('Normality · group 1', g1), s0 = swRow('Normality · group 0', g0);
+            const ok = s1.met !== false && s0.met !== false;
+            return { title: ok ? 'All assumptions were met' : 'One check was not met', rows: [s1, s0], means: ok ? 'The continuous variable looks normal in both groups.' : 'Not normal in at least one group. The Mann-Whitney U test (Comparative flow) is an alternative; the issue is added to your Limitations.', opts: [{ name: 'Point-biserial correlation', why: 'Strength of the link between the yes/no and the continuous variable.', apply: put('pbis', { n: String(y.length), r: fx(r.r, 2), p: fp(r.p) }, ck({ norm: ok })), reason: ok ? 'The continuous variable was approximately normal in both groups (Shapiro-Wilk p > .05); hence, the point-biserial correlation was used.' : '', limit: ok ? '' : 'the continuous variable was not normally distributed in at least one group' }] };
+          } };
+      }
+      if (famKey === 'kendall') {
+        return { key: 'kendall', sig: 'kendall', title: famTitle, cols: [NUM(cn(c.N('x'), 'X'), c.N('x'), ['3', '5']), NUM(cn(c.N('y'), 'Y'), c.N('y'), ['2', '4'])], minN: 5,
+          analyze: (R) => { const k = X().kendall(R.cols[0], R.cols[1]); return { direct: { apply: put('kendall', { n: String(R.used), tau: fx(k.tau, 2), p: fp(k.p) }), reason: '', extra: k.exact ? 'The p-value is exact (no ties), as in jamovi.' : 'Ties were present, so the p-value uses the normal approximation, as in jamovi.' } }; } };
+      }
+      if (famKey === 'mh') {
+        const S = c.lst('strata').slice(0, 5);
+        return { key: 'mh', sig: 'mh|' + S.join('|'), title: famTitle, cols: [YN(cn(c.N('ex'), 'Exposure'), c.N('ex')), YN(cn(c.N('oc'), 'Outcome'), c.N('oc'), ['Yes', 'Yes']), { h: cn(c.N('conf'), 'Stratum'), label: c.N('conf'), kind: 'cat', levels: S, ex: S }],
+          analyze: (R) => {
+            const L = X(), T = S.map((st) => { const k = (e, o) => R.cols[0].filter((v, i) => v === e && R.cols[1][i] === o && R.cols[2][i] === st).length; return [k('Yes', 'Yes'), k('Yes', 'No'), k('No', 'Yes'), k('No', 'No')]; });
+            const tot = T.reduce((a, t) => a.map((v, i) => v + t[i]), [0, 0, 0, 0]), m = L.mh(T); if (!Number.isFinite(m.or) || m.or === 0) return { error: 'The adjusted odds ratio cannot be computed because some cells are empty in every stratum (zero counts). Check your Exposure and Outcome coding, or use a larger sample.' }; const xx = 0, so = {}; T.forEach((t, i) => { so['s' + i] = t[1] * t[2] ? fx(t[0] * t[3] / (t[1] * t[2]), 2) : '—'; });
+            const ok = m.bdp >= 0.05;
+            return { title: ok ? 'All assumptions were met' : 'One check was not met', rows: [{ k: 'Similar OR across strata (Breslow-Day)', d: 'χ²(' + (S.length - 1) + ') = ' + m.bd.toFixed(2) + ', ' + pT(m.bdp), met: ok }], means: ok ? 'The odds ratios are similar across strata, so one adjusted OR summarizes them.' : 'The ORs differ by stratum (effect modification). Report the stratum-specific ORs too; this is added to your Limitations.',
+              opts: [{ name: 'Mantel-Haenszel test', why: 'Odds ratio adjusted for ' + c.lcN('conf') + '.', apply: put('mh', { ...so, crude: tot[1] * tot[2] ? fx(tot[0] * tot[3] / (tot[1] * tot[2]), 2) : '—', mhor: fx(m.or, 2), lo: fx(m.lo, 2), hi: fx(m.hi, 2), chi: fx(m.chi, 2), p: fp(m.p), bd: fx(m.bdp, 3) }, ck({ homog: ok })), reason: ok ? 'The odds ratios were homogeneous across strata (Breslow-Day ' + pT(m.bdp) + '); hence, the Mantel-Haenszel adjusted odds ratio was used.' : '', limit: ok ? '' : 'the odds ratios differed across strata (Breslow-Day ' + pT(m.bdp) + '), suggesting effect modification', extra: 'MH χ² uses the continuity correction, as in jamovi/R.' }] };
+          } };
+      }
+      if (famKey === 'surv') {
+        const G = c.G.slice(0, 4);
+        return { key: 'surv', sig: 'km|' + G.join('|'), title: famTitle, validate: (R) => (R.cols[2].includes('1') ? '' : 'No one had the event (all rows are 0 = censored), so survival cannot be compared.'), cols: [{ h: cn(c.N('grp'), 'Group'), label: c.N('grp'), kind: 'cat', levels: G, ex: G }, NUM('Time' + (c.N('timeu') ? '_' + cn(c.N('timeu')) : ''), 'Time', ['14', '6.5'], { min: 0, max: 1e9 }), { h: cn(c.N('event'), 'Event'), label: c.N('event'), kind: 'cat', levels: ['1', '0'], alias: { yes: '1', no: '0', event: '1', censored: '0', y: '1', n: '0' }, allowTxt: '1 = had the event, 0 = censored (yes/no also accepted)', ex: ['1', '0'] }], minPer: { col: 0, n: 2 }, tiles: tilesG(G, 0),
+          analyze: (R) => {
+            const L = X(), gi = R.cols[0].map((g) => G.indexOf(g)), t = R.cols[1], e = R.cols[2].map(Number), lr = L.logrank(t, e, gi, G), o = {};
+            G.forEach((g, i) => { const tt = t.filter((_, j) => gi[j] === i), ee = e.filter((_, j) => gi[j] === i), md = L.kmMedian(tt, ee); o['n' + i] = String(tt.length); o['e' + i] = String(ee.filter((v) => v === 1).length); o['md' + i] = md == null ? 'Not reached' : String(+md.toFixed(2)); });
+            return { direct: { apply: put('km', { ...o, chi: fx(lr.chi, 2), df: String(lr.df), p: fp(lr.p) }), reason: '', extra: 'Median times follow the Kaplan-Meier estimate (as in jamovi/R). Check the curves for crossing.' } };
+          } };
+      }
+      if (famKey === 'sens') {
+        return { key: 'sens', sig: 'sens', title: famTitle, cols: [PN(cn(c.N('idx'), 'Index_test'), c.N('idx')), PN(cn(c.N('ref'), 'Reference'), c.N('ref'), ['Positive', 'Positive'])],
+          analyze: (R) => { const k = (a, b) => String(R.cols[0].filter((v, i) => v === a && R.cols[1][i] === b).length); return { direct: { apply: put('sens', { tp: k('Positive', 'Positive'), fp: k('Positive', 'Negative'), fn: k('Negative', 'Positive'), tn: k('Negative', 'Negative') }), reason: '' } }; } };
+      }
+      if (famKey === 'roc') {
+        return { key: 'roc', sig: 'roc', title: famTitle, cols: [NUM(unitH(c.N('idx'), c.N('unit'), 'Score'), c.N('idx'), ['96', '84']), YN(cn(c.N('cond'), 'Condition'), c.N('cond'))], minPer: { col: 1, n: 2 },
+          analyze: (R) => { const r = X().roc(R.cols[0], R.cols[1].map((v) => (v === 'Yes' ? 1 : 0)));
+            return { direct: { apply: put('roc', { auc: fx(r.auc, 2), lo: fx(r.lo, 2), hi: fx(r.hi, 2), p: fp(r.p), cut: String(r.cut), se: fx(r.sens * 100, 1), sp: fx(r.spec * 100, 1), npos: String(r.npos), nneg: String(r.nneg) }), reason: '', extra: 'AUC 95% CI and p use DeLong’s method. Best cut-off by Youden’s index: ' + (r.flip ? 'scores ≤ ' : 'scores ≥ ') + r.cut + ' are read as positive' + (r.flip ? ' (lower scores indicate the condition).' : '.') } }; } };
+      }
+      if (famKey === 'kappa') {
+        if (s.test === 'fleiss') return { key: 'kappa-f', sig: 'fleiss', title: 'Fleiss’ kappa', rowsNote: 'One row per subject; one column per rater.', cols: [{ h: 'Rater_1', kind: 'cat', levels: [], ex: ['Yes', 'No'] }, { h: 'Rater_2', kind: 'cat', levels: [], ex: ['Yes', 'No'] }, { h: 'Rater_3', kind: 'cat', levels: [], ex: ['Yes', 'Yes'] }],
+          wide: { kind: 'cat', levels: [], free: (t) => t.trim().toLowerCase(), minCols: 3, what: 'rater columns', allowAll: 'Rater columns', allowTxt: 'one column per rater (3 or more); the same category labels in every column' },
+          analyze: (R) => { const M = R.cols[0].map((_, i) => R.cols.map((col) => col[i])), cats = [...new Set([].concat(...M))]; if (cats.length < 2) return { error: 'All raters gave the same category every time, so kappa cannot be computed.' }; const f = X().fleiss(M, cats); return { direct: { apply: put('fleiss', { n: String(f.n), k: String(f.k), kap: fx(f.kap, 2), z: fx(f.z, 2), p: fp(f.p) }), reason: '', extra: 'Categories found: ' + cats.join(', ') + '.' } }; } };
+        if (s.test === 'wkappa') return { key: 'kappa-w', sig: 'wkappa', title: 'Weighted kappa', cols: [NUM(cn(c.N('r1'), 'Rater_1'), c.N('r1'), ['3', '2'], { allowTxt: 'ordered category codes (e.g., 1–4)' }), NUM(cn(c.N('r2'), 'Rater_2'), c.N('r2'), ['3', '1'], { allowTxt: 'ordered category codes (e.g., 1–4)' })],
+          analyze: (R) => { const cats = [...new Set(R.cols[0].concat(R.cols[1]))].sort((a, b) => a - b); if (cats.length < 3) return { error: 'Weighted kappa needs 3 or more ordered categories. With 2 categories use Cohen’s kappa.' }; if (cats.length > 12) return { error: 'More than 12 different codes were found. Use ordered category codes, not raw scores (for scores use ICC).' }; const w = X().wkappa(R.cols[0], R.cols[1], cats); return { direct: { apply: put('wkappa', { n: String(w.n), kap: fx(w.kap, 2), lo: fx(w.lo, 2), hi: fx(w.hi, 2), p: fp(w.p) }), reason: '', extra: 'Quadratic weights; categories ' + cats.join(', ') + '.' } }; } };
+        return { key: 'kappa-c', sig: 'kappa', title: 'Cohen’s kappa', validate: (R) => (new Set(R.cols[0].concat(R.cols[1])).size < 2 ? 'Both raters gave the same answer for every subject, so kappa cannot be computed (chance agreement is 100%).' : ''), cols: [YN(cn(c.N('r1'), 'Rater_1'), c.N('r1')), YN(cn(c.N('r2'), 'Rater_2'), c.N('r2'), ['Yes', 'Yes'])],
+          analyze: (R) => { const k = (a, b) => String(R.cols[0].filter((v, i) => v === a && R.cols[1][i] === b).length); return { direct: { apply: put('kappa', { a: k('Yes', 'Yes'), b: k('Yes', 'No'), c: k('No', 'Yes'), d: k('No', 'No') }), reason: '' } }; } };
+      }
+      if (famKey === 'alpha') {
+        return { key: 'alpha', sig: 'alpha', title: famTitle, rowsNote: 'One row per respondent; one column per item.', cols: [1, 2, 3, 4].map((i) => NUM('Item_' + i, '', [String(3 + (i % 2)), String(4 - (i % 3))])),
+          wide: { kind: 'num', minCols: 2, maxCols: 100, what: 'item columns', allowAll: 'Item columns', allowTxt: 'one column per item (any number of items); item scores as numbers, negative items already reverse-coded' },
+          analyze: (R) => { const M = R.cols[0].map((_, i) => R.cols.map((col) => col[i])), a = X().alpha(M), neg = R.heads.filter((_, j) => a.rdrop[j] < 0);
+            return { direct: { apply: put('alpha', { n: String(a.n), k: String(a.k), a: fx(a.a, 2), itr: fx(a.itr, 2), aid: fx(a.aid, 2) }), reason: '', extra: neg.length ? 'Check ' + neg.join(', ') + ': negative item-total correlation — it may need reverse-coding.' : 'Lowest corrected item-total r: ' + R.heads[a.rdrop.indexOf(a.itr)] + '.' } }; } };
+      }
+      if (famKey === 'icc') {
+        return { key: 'icc', sig: 'icc', title: famTitle, rowsNote: 'One row per subject; one column per rater or occasion.', cols: [1, 2, 3].map((i) => NUM('Rater_' + i, '', [String(120 + i), String(134 - i)])),
+          wide: { kind: 'num', minCols: 2, maxCols: 30, what: 'rater columns', allowAll: 'Rater columns', allowTxt: 'one column per rater or occasion; numbers only' },
+          analyze: (R) => { const M = R.cols[0].map((_, i) => R.cols.map((col) => col[i])), r = X().icc21(M);
+            return { direct: { apply: put('icc', { n: String(r.n), icc: fx(r.icc, 2), lo: fx(r.lo, 2), hi: fx(r.hi, 2), F: fx(r.F, 2), df1: String(r.df1), df2: String(r.df2), p: fp(r.p) }), reason: '', extra: 'ICC(2,1): two-way random effects, absolute agreement, single measurement (' + r.k + ' raters).' } }; } };
+      }
+      return null; // logistic, Poisson, negative binomial, Cox: enter results only
+    })();
+    const cspec = cspec0 ? Object.assign({ cur: (st) => st.test }, cspec0) : null;
+    const RV = Object.assign(nav(STEPS), finish(R.writeup), {
       badge: F.design.toUpperCase(),
       isSetup: scr === 'Setup', isHyp: scr === 'Hypotheses', isSS: scr === 'Sample size', isTest: scr === 'Test', isRes: scr === 'Results', isWrite: scr === 'Write-up',
       setupTitle: F.setupTitle, testName: M.name, testWhy: M.why, histTest: M.name,
@@ -960,6 +2044,7 @@ class Component extends DCLogic {
       sections: R.sections, computedOn: !!R.computed, computed: R.computed, warnOn: !!R.warn, warn: R.warn,
       tables: R.tables.map((t, i) => ({ ...t, num: 'Table ' + (i + 1) })), plain: R.plain, limits: R.limits
     });
+    return this.cfd(RV, cspec, STEPS.indexOf('Results'), STEPS.length - 1);
   }
 }
 
